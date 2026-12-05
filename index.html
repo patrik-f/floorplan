@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eef2f6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Floorplan">
+<title>Floorplan</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234a78a8'/%3E%3Cpath d='M8 8h16v16H8zM8 17h8v7M19 8v6' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE calm drafting tool for one homeowner's own buildings.
+   IDEA an architect's drawing sheet with a quiet side panel.
+   PICTURE the plan itself, full bleed; numbers set in a narrow cut so measurement chains stay readable.
+   COLOUR fjord mist, slate, steel blue for state, ember only for what is happening now (drawing, selection, unsaved).
+   TYPE Barlow for the interface, Barlow Semi Condensed for every number on the plan. LAYOUT left panel + sheet; phone: drawer + bottom dock. */
+:root{--mist:#eef2f6;--panel:#fff;--line:#dde4ec;--ink:#2f3b48;--muted:#687687;--blue:#4a78a8;--blue2:#e6eef7;--blue3:#c9d9ec;--blueD:#2c5582;--ember:#e58a4e;--emberD:#b8642c;--ember2:#fcede2;
+  color-scheme:light;font-family:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--mist);color:var(--ink);font-size:14.5px;line-height:1.35;overflow:hidden;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#app{display:flex;height:100%;height:100dvh}
+
+/* side panel */
+#side{width:280px;flex:none;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;transition:margin-left .2s ease}
+body.collapsed #side{margin-left:-280px}
+.brand{display:flex;align-items:center;gap:10px;padding:16px 12px 12px 16px;font-weight:600;font-size:19px}
+.brand .logo{width:30px;height:30px}
+.brand span{flex:1}
+.sec{padding:14px 16px;border-top:1px solid var(--line)}
+.lbl{font-size:13.5px;font-weight:600;color:var(--muted);margin:0 0 9px}
+.lbl2{font-size:13px;color:var(--muted);margin:12px 0 7px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 13px;border-radius:9px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover:not(:disabled){background:#f4f7fa;border-color:#cad4df}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover:not(:disabled){background:#3f6b99}
+.btn.primary.dirty{background:var(--ember);border-color:var(--ember)}
+.btn.primary.dirty:hover{background:#d97c40}
+.btn.danger{background:var(--ember);border-color:var(--ember);color:#fff}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--blue)}
+.btn.ghost:hover:not(:disabled){background:var(--blue2);border-color:transparent}
+.ib{width:38px;height:38px;display:inline-grid;place-items:center;border-radius:9px;border:0;background:transparent;cursor:pointer;color:var(--ink);flex:none}
+.ib:hover:not(:disabled){background:var(--blue2)}
+.ib:disabled{opacity:.3;cursor:default}
+select,input[type=text]{height:38px;border:1px solid var(--line);border-radius:9px;background:#fff;padding:0 10px}
+.locrow{display:flex;gap:2px;align-items:center}
+#locSel{flex:1;font-weight:600;margin-right:4px}
+.saverow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.saverow .btn{flex:1 1 auto}
+#bSave{min-width:96px}
+#saveState{font-size:13px;color:var(--muted);margin-top:9px;display:flex;align-items:center;gap:7px}
+#saveState::before{content:'';width:8px;height:8px;border-radius:50%;background:#9fc2a4}
+#saveState.dirty{color:var(--emberD)}#saveState.dirty::before{background:var(--ember)}
+#folderInfo{margin-top:10px;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+#folderInfo:empty{display:none}
+#folderInfo .frow{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);padding:4px 0}
+#folderInfo .frow .ic{color:var(--blue)}
+#folderInfo .frow2{display:flex;gap:0;flex-wrap:wrap}
+#folderInfo .btn{height:32px;padding:0 9px;margin-left:-9px}
+#folderInfo .frow2 .btn+.btn{margin-left:0}
+
+.floor{display:flex;align-items:center;border-radius:9px;margin-bottom:2px}
+.floor .fn{flex:1;display:flex;justify-content:space-between;align-items:center;gap:8px;height:36px;padding:0 10px;border:0;background:transparent;border-radius:9px;cursor:pointer;text-align:left}
+.floor .fn small{color:var(--muted);font-family:"Barlow Semi Condensed",sans-serif;font-size:13px}
+.floor:hover{background:#f4f7fa}
+.floor.on{background:var(--blue2)}.floor.on .fn{color:var(--blueD);font-weight:600}
+.floor .ib{width:32px;height:32px}
+.floor input{flex:1;height:32px;margin:2px}
+
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tool{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px 8px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:13px;font-weight:500}
+.tool .ic{width:24px;height:24px}
+.tool:hover{border-color:var(--blue3);background:#f7fafd}
+.tool.on{background:var(--blue2);border-color:var(--blue);color:var(--blueD)}
+
+#props{display:flex;flex-direction:column;gap:9px}
+.ptitle{font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px}
+.ptitle .ic{color:var(--blue)}
+.pmuted{color:var(--muted);font-size:13.5px;line-height:1.45}
+.field{display:grid;grid-template-columns:minmax(0,1fr) 108px;align-items:center;gap:8px}
+.inp{display:flex;align-items:center;border:1px solid var(--line);border-radius:9px;background:#fff;height:36px;padding-right:9px}
+.inp:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue2)}
+.inp input{border:0;height:34px;width:100%;text-align:right;background:transparent;padding:0 6px;font-family:"Barlow Semi Condensed",sans-serif;font-size:15px;outline:none}
+.inp span{color:var(--muted);font-size:13px}
+.pbtns{display:flex;flex-wrap:wrap;gap:6px}
+.pbtns .btn{height:34px;padding:0 11px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fff}
+.seg button{height:34px;padding:0 13px;border:0;background:transparent;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--blue2);color:var(--blueD);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:13.5px;display:inline-flex;align-items:center;gap:6px}
+.chip:hover{border-color:var(--blue3)}
+.chip.on{background:var(--blue2);border-color:var(--blue3);color:var(--blueD);font-weight:500}
+.chip.on::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--blue)}
+.links{display:flex;gap:16px;margin-top:10px}
+.link{border:0;background:none;color:var(--blue);cursor:pointer;padding:2px 0;font-weight:500}
+.flist{display:flex;flex-direction:column;gap:1px}
+.flist button{display:flex;align-items:center;gap:11px;height:38px;padding:0 8px;border:0;background:none;border-radius:9px;cursor:pointer;text-align:left}
+.flist button:hover{background:var(--blue2)}
+.flist .ic{color:var(--blue)}
+
+/* sheet */
+#stage{flex:1;display:flex;flex-direction:column;position:relative}
+#wrap{flex:1;position:relative;min-height:0;background:#fff;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline:none;cursor:crosshair}
+.float{position:absolute;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 12px rgba(47,59,72,.07)}
+#title{top:max(12px,env(safe-area-inset-top));left:12px;display:flex;align-items:center;gap:6px;padding:5px 14px 5px 5px;max-width:calc(100% - 300px)}
+#title .tt{padding-left:8px;min-width:0}
+#tLoc{font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:7px}
+#tLoc i{width:8px;height:8px;border-radius:50%;background:var(--ember);flex:none;display:none}
+#tLoc.dirty i{display:block}
+#tFloor{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bMenu{display:none}
+body.collapsed #bMenu{display:inline-grid}
+#viewbar{top:max(12px,env(safe-area-inset-top));right:12px;display:flex;align-items:center;padding:3px}
+#viewbar .vs{width:1px;height:22px;background:var(--line);margin:0 3px}
+#hint{left:12px;bottom:12px;padding:7px 12px;font-size:13.5px;color:var(--muted);max-width:calc(100% - 210px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#entry{left:50%;transform:translateX(-50%);bottom:60px;display:flex;align-items:center;gap:8px;padding:8px;border-color:#f1cdb2;box-shadow:0 4px 18px rgba(229,138,78,.18)}
+#entry[hidden]{display:none}
+#entry .elbl{font-weight:600;padding-left:6px;white-space:nowrap}
+#entry .inp{width:120px}
+#entry .btn{height:36px}
+#msg{position:absolute;top:70px;left:50%;transform:translate(-50%,-6px);background:var(--ink);color:#fff;padding:9px 15px;border-radius:9px;font-weight:500;opacity:0;pointer-events:none;z-index:3;transition:opacity .18s,transform .18s}
+#msg.show{opacity:1;transform:translate(-50%,0)}
+#nameEdit{position:absolute;display:none;width:190px;font-weight:600;text-align:center;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue2);z-index:4}
+#dock,#sheet,#scrim,#bCloseMenu{display:none}
+
+/* dialogs */
+#modal{position:fixed;inset:0;background:rgba(47,59,72,.32);display:flex;align-items:flex-start;justify-content:center;padding:6vh 14px 14px;z-index:30;overflow:auto}
+#modal[hidden]{display:none}
+.box{background:#fff;border-radius:16px;max-width:620px;width:100%;padding:22px 24px;box-shadow:0 18px 50px rgba(47,59,72,.25)}
+.box h2{margin:0 0 14px;font-size:20px;font-weight:600}
+.mBtns{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.form{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:8px 16px;align-items:center}
+.form .wide{grid-column:1/-1}
+.note{color:var(--muted);font-size:13px;margin:14px 0 0;line-height:1.5}
+.help{max-height:62vh;overflow:auto;line-height:1.55;font-size:14.5px;padding-right:8px}
+.help h2{font-size:16.5px;margin:20px 0 6px}.help h3{font-size:15px;margin:14px 0 4px}
+.help code{background:var(--blue2);padding:1px 5px;border-radius:4px}
+.help ul,.help ol{padding-left:22px;margin:6px 0}
+.help table{border-collapse:collapse;margin:8px 0;font-size:13.5px}.help td,.help th{border-bottom:1px solid var(--line);padding:5px 10px 5px 0;text-align:left;vertical-align:top}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.opt:has(input:checked){border-color:var(--blue);background:var(--blue2)}
+.opt input{accent-color:var(--blue);width:17px;height:17px}
+.opt select{margin-left:auto;max-width:55%}
+
+/* phone */
+@media (max-width:820px){
+  #side{position:fixed;left:0;top:0;bottom:0;z-index:20;width:300px;max-width:88vw;margin:0!important;transform:translateX(-102%);transition:transform .22s ease;box-shadow:8px 0 30px rgba(47,59,72,.2);padding-top:env(safe-area-inset-top)}
+  body.menu #side{transform:none}
+  body.menu #scrim{display:block;position:fixed;inset:0;background:rgba(47,59,72,.32);z-index:19}
+  #bMenu{display:inline-grid}#bCollapse{display:none}#bCloseMenu{display:inline-grid}
+  #toolsSec,#propsHome{display:none}
+  #dock{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:#fff;border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+  #dock .tool{border:0;padding:6px 0 5px;font-size:12px;border-radius:9px}
+  #sheet{display:block;background:#fff;border-top:1px solid var(--line);padding:10px 14px;max-height:38vh;overflow:auto}
+  #sheet.hide{display:none}
+  #sheet #props{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 12px}
+  #sheet .ptitle{width:100%}
+  #sheet .field{grid-template-columns:auto 100px}
+  #title{max-width:calc(100% - 150px)}
+  #viewbar .zoom{display:none}
+  #hint{bottom:8px;left:8px;max-width:calc(100% - 120px);font-size:12.5px;padding:6px 10px}
+  #entry{bottom:48px;width:calc(100% - 16px);flex-wrap:wrap;justify-content:center}
+  input[type=text],select,.inp input{font-size:16px}
+  .box{padding:18px}
+  .form{grid-template-columns:minmax(0,1fr) 120px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#4a78a8"/><path d="M8 8h16v16H8zM8 17h8v7M19 8v6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></symbol>
+  <symbol id="i-select" viewBox="0 0 24 24"><path d="M6 3.5l12 7.6-5.4 1.3-2.7 5.2z"/></symbol>
+  <symbol id="i-wall" viewBox="0 0 24 24"><path d="M5 20V6h14" stroke-width="3.2"/></symbol>
+  <symbol id="i-window" viewBox="0 0 24 24"><path d="M2 12h3M19 12h3"/><rect x="5" y="8.5" width="14" height="7" rx="1"/><path d="M5 12h14"/></symbol>
+  <symbol id="i-door" viewBox="0 0 24 24"><path d="M3 20h3M18 20h3M6 20V7"/><path d="M6 7a13 13 0 0 1 12 13" stroke-dasharray="2 2.4"/></symbol>
+  <symbol id="i-opening" viewBox="0 0 24 24"><path d="M2 12h5M17 12h5M7 8.5v7M17 8.5v7"/></symbol>
+  <symbol id="i-stairs" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="1"/><path d="M6 7.5h12M6 12h12" /><path d="M6 16.5h12" opacity=".45"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></symbol>
+  <symbol id="i-zin" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8 11h6M11 8v6"/></symbol>
+  <symbol id="i-zout" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8 11h6"/></symbol>
+  <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></symbol>
+  <symbol id="i-revert" viewBox="0 0 24 24"><path d="M4 5v5h5"/><path d="M5.2 15a7.5 7.5 0 1 0 .3-6.2L4 10"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 5 5 3-3 5 5"/><circle cx="16" cy="9" r="1.5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V5M7 10l5-5 5 5M4 20h16"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .8-1 1.5v.6M12 17.2v.1"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+  <symbol id="i-new" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M12 10v7M8.5 13.5h7"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-flip" viewBox="0 0 24 24"><path d="M12 3v18M8 7l-4 5 4 5M16 7l4 5-4 5"/></symbol>
+</svg>
+<div id="app">
+<aside id="side" data-ta="Menu" aria-label="Menu">
+  <div class="brand"><svg class="logo"><use href="#i-logo"/></svg><span>Floorplan</span>
+    <button class="ib" id="bCollapse" data-tt="Hide menu" title="Hide menu"><svg class="ic"><use href="#i-panel"/></svg></button>
+    <button class="ib" id="bCloseMenu" data-tt="Close menu" title="Close menu"><svg class="ic"><use href="#i-panel"/></svg></button></div>
+  <div class="sec">
+    <div class="lbl" data-t="Property">Property</div>
+    <div class="locrow"><select id="locSel" data-ta="Property" aria-label="Property"></select>
+      <button class="ib" id="bNewLoc" data-tt="New property" title="New property"><svg class="ic"><use href="#i-new"/></svg></button>
+      <button class="ib" id="bRename" data-tt="Rename property" title="Rename property"><svg class="ic"><use href="#i-pencil"/></svg></button>
+      <button class="ib" id="bDelLoc" data-tt="Delete property" title="Delete property"><svg class="ic"><use href="#i-trash"/></svg></button></div>
+    <div class="saverow">
+      <button class="btn primary" id="bSave" data-tt="Save changes (Ctrl/Cmd+S)" title="Save changes (Ctrl/Cmd+S)"><svg class="ic"><use href="#i-save"/></svg><span data-t="Save">Save</span></button>
+      <button class="btn" id="bRevert" data-tt="Go back to the last saved version" title="Go back to the last saved version"><svg class="ic"><use href="#i-revert"/></svg><span data-t="Discard changes">Discard changes</span></button></div>
+    <div id="saveState">Saved</div>
+    <div id="folderInfo"></div>
+  </div>
+  <div class="sec"><div class="lbl" data-t="Floors">Floors</div><div id="floorList"></div></div>
+  <div class="sec" id="toolsSec"><div class="lbl" data-t="Tools">Tools</div><div class="tools" id="toolsSide"></div></div>
+  <div class="sec" id="propsHome"></div>
+  <div class="sec">
+    <div class="lbl" data-t="Measurements">Measurements</div>
+    <div class="chips" id="showChips"></div>
+    <div class="lbl2" data-t="Heights">Heights</div>
+    <div class="chips" id="heightChips"></div>
+    <div class="links"><button class="link" id="bAll" data-t="Show all">Show all</button><button class="link" id="bNone" data-t="Hide all">Hide all</button></div>
+    <div class="lbl2" data-t="Units">Units</div>
+    <div class="seg" id="unitSeg"><button data-u="m">m</button><button data-u="cm">cm</button><button data-u="mm">mm</button></div>
+    <div class="lbl2" data-t="Language">Language</div>
+    <div class="seg" id="langSeg"><button data-l="en" lang="en">English</button><button data-l="nb" lang="nb">Norsk</button></div>
+  </div>
+  <div class="sec flist">
+    <button id="bImage"><svg class="ic"><use href="#i-image"/></svg><span data-t="Download image">Download image</span></button>
+    <button id="bExport"><svg class="ic"><use href="#i-down"/></svg><span data-t="Download property file">Download property file</span></button>
+    <button id="bImport"><svg class="ic"><use href="#i-up"/></svg><span data-t="Open property file">Open property file</span></button>
+    <button id="bDefaults"><svg class="ic"><use href="#i-sliders"/></svg><span data-t="Default measurements">Default measurements</span></button>
+    <button id="bHelp"><svg class="ic"><use href="#i-help"/></svg><span data-t="Help">Help</span></button>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+  </div>
+</aside>
+<div id="scrim"></div>
+<main id="stage">
+  <div id="wrap">
+    <canvas id="cv" tabindex="0" data-ta="Floor plan" aria-label="Floor plan"></canvas>
+    <div class="float" id="title"><button class="ib" id="bMenu" data-tt="Menu" title="Menu"><svg class="ic"><use href="#i-menu"/></svg></button>
+      <div class="tt"><div id="tLoc"><span id="tLocName"></span><i data-tt="Unsaved changes" title="Unsaved changes"></i></div><div id="tFloor"></div></div></div>
+    <div class="float" id="viewbar">
+      <button class="ib" id="bUndo" data-tt="Undo (Ctrl/Cmd+Z)" title="Undo (Ctrl/Cmd+Z)"><svg class="ic"><use href="#i-undo"/></svg></button>
+      <button class="ib" id="bRedo" data-tt="Redo (Ctrl/Cmd+Shift+Z)" title="Redo (Ctrl/Cmd+Shift+Z)"><svg class="ic"><use href="#i-redo"/></svg></button>
+      <span class="vs"></span>
+      <button class="ib zoom" id="bZoomOut" data-tt="Zoom out (−)" title="Zoom out (−)"><svg class="ic"><use href="#i-zout"/></svg></button>
+      <button class="ib zoom" id="bZoomIn" data-tt="Zoom in (+)" title="Zoom in (+)"><svg class="ic"><use href="#i-zin"/></svg></button>
+      <button class="ib" id="bFit" data-tt="Fit the floor in view" title="Fit the floor in view"><svg class="ic"><use href="#i-fit"/></svg></button>
+    </div>
+    <div class="float" id="entry" hidden></div>
+    <div class="float" id="hint"></div>
+    <div id="msg" role="status"></div>
+    <input type="text" id="nameEdit" data-tp="Room name" data-ta="Room name" placeholder="Room name" aria-label="Room name">
+  </div>
+  <div id="sheet"></div>
+  <nav id="dock" data-ta="Tools" aria-label="Tools"></nav>
+</main>
+</div>
+<div id="modal" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="mTitle"><h2 id="mTitle"></h2><div id="mBody"></div><div class="mBtns" id="mBtns"></div></div></div>
+<script type="text/markdown" id="helpmd">
+# Floorplan – Help
+
+Floorplan draws simple 2D floor plans seen from above, with real measurements. Draw your buildings once, then use the plan as an overview of rooms, areas and measurements – on screen or as downloaded images. Everything is stored per **property** (your house, your cabin, …), and a property can have several **floors**.
+
+## The screen
+- **Menu (left):** property, Save / Discard changes, floors, tools, the settings of the selected item, which measurements to show, units, language and files. **Hide menu** (the panel icon at the top) gives the plan the whole window; the menu button on the plan brings it back.
+- **Plan:** the title in the top-left shows the property, the floor, the number of rooms and the total area. Undo, redo, zoom and **Fit the floor in view** are in the top-right. A scale bar is in the bottom-right.
+- **On a phone:** the menu opens from the menu button, the tools sit in a bar at the bottom, and the settings of the selected item appear just above them.
+- **Language:** choose **English** or **Norsk** under Measurements in the menu.
+
+## Saving your work
+- Changes are **not** saved automatically. The property name gets an orange dot and the **Save** button turns orange when there are unsaved changes.
+- **Save** (or Ctrl/Cmd + S) stores the property. **Discard changes** goes back to the last saved version.
+- If you switch property with unsaved changes, you are asked whether to save them first.
+- If the app is closed with unsaved changes, it offers to restore them the next time the property is opened (on the same device and browser).
+- Which measurements are shown, the units, the language, the floor shown and the tool settings are remembered by themselves; they are not "changes".
+- When the app is opened from claude.ai, saved properties follow your Claude account. When the file is opened on its own (on your Mac or from a website), properties are stored in that browser only – use **Download property file** to move a property to another device and **Open property file** there.
+
+## Properties in a folder
+Every `.floorplan.json` file in the same folder as the app shows up as a property in the list. The list then has two groups: the files in the folder, and the properties saved in the browser (or your Claude account).
+- **On a website (for example GitHub Pages):** put the `.floorplan.json` files next to `index.html`. On GitHub Pages the app finds them by itself (public repositories). On other web hosts it finds them when the server shows a folder listing (this only happens when the app file is not called `index.html`), or you can add a file called `locations.json` that lists them: `["My house.floorplan.json", "Hytta.floorplan.json"]`. The app cannot change files on a website: **Save** keeps your changes in the browser, and the text under Save says when the folder file is older.
+- **On your computer:** browsers do not let a page read its own folder when the HTML file is opened directly. In Chrome or Edge, use **Connect a folder** (under Save) and choose the folder once. The files are listed, and **Save** writes straight to the `.floorplan.json` file. New properties and opened property files become new files in the folder. The browser remembers the folder; after a restart it may ask you to **Reconnect folder**. Safari and Firefox cannot connect folders – there you can run a small local web server in the folder instead (in Terminal: `python3 -m http.server`, then open `http://localhost:8000/Floorplan.html`). Name the app file something other than `index.html` (for example `Floorplan.html`), or add a `locations.json` list, and the files are found automatically.
+- Renaming a property does not rename its file. Deleting a property in a connected folder also deletes its file.
+- When the same property exists both as a file and in the browser, the newest version is opened.
+
+## Properties and floors
+- Pick a property in the list. The icons next to it make a **new** property, **rename** it or **delete** it.
+- **New property** asks for a name, units and the default measurements for new items.
+- In **Floors**, click a floor to show it. The pencil renames the floor shown, the bin deletes it, **Add floor** adds one. The number beside each floor is its total area.
+
+## Walls
+1. Click to set the start of the wall.
+2. Click again for each corner. A new wall continues from the last corner.
+3. Click the first point again to close the room, or press **Esc** (or **Finish**) to stop.
+
+- Walls snap to horizontal, vertical and 45°. Hold **Shift** to draw at any angle.
+- Walls snap to existing corners and line up with them (dashed guide line). A wall ending on another wall makes a T-junction; walls that cross are joined.
+- To set an exact length, type it and press **Enter**, or use the **Length** box that appears at the bottom of the plan. `3.5` and `3,5` both work, in the current unit.
+- Choose **Exterior** or **Interior** for the default thickness, or type your own **Thickness** and **Height**.
+
+## Windows, doors and passages
+1. Click on a wall where the item should start. The distances to the corners of the wall are shown.
+2. Keep the mouse button (or finger) down and drag to adjust the start point; let go when the distance is right.
+3. Move along the wall and click to set the end, **or** type a width and press **Enter**, **or** press **Use default** for the default width.
+
+- Items cannot go outside the wall.
+- A door opens to the side of the wall the pointer is on. The hinge is at the start point.
+- A **passage** is an opening between rooms without a door. It is drawn as a gap in the wall.
+
+## Stairs
+Stairs show *where* the stairs are. They are drawn as a few steps that fade out (or in), always the same depth – only the width can be changed.
+- **In a wall:** click on a wall and place it like a door. The stairs go to the side of the wall the pointer is on, and the wall gets an opening.
+- **Free-standing:** click anywhere else to set where the stairs start, point the way they go, and click (or press **Place**).
+- **Fade other end** switches which end fades. **Other side of wall** moves stairs in a wall to the other side of the wall.
+
+## Selecting, changing and moving
+- Use **Select**, then click an item. **Shift**+click adds or removes items. Drag a box over empty space to select everything fully inside it. On a phone, turn on **Select several** and tap the items.
+- The settings panel shows the measurements of what is selected. With several items selected, changing a field changes all of them, for example the height of all selected windows. A field marked *mixed* has different values.
+- Doors have **Swing other way** and **Hinge on other side**. Stairs have **Fade other end** (and **Other side of wall** in a wall).
+- **Delete** (or Backspace) removes everything selected.
+- Drag a window, door, passage or stairs to move it. Items in a wall move along the wall, and the distances to the corners and to other items are shown while moving.
+
+## Measurements
+Choose what to show under **Measurements**. **Show all** turns every measurement on.
+- **Inside** – measurements inside the rooms. **Outside** – measurements around the outside of the walls.
+- **Overall** – the length of each wall face, from wall to wall, ignoring windows and doors. Rooms with inside corners get one measurement per wall face.
+- **Detailed** – distances from the corner to each item, the width of each item and the distance between items.
+- **Area** – the area of each room.
+- **Grid** – the background grid (never included in downloaded images).
+- **Heights** – the height of walls, doors, windows and passages.
+- When a number does not fit between its marks, it is placed just past the end of the measurement line, or beside it with a short pointer line.
+
+## Rooms and areas
+- A room is an area closed by walls. Doors, passages and stairs in the walls separate rooms.
+- The area is measured inside the walls and always shown in m² with two decimals. A thin blue line marks the outline that is measured.
+- With **Select**, click the area of a room to give the room a name, for example *Living room* or *Kitchen*.
+
+## Default measurements (Norway)
+New properties start with these values. Change them with **Default measurements**; this only affects items added afterwards.
+
+| Item | House | Cabin | Basis |
+|---|---|---|---|
+| Wall (ceiling) height | 240 cm | 220 cm | TEK17 § 12-7: rooms for permanent stay min. 2.4 m, cabins min. 2.2 m |
+| Door | 90 × 210 cm | 90 × 210 cm | Standard Norwegian module 9×21 (wall opening 90 × 210 cm) |
+| Passage | 90 × 210 cm | 90 × 210 cm | Same as a door |
+| Window | 100 × 120 cm | 100 × 120 cm | Common size (no fixed standard) |
+| Stairs width | 90 cm | 90 cm | TEK17: main stairs in a dwelling at least 0.9 m wide |
+| Exterior wall | 30 cm | 30 cm | Typical timber frame wall with 198 mm studs (a common choice) |
+| Interior wall | 10 cm | 10 cm | 70 mm studs with plasterboard on both sides (a common choice) |
+
+## Download image
+**Download image** saves PNG images with the measurements that are shown at that moment, on a clean sheet with a title block (property, floor, total area, scale bar and date). Choose the whole property (one image per floor), the floor shown, or one room.
+
+## Mouse, touch and keyboard
+| Action | Mouse / keyboard | Touch |
+|---|---|---|
+| Move the view | Space + drag, right-drag, two-finger scroll | Drag with one finger on empty space (Select), or two fingers |
+| Zoom | Ctrl + scroll, trackpad pinch, + and − | Pinch |
+| Place a point | Click | Tap (or drag and let go) |
+| Exact length or width | Type the number + Enter | Type in the box at the bottom, then tap the direction |
+| Stop drawing / cancel | Esc | Finish / Cancel |
+| Undo / redo | Ctrl/Cmd + Z, Ctrl/Cmd + Shift + Z | Undo and redo buttons |
+| Save | Ctrl/Cmd + S | Save in the menu |
+| Tools | V W N D O S | Bottom bar |
+| Delete selected | Delete / Backspace | Delete in the settings |
+</script>
+<script type="text/markdown" id="helpmd-nb" lang="nb">
+# Floorplan – Hjelp
+
+Floorplan tegner enkle 2D-plantegninger sett ovenfra, med ekte mål. Tegn byggene dine én gang, og bruk tegningen som oversikt over rom, arealer og mål – på skjermen eller som nedlastede bilder. Alt lagres per **eiendom** (huset, hytta, …), og en eiendom kan ha flere **etasjer**.
+
+## Skjermen
+- **Menyen (til venstre):** eiendom, Lagre / Forkast endringer, etasjer, verktøy, innstillingene for det valgte elementet, hvilke mål som vises, enheter, språk og filer. **Skjul menyen** (panelikonet øverst) gir tegningen hele vinduet; menyknappen på tegningen henter den fram igjen.
+- **Tegningen:** tittelen øverst til venstre viser eiendommen, etasjen, antall rom og samlet areal. Angre, gjør om, zoom og **Vis hele etasjen** ligger øverst til høyre. En målestokk står nederst til høyre.
+- **På mobil:** menyen åpnes med menyknappen, verktøyene ligger i en linje nederst, og innstillingene for det valgte elementet vises rett over dem.
+- **Språk:** velg **English** eller **Norsk** under Mål i menyen.
+
+## Lagre arbeidet
+- Endringer lagres **ikke** automatisk. Navnet på eiendommen får en oransje prikk og **Lagre**-knappen blir oransje når det finnes ulagrede endringer.
+- **Lagre** (eller Ctrl/Cmd + S) lagrer eiendommen. **Forkast endringer** går tilbake til sist lagrede versjon.
+- Bytter du eiendom med ulagrede endringer, blir du spurt om du vil lagre dem først.
+- Lukkes appen med ulagrede endringer, tilbyr den å gjenopprette dem neste gang eiendommen åpnes (på samme enhet og nettleser).
+- Hvilke mål som vises, enheter, språk, etasjen som vises og verktøyinnstillingene huskes av seg selv; de regnes ikke som «endringer».
+- Når appen åpnes fra claude.ai, følger lagrede eiendommer Claude-kontoen din. Når filen åpnes for seg selv (på Mac-en eller fra et nettsted), lagres eiendommene bare i den nettleseren – bruk **Last ned eiendomsfil** for å flytte en eiendom til en annen enhet og **Åpne eiendomsfil** der.
+
+## Eiendommer i en mappe
+Hver `.floorplan.json`-fil i samme mappe som appen vises som en eiendom i listen. Listen får da to grupper: filene i mappen, og eiendommene som er lagret i nettleseren (eller Claude-kontoen).
+- **På et nettsted (for eksempel GitHub Pages):** legg `.floorplan.json`-filene ved siden av `index.html`. På GitHub Pages finner appen dem selv (offentlige repositorier). På andre nettsteder finner den dem når serveren viser en mappeliste (det skjer bare når appfilen ikke heter `index.html`), eller du kan legge til en fil som heter `locations.json` og lister dem opp: `["Huset.floorplan.json", "Hytta.floorplan.json"]`. Appen kan ikke endre filer på et nettsted: **Lagre** beholder endringene i nettleseren, og teksten under Lagre sier fra når filen i mappen er eldre.
+- **På datamaskinen:** nettlesere lar ikke en side lese sin egen mappe når HTML-filen åpnes direkte. I Chrome eller Edge bruker du **Koble til en mappe** (under Lagre) og velger mappen én gang. Filene vises i listen, og **Lagre** skriver rett til `.floorplan.json`-filen. Nye eiendommer og åpnede eiendomsfiler blir nye filer i mappen. Nettleseren husker mappen; etter en omstart kan den be deg om å **Koble til mappen igjen**. Safari og Firefox kan ikke koble til mapper – der kan du i stedet kjøre en liten lokal webserver i mappen (i Terminal: `python3 -m http.server`, og åpne `http://localhost:8000/Floorplan.html`). Gi appfilen et annet navn enn `index.html` (for eksempel `Floorplan.html`), eller legg til en `locations.json`-liste, så finnes filene automatisk.
+- Å gi en eiendom nytt navn endrer ikke filnavnet. Sletter du en eiendom i en tilkoblet mappe, slettes også filen.
+- Finnes samme eiendom både som fil og i nettleseren, åpnes den nyeste versjonen.
+
+## Eiendommer og etasjer
+- Velg en eiendom i listen. Ikonene ved siden av lager en **ny** eiendom, **gir den nytt navn** eller **sletter** den.
+- **Ny eiendom** spør om navn, enheter og standardmål for nye elementer.
+- Under **Etasjer** klikker du på en etasje for å vise den. Blyanten gir etasjen nytt navn, søppelbøtten sletter den, og **Legg til etasje** lager en ny. Tallet ved hver etasje er samlet areal.
+
+## Vegger
+1. Klikk for å sette starten på veggen.
+2. Klikk igjen for hvert hjørne. En ny vegg fortsetter fra forrige hjørne.
+3. Klikk på startpunktet igjen for å lukke rommet, eller trykk **Esc** (eller **Ferdig**) for å stoppe.
+
+- Vegger låses til vannrett, loddrett og 45°. Hold **Shift** for å tegne i fri vinkel.
+- Vegger låses til eksisterende hjørner og retter seg etter dem (stiplet hjelpelinje). En vegg som ender på en annen vegg, lager en T-forbindelse; vegger som krysser hverandre, kobles sammen.
+- For en nøyaktig lengde skriver du den og trykker **Enter**, eller bruker **Lengde**-feltet som vises nederst på tegningen. Både `3,5` og `3.5` fungerer, i valgt enhet.
+- Velg **Yttervegg** eller **Innervegg** for standardtykkelsen, eller skriv inn egen **Tykkelse** og **Høyde**.
+
+## Vinduer, dører og åpninger
+1. Klikk på en vegg der elementet skal starte. Avstandene til hjørnene vises.
+2. Hold museknappen (eller fingeren) nede og dra for å justere startpunktet; slipp når avstanden stemmer.
+3. Beveg langs veggen og klikk for å sette slutten, **eller** skriv en bredde og trykk **Enter**, **eller** velg **Bruk standard** for standardbredden.
+
+- Elementer kan ikke gå utenfor veggen.
+- En dør slår opp mot den siden av veggen du peker mot. Hengslene er ved startpunktet.
+- En **åpning** er en passasje mellom rom uten dør. Den tegnes som et brudd i veggen.
+
+## Trapper
+Trapper viser *hvor* trappen er. De tegnes som noen trinn som toner ut (eller inn), alltid med samme dybde – bare bredden kan endres.
+- **I en vegg:** klikk på en vegg og plasser den som en dør. Trappen går mot siden du peker mot, og veggen får en åpning.
+- **Frittstående:** klikk et annet sted for å sette hvor trappen starter, pek i retningen den går, og klikk (eller velg **Plasser**).
+- **Ton ut i andre enden** bytter hvilken ende som toner ut. **Andre siden av veggen** flytter en trapp i en vegg til den andre siden.
+
+## Velge, endre og flytte
+- Bruk **Velg** og klikk på et element. **Shift**+klikk legger til eller fjerner elementer. Dra en boks over tom flate for å velge alt som ligger helt innenfor. På mobil slår du på **Velg flere** og trykker på elementene.
+- Innstillingspanelet viser målene til det som er valgt. Når flere elementer er valgt, endrer et felt alle sammen, for eksempel høyden på alle valgte vinduer. Et felt merket *ulike* har forskjellige verdier.
+- Dører har **Slå opp andre veien** og **Hengsler på andre siden**. Trapper har **Ton ut i andre enden** (og **Andre siden av veggen** i en vegg).
+- **Slett** (eller Backspace) fjerner alt som er valgt.
+- Dra et vindu, en dør, en åpning eller en trapp for å flytte det. Elementer i en vegg flyttes langs veggen, og avstandene til hjørner og andre elementer vises mens du flytter.
+
+## Mål
+Velg hva som skal vises under **Mål**. **Vis alle** slår på alle mål.
+- **Innvendig** – mål inne i rommene. **Utvendig** – mål rundt utsiden av veggene.
+- **Totalmål** – lengden på hver veggflate, fra vegg til vegg, uten hensyn til vinduer og dører. Rom med innvendige hjørner får ett mål per veggflate.
+- **Delmål** – avstander fra hjørnet til hvert element, bredden på hvert element og avstanden mellom elementer.
+- **Areal** – arealet av hvert rom.
+- **Rutenett** – bakgrunnsrutenettet (kommer aldri med på nedlastede bilder).
+- **Høyder** – høyden på vegger, dører, vinduer og åpninger.
+- Når et tall ikke får plass mellom merkene, settes det like utenfor enden av mållinjen, eller ved siden av med en kort pekerlinje.
+
+## Rom og arealer
+- Et rom er et område som er lukket av vegger. Dører, åpninger og trapper i veggene skiller rommene.
+- Arealet måles innenfor veggene og vises alltid i m² med to desimaler. En tynn blå linje viser omrisset som måles.
+- Med **Velg** klikker du på arealet i et rom for å gi rommet navn, for eksempel *Stue* eller *Kjøkken*.
+
+## Standardmål (Norge)
+Nye eiendommer starter med disse verdiene. Endre dem med **Standardmål**; det gjelder bare elementer som legges til etterpå.
+
+| Element | Bolig | Fritidsbolig | Grunnlag |
+|---|---|---|---|
+| Vegghøyde (takhøyde) | 240 cm | 220 cm | TEK17 § 12-7: rom for varig opphold minst 2,4 m, fritidsbolig minst 2,2 m |
+| Dør | 90 × 210 cm | 90 × 210 cm | Vanlig norsk modulmål 9×21 (veggåpning 90 × 210 cm) |
+| Åpning | 90 × 210 cm | 90 × 210 cm | Som en dør |
+| Vindu | 100 × 120 cm | 100 × 120 cm | Vanlig størrelse (ingen fast standard) |
+| Trappebredde | 90 cm | 90 cm | TEK17: hovedtrapp i en boenhet minst 0,9 m bred |
+| Yttervegg | 30 cm | 30 cm | Vanlig bindingsverksvegg med 198 mm stendere (et vanlig valg) |
+| Innervegg | 10 cm | 10 cm | 70 mm stendere med gipsplater på begge sider (et vanlig valg) |
+
+## Last ned bilde
+**Last ned bilde** lagrer PNG-bilder med målene som vises akkurat da, på et rent ark med tittelfelt (eiendom, etasje, samlet areal, målestokk og dato). Velg hele eiendommen (ett bilde per etasje), etasjen som vises, eller ett rom.
+
+## Mus, berøring og tastatur
+| Handling | Mus / tastatur | Berøring |
+|---|---|---|
+| Flytte visningen | Mellomrom + dra, høyreklikk og dra, rulle med to fingre | Dra med én finger på tom flate (Velg), eller to fingre |
+| Zoome | Ctrl + rulle, knipe på styreflaten, + og − | Knip |
+| Sette et punkt | Klikk | Trykk (eller dra og slipp) |
+| Nøyaktig lengde eller bredde | Skriv tallet + Enter | Skriv i feltet nederst, og trykk i retningen |
+| Stoppe tegning / avbryte | Esc | Ferdig / Avbryt |
+| Angre / gjøre om | Ctrl/Cmd + Z, Ctrl/Cmd + Shift + Z | Angre- og gjør om-knappene |
+| Lagre | Ctrl/Cmd + S | Lagre i menyen |
+| Verktøy | V W N D O S | Linjen nederst |
+| Slette valgte | Delete / Backspace | Slett i innstillingene |
+</script>
+<script>
+{
+/* ---------- language ---------- */
+let LANG=(()=>{try{const s=localStorage.getItem('fp-lang');if(s==='en'||s==='nb')return s}catch(e){}return /^(nb|nn|no)\b/i.test(navigator.language||'')?'nb':'en'})();
+const NB={
+'Hide menu':'Skjul menyen','Close menu':'Lukk menyen','Menu':'Meny','Property':'Eiendom','New property':'Ny eiendom','Rename property':'Gi eiendommen nytt navn','Delete property':'Slett eiendommen',
+'Save':'Lagre','Save changes (Ctrl/Cmd+S)':'Lagre endringer (Ctrl/Cmd+S)','Discard changes':'Forkast endringer','Go back to the last saved version':'Gå tilbake til sist lagrede versjon',
+'Floors':'Etasjer','Tools':'Verktøy','Measurements':'Mål','Heights':'Høyder','Show all':'Vis alle','Hide all':'Skjul alle','Units':'Enheter','Language':'Språk',
+'Download image':'Last ned bilde','Download property file':'Last ned eiendomsfil','Open property file':'Åpne eiendomsfil','Default measurements':'Standardmål','Help':'Hjelp',
+'Undo (Ctrl/Cmd+Z)':'Angre (Ctrl/Cmd+Z)','Redo (Ctrl/Cmd+Shift+Z)':'Gjør om (Ctrl/Cmd+Shift+Z)','Zoom out (−)':'Zoom ut (−)','Zoom in (+)':'Zoom inn (+)','Fit the floor in view':'Vis hele etasjen',
+'Room name':'Romnavn','Floor plan':'Plantegning','Unsaved changes':'Ulagrede endringer',
+'Select':'Velg','Wall':'Vegg','Window':'Vindu','Door':'Dør','Passage':'Åpning','Stairs':'Trapp',
+'Inside':'Innvendig','Outside':'Utvendig','Overall':'Totalmål','Detailed':'Delmål','Area':'Areal','Grid':'Rutenett','Walls':'Vegger','Doors':'Dører','Windows':'Vinduer','Passages':'Åpninger',
+'Click to select · Shift+click adds · drag a box for several · drag to move · click an area to name the room':'Klikk for å velge · Shift+klikk legger til · dra en boks for å velge flere · dra for å flytte · klikk på et areal for å gi rommet navn',
+'Tap to select · drag an item to move it · drag empty space to move the view · pinch to zoom · tap an area to name the room':'Trykk for å velge · dra et element for å flytte det · dra på tom flate for å flytte visningen · knip for å zoome · trykk på et areal for å gi rommet navn',
+'Click the next corner, or enter a length. Click the start point to close the room. Shift = any angle.':'Klikk på neste hjørne, eller skriv inn en lengde. Klikk på startpunktet for å lukke rommet. Shift = fri vinkel.',
+'Tap the next corner, or enter a length. Tap the start point to close the room.':'Trykk på neste hjørne, eller skriv inn en lengde. Trykk på startpunktet for å lukke rommet.',
+'Click to start drawing walls.':'Klikk for å begynne å tegne vegger.','Tap to start drawing walls.':'Trykk for å begynne å tegne vegger.',
+'Point the way the stairs go, then click or press Place.':'Pek i retningen trappen går, og klikk eller velg Plasser.','Point the way the stairs go, then tap or press Place.':'Pek i retningen trappen går, og trykk eller velg Plasser.',
+'Drag along the wall to adjust the start, then let go.':'Dra langs veggen for å justere starten, og slipp.',
+'Move along the wall and click, or enter a width.':'Beveg langs veggen og klikk, eller skriv inn en bredde.','Move along the wall and tap, or enter a width.':'Beveg langs veggen og trykk, eller skriv inn en bredde.',
+' The door opens to the side you point at.':' Døren slår opp mot siden du peker mot.',' The stairs go to the side you point at.':' Trappen går mot siden du peker mot.',
+'Click on a wall where {0} starts – hold and drag to adjust.':'Klikk på veggen der {0} skal starte – hold og dra for å justere.','Tap on a wall where {0} starts – hold and drag to adjust.':'Trykk på veggen der {0} skal starte – hold og dra for å justere.',
+' Click away from walls for free-standing stairs.':' Klikk utenfor veggene for en frittstående trapp.',' Tap away from walls for free-standing stairs.':' Trykk utenfor veggene for en frittstående trapp.',
+'the window':'vinduet','the door':'døren','the passage':'åpningen','the stairs':'trappen',
+'Click on a wall to place {0}':'Klikk på en vegg for å plassere {0}','Tap on a wall to place {0}':'Trykk på en vegg for å plassere {0}',
+'Point the way the stairs go':'Pek i retningen trappen går','Place':'Plasser','Cancel':'Avbryt','Length':'Lengde','Width':'Bredde','Wall length':'Veggens lengde','Apply':'Bruk',
+'Use default {0}':'Bruk standard {0}','Finish':'Ferdig','Enter a length first':'Skriv inn en lengde først','Enter a width first':'Skriv inn en bredde først',
+'{0} room':'{0} rom','{0} rooms':'{0} rom','mixed':'ulike','Enter a measurement larger than 0':'Skriv inn et mål større enn 0',
+'Thickness':'Tykkelse','Height':'Høyde','Select several':'Velg flere','Nothing selected':'Ingenting valgt',
+'Click a wall, window, door, passage or stairs to see and change its measurements. Drag a box to select several.':'Klikk på en vegg, et vindu, en dør, en åpning eller en trapp for å se og endre målene. Dra en boks for å velge flere.',
+'Tap an item to see and change its measurements.':'Trykk på et element for å se og endre målene.','Length {0}':'Lengde {0}',
+'Swing other way':'Slå opp andre veien','Hinge on other side':'Hengsler på andre siden','Other side of wall':'Andre siden av veggen','Fade other end':'Ton ut i andre enden','Delete':'Slett',
+'Settings for new walls':'Innstillinger for nye vegger','Settings for new windows':'Innstillinger for nye vinduer','Settings for new doors':'Innstillinger for nye dører','Settings for new passages':'Innstillinger for nye åpninger','Settings for new stairs':'Innstillinger for nye trapper',
+'Exterior':'Yttervegg','Interior':'Innervegg',
+'Rename floor':'Gi etasjen nytt navn','Delete floor':'Slett etasjen','Delete "{0}"?':'Slette «{0}»?','Everything drawn on this floor is removed. You can undo this until you save.':'Alt som er tegnet i denne etasjen, fjernes. Du kan angre til du lagrer.',
+'Add floor':'Legg til etasje','Floor {0}':'Etasje {0}','Floor name':'Etasjenavn',
+'Create your first property':'Opprett din første eiendom','Name':'Navn','For example Storgata 12 or Hytta':'For eksempel Storgata 12 eller Hytta',
+'Confirm the default measurements for new items in this property. Start from:':'Bekreft standardmålene for nye elementer i denne eiendommen. Start fra:',
+'House (bolig)':'Bolig','Cabin (fritidsbolig)':'Fritidsbolig','House':'Bolig','Cabin':'Fritidsbolig','Create property':'Opprett eiendom',
+'Check the measurements – all must be larger than 0':'Sjekk målene – alle må være større enn 0','My property':'Min eiendom','Property created':'Eiendommen er opprettet',
+'Default measurements for "{0}"':'Standardmål for «{0}»','Reset to:':'Tilbakestill til:','Use these defaults':'Bruk disse standardmålene','Defaults updated – used for new items':'Standardmålene er oppdatert – brukes for nye elementer',
+'Rename':'Endre navn','Property name':'Eiendommens navn',
+'This property comes from the file "{0}" in the website folder, which the app cannot change. Any copy saved in this browser is deleted; remove the file from the folder to remove the property from the list.':'Denne eiendommen kommer fra filen «{0}» i nettstedets mappe, som appen ikke kan endre. En eventuell kopi lagret i denne nettleseren slettes. Fjern filen fra mappen for å fjerne eiendommen fra listen.',
+'The property and all its floors are deleted, including the file "{0}" in your folder. This cannot be undone – download the property file first if you want a backup.':'Eiendommen og alle etasjene slettes, også filen «{0}» i mappen din. Dette kan ikke angres – last ned eiendomsfilen først hvis du vil ha en sikkerhetskopi.',
+'The property and all its floors are deleted. This cannot be undone – download the property file first if you want a backup.':'Eiendommen og alle etasjene slettes. Dette kan ikke angres – last ned eiendomsfilen først hvis du vil ha en sikkerhetskopi.',
+'Delete browser copy':'Slett kopien i nettleseren','Could not delete the property':'Kunne ikke slette eiendommen',
+'Floorplan help':'Hjelp til Floorplan','Download help (.md)':'Last ned hjelpen (.md)','Close':'Lukk',
+'Saved {0}':'Lagret {0}','Could not save the file ({0})':'Kunne ikke lagre filen ({0})','Saving files is not available here':'Lagring av filer er ikke tilgjengelig her',
+'That file is not a Floorplan property file':'Filen er ikke en eiendomsfil fra Floorplan',' (imported)':' (importert)','Opened {0}':'Åpnet {0}',
+'Whole property – one image per floor ({0})':'Hele eiendommen – ett bilde per etasje ({0})','This floor: {0}':'Denne etasjen: {0}','One room':'Ett rom','Room {0}':'Rom {0}',
+'The images show the measurements that are switched on now, on a clean sheet with a title block. They are saved as PNG files.':'Bildene viser målene som er slått på nå, på et rent ark med tittelfelt. De lagres som PNG-filer.',
+'Download':'Last ned','{0} is empty – nothing to download':'{0} er tom – ingenting å laste ned','Downloaded {0} images':'Lastet ned {0} bilder',
+'Room area, inside the walls':'Romareal, målt innvendig','1 room, inside the walls':'1 rom, målt innvendig','{0} rooms, inside the walls':'{0} rom, målt innvendig','Measurements in {0}':'Mål i {0}',
+'In folder "{0}"':'I mappen «{0}»','In the website folder':'I nettstedets mappe','In this browser':'I denne nettleseren','In your Claude account':'I Claude-kontoen din',
+'Could not open that property':'Kunne ikke åpne eiendommen','Discard changes?':'Forkaste endringene?','Every change since the property was last saved is thrown away.':'Alle endringer siden eiendommen sist ble lagret, forkastes.',
+'Restore unsaved changes?':'Gjenopprette ulagrede endringer?','"{0}" has changes from {1} that were never saved.':'«{0}» har endringer fra {1} som aldri ble lagret.','Discard them':'Forkast dem','Restore changes':'Gjenopprett endringene',
+'Opening your properties…':'Åpner eiendommene dine…',
+'Changes discarded':'Endringene er forkastet','Could not save – download the property file as a backup':'Kunne ikke lagre – last ned eiendomsfilen som sikkerhetskopi',
+'Save changes to "{0}"?':'Lagre endringene i «{0}»?','This property has changes that are not saved yet.':'Denne eiendommen har endringer som ikke er lagret ennå.',
+'Saving…':'Lagrer…','Saved to {0}':'Lagret i {0}','Opened from {0}':'Åpnet fra {0}','Saved here – the folder file is older':'Lagret her – filen i mappen er eldre',
+'Saved to your Claude account':'Lagret i Claude-kontoen din','Saved in this browser':'Lagret i denne nettleseren','Saved':'Lagret','Saved in this browser – the folder file could not be written':'Lagret i denne nettleseren – filen i mappen kunne ikke skrives',
+'Folder "{0}" needs your permission':'Mappen «{0}» trenger tillatelsen din','Reconnect folder':'Koble til mappen igjen','Disconnect':'Koble fra',
+'Folder "{0}" · 1 file':'Mappen «{0}» · 1 fil','Folder "{0}" · {1} files':'Mappen «{0}» · {1} filer','Refresh':'Oppdater','Change':'Bytt','Folder refreshed':'Mappen er oppdatert',
+'1 property file in the website folder':'1 eiendomsfil i nettstedets mappe','{0} property files in the website folder':'{0} eiendomsfiler i nettstedets mappe',
+'Connect a folder':'Koble til en mappe','Use .floorplan.json files in a folder on this computer':'Bruk .floorplan.json-filer i en mappe på denne datamaskinen','The folder was not allowed':'Mappen ble ikke tillatt',
+'1 property found in "{0}"':'1 eiendom funnet i «{0}»','{0} properties found in "{1}"':'{0} eiendommer funnet i «{1}»','No .floorplan.json files in "{0}" yet':'Ingen .floorplan.json-filer i «{0}» ennå',
+'Save "{0}" in the folder too?':'Lagre «{0}» i mappen også?','From now on, Save writes properties to .floorplan.json files in "{0}". This property is not in the folder yet.':'Fra nå av lagrer Lagre eiendommer som .floorplan.json-filer i «{0}». Denne eiendommen er ikke i mappen ennå.',
+'Not now':'Ikke nå','Save it in the folder':'Lagre den i mappen','Saved in the folder':'Lagret i mappen','Could not write to the folder':'Kunne ikke skrive til mappen','Folder disconnected':'Mappen er koblet fra',
+'Not enough room on the wall for the default width':'Ikke nok plass på veggen til standardbredden','Too short – drag a little further':'For kort – dra litt lenger','Room closed':'Rommet er lukket',
+'Exterior wall thickness':'Tykkelse yttervegg','Interior wall thickness':'Tykkelse innervegg','Wall (ceiling) height':'Vegghøyde (takhøyde)','Door width':'Dørbredde','Door height':'Dørhøyde',
+'Window width':'Vindusbredde','Window height':'Vindushøyde','Passage width':'Bredde åpning','Passage height':'Høyde åpning','Stairs width':'Trappebredde',
+'Based on Norwegian building rules (TEK17) and common Norwegian sizes: room height 2.4 m (2.2 m for cabins), doors 9×21 (wall opening 90 × 210 cm) and stairs at least 90 cm wide. Wall thicknesses and window size are common choices, not rules. These values only apply to items you add from now on.':
+'Basert på byggteknisk forskrift (TEK17) og vanlige norske mål: romhøyde 2,4 m (2,2 m for fritidsbolig), dører 9×21 (veggåpning 90 × 210 cm) og trapper minst 90 cm brede. Veggtykkelser og vindusstørrelse er vanlige valg, ikke krav. Verdiene gjelder bare elementer du legger til fra nå av.'
+};
+function t(s,...a){const r=LANG==='nb'&&NB[s]!=null?NB[s]:s;return a.length?r.replace(/\{(\d)\}/g,(m,i)=>a[i]??''):r}
+const dec=s=>LANG==='nb'?String(s).replace('.',','):String(s);
+const fmtArea=a=>dec(a.toFixed(2))+' m²';
+const TNAMES={en:{wall:['wall','walls'],window:['window','windows'],door:['door','doors'],opening:['passage','passages'],stairsW:['stairs','stairs'],stairsF:['stairs','stairs']},
+  nb:{wall:['vegg','vegger'],window:['vindu','vinduer'],door:['dør','dører'],opening:['åpning','åpninger'],stairsW:['trapp','trapper'],stairsF:['trapp','trapper']}};
+const $=id=>document.getElementById(id);
+const cv=$('cv'),wrap=$('wrap');
+let ctx=cv.getContext('2d'),W=0,H=0,dpr=1;
+const view={s:0.1,ox:0,oy:0};
+const UNITS={m:{f:1000,dec:2,l:'m'},cm:{f:10,dec:1,l:'cm'},mm:{f:1,dec:0,l:'mm'}};
+const ANG_TOL=8*Math.PI/180;
+const uid=()=>Math.random().toString(36).slice(2,10);
+const ITEM_TOOLS=['window','door','opening','stairs'];
+
+/* ---------- defaults ---------- */
+const PRESETS={
+  house:{extWall:300,intWall:100,wallH:2400,doorW:900,doorH:2100,winW:1000,winH:1200,openW:900,openH:2100,stW:900},
+  cabin:{extWall:300,intWall:100,wallH:2200,doorW:900,doorH:2100,winW:1000,winH:1200,openW:900,openH:2100,stW:900}};
+const DEF_FIELDS=[['extWall','Exterior wall thickness'],['intWall','Interior wall thickness'],['wallH','Wall (ceiling) height'],
+  ['doorW','Door width'],['doorH','Door height'],['winW','Window width'],['winH','Window height'],
+  ['openW','Passage width'],['openH','Passage height'],['stW','Stairs width']];
+const DEF_NOTE='Based on Norwegian building rules (TEK17) and common Norwegian sizes: room height 2.4 m (2.2 m for cabins), doors 9×21 (wall opening 90 × 210 cm) and stairs at least 90 cm wide. Wall thicknesses and window size are common choices, not rules. These values only apply to items you add from now on.';
+const SHOW_DEF={grid:true,inside:true,outside:true,full:true,short:true,area:true,hWall:false,hDoor:false,hWindow:false,hOpening:false};
+const curFrom=d=>({wallType:'ext',thickness:d.extWall,wallH:d.wallH,winW:d.winW,winH:d.winH,doorW:d.doorW,doorH:d.doorH,openW:d.openW,openH:d.openH,stW:d.stW});
+const STAIR_DEPTH=1100;
+const pick=(o,keys)=>{const r={};for(const k of keys)if(o&&o[k]!=null&&isFinite(+o[k]))r[k]=+o[k];return r};
+const newFloor=n=>({id:uid(),name:n,walls:[],items:[],stairs:[],rooms:[]});
+const newLocation=(name,unit,d)=>({app:'floorplan',version:2,id:uid(),name:name||t('My property'),unit:unit||'cm',defaults:{...d},cur:curFrom(d),floors:[newFloor(t('Floor {0}',1))],current:0,show:{...SHOW_DEF}});
+
+function migrate(p){
+  if(!p||!Array.isArray(p.floors)||!p.floors.length)throw new Error('bad');
+  const d={...PRESETS.house,...pick(p.defaults,Object.keys(PRESETS.house))};
+  const out={app:'floorplan',version:2,id:String(p.id||uid()),name:String(p.name||t('My property')),unit:UNITS[p.unit]?p.unit:'cm',
+    defaults:d,cur:{...curFrom(d),...pick(p.cur,Object.keys(curFrom(d)).filter(k=>k!=='wallType'))},show:{...SHOW_DEF,...(p.show||{})}};
+  if(p.cur&&['ext','int','custom'].includes(p.cur.wallType))out.cur.wallType=p.cur.wallType;
+  for(const k of Object.keys(out.show))if(!(k in SHOW_DEF))delete out.show[k];
+  if(!p.cur&&+p.thickness)out.cur.thickness=+p.thickness;
+  out.floors=p.floors.map(f=>({id:String(f.id||uid()),name:String(f.name||'Floor'),
+    walls:(f.walls||[]).filter(w=>w&&isFinite(w.x1)&&isFinite(w.y2)).map(w=>({id:String(w.id||uid()),x1:+w.x1,y1:+w.y1,x2:+w.x2,y2:+w.y2,t:+w.t||100,h:+w.h||d.wallH})),
+    items:(f.items||f.openings||[]).filter(o=>o&&o.wall).map(o=>{const t=ITEM_TOOLS.includes(o.type)?o.type:'opening';
+      const it={id:String(o.id||uid()),type:t,wall:String(o.wall),a:+o.a||0,b:+o.b||0};
+      if(t==='window')it.h=+o.h||d.winH;
+      else if(t==='door'){it.h=+o.h||d.doorH;it.side=o.side===-1?-1:1;it.hinge=o.hinge==='b'?'b':'a'}
+      else if(t==='opening')it.h=+o.h||d.openH;
+      else{it.side=o.side===-1?-1:1;it.up=o.up===-1?-1:1}
+      return it}),
+    stairs:(f.stairs||[]).filter(s=>s&&isFinite(s.x1)).map(s=>({id:String(s.id||uid()),x1:+s.x1,y1:+s.y1,x2:+s.x2,y2:+s.y2,w:+s.w||d.stW,up:s.up===-1?-1:1})),
+    rooms:(f.rooms||[]).filter(r=>r&&isFinite(r.x)).map(r=>({x:+r.x,y:+r.y,name:String(r.name||'')}))}));
+  out.current=Math.max(0,Math.min(out.floors.length-1,+p.current||0));
+  out.updated=+p.updated||0;
+  return out;
+}
+
+/* ---------- state ---------- */
+let loc=null,tool='wall',chain=null,op=null,stOp=null,sel=[],typed='';
+let mouse={x:0,y:0,sx:0,sy:0,in:false},shift=false,space=false,pan=null,band=null,moveOp=null;
+let undoS=[],redoS=[],lastDir={x:1,y:0},LAY=null,labelHits=[],dl=null,nameRoom=null;
+const F=()=>loc.floors[loc.current];
+const U=()=>UNITS[loc.unit]||UNITS.cm;
+const fmtU=(mm,u)=>{const x=UNITS[u];return dec((+(mm/x.f).toFixed(x.dec)).toString())};
+const fmtN=mm=>fmtU(mm,loc.unit);
+const fmt=mm=>fmtN(mm)+' '+U().l;
+const parseU=(s,u)=>{const v=parseFloat(String(s).replace(',','.'));return isFinite(v)?v*UNITS[u].f:NaN};
+const parseLen=s=>parseU(s,loc.unit);
+const r10=v=>Math.round(v/10)*10;
+const clean=v=>Math.abs(v)<1e-9?0:v;
+const safeName=s=>(String(s||'floorplan').replace(/[^\p{L}\p{N} _.-]/gu,'').trim()||'floorplan');
+function flash(t){const m=$('msg');m.textContent=t;m.classList.add('show');clearTimeout(flash.t);flash.t=setTimeout(()=>m.classList.remove('show'),3200)}
+
+
+/* ---------- storage ---------- */
+const LS_LOCS='fp-locations-v2',LS_LAST='fp-last-v2',LS_OLD='floorplan-autosave-v1',LS_PREFS='fp-prefs-v1',LS_DRAFT='fp-draft-v1';
+const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const store={mode:'local',db:null,uid:null,
+  lsRead(){return lsGet(LS_LOCS,{})||{}},
+  lsWrite(o){lsSet(LS_LOCS,o)},
+  col(){return this.db.collection('data/users/'+this.uid)},
+  async list(){
+    if(this.mode==='db'){const s=await this.col().get();return s.docs.filter(d=>d.id.startsWith('loc-')).map(d=>{const x=d.data()||{};return{id:d.id.slice(4),name:String(x.name||t('Property')),updated:+x.updated||0}})}
+    const o=this.lsRead();return Object.keys(o).map(id=>{let n=t('Property'),u=0;try{const p=JSON.parse(o[id]);n=String(p.name||n);u=+p.updated||0}catch(e){}return{id,name:n,updated:u}})},
+  async load(id){
+    if(this.mode==='db'){const s=await this.col().doc('loc-'+id).get();if(!s.exists)return null;return migrate(JSON.parse(String(s.data().data)))}
+    const o=this.lsRead();return o[id]?migrate(JSON.parse(o[id])):null},
+  async save(l){l.updated=Date.now();const data=JSON.stringify(l);const o=this.lsRead();o[l.id]=data;this.lsWrite(o);
+    if(this.mode==='db')await this.col().doc('loc-'+l.id).set({name:l.name,updated:l.updated,data})},
+  async remove(id){const o=this.lsRead();delete o[id];this.lsWrite(o);const p=lsGet(LS_PREFS,{})||{};delete p[id];lsSet(LS_PREFS,p);
+    if(this.mode==='db'){await this.col().doc('loc-'+id).delete();try{await this.col().doc('pref-'+id).delete()}catch(e){}}},
+  async getLast(){if(this.mode==='db'){try{const s=await this.col().doc('prefs').get();if(s.exists)return String(s.data().last||'')}catch(e){}}return String(lsGet(LS_LAST,'')||'')},
+  async setLast(id){lsSet(LS_LAST,id);if(this.mode==='db'){try{await this.col().doc('prefs').set({last:id})}catch(e){}}},
+  async loadPrefs(id){if(this.mode==='db'){try{const s=await this.col().doc('pref-'+id).get();if(s.exists)return s.data()}catch(e){}}return (lsGet(LS_PREFS,{})||{})[id]||null},
+  async savePrefs(id,p){const o=lsGet(LS_PREFS,{})||{};o[id]=p;lsSet(LS_PREFS,o);if(this.mode==='db'){try{await this.col().doc('pref-'+id).set(p)}catch(e){}}}
+};
+
+/* ---------- save / revert ---------- */
+let dirty=false,savedJSON='',prefTimer=null,draftTimer=null,saving=false;
+const prefsOf=l=>({show:{...l.show},cur:{...l.cur},unit:l.unit,current:l.current});
+function applyPrefs(l,p){if(!p)return l;
+  if(p.show)for(const k of Object.keys(SHOW_DEF))if(typeof p.show[k]==='boolean')l.show[k]=p.show[k];
+  if(p.cur){Object.assign(l.cur,pick(p.cur,Object.keys(curFrom(l.defaults)).filter(k=>k!=='wallType')));if(['ext','int','custom'].includes(p.cur.wallType))l.cur.wallType=p.cur.wallType}
+  if(UNITS[p.unit])l.unit=p.unit;if(isFinite(p.current))l.current=Math.max(0,Math.min(l.floors.length-1,+p.current));return l}
+function prefChanged(){clearTimeout(prefTimer);const l=loc;prefTimer=setTimeout(()=>{if(l)store.savePrefs(l.id,prefsOf(l))},700)}
+function markDirty(){dirty=true;updateSaveUI();clearTimeout(draftTimer);draftTimer=setTimeout(writeDraft,800)}
+function writeDraft(){if(dirty&&loc)lsSet(LS_DRAFT,{id:loc.id,at:Date.now(),data:JSON.stringify(loc)})}
+function clearDraft(){clearTimeout(draftTimer);try{localStorage.removeItem(LS_DRAFT)}catch(e){}}
+function updateSaveUI(){const b=$('bSave'),r=$('bRevert'),s=$('saveState');if(!b)return;
+  b.disabled=!dirty||saving;b.classList.toggle('dirty',dirty);r.disabled=!dirty||saving;
+  s.classList.toggle('dirty',dirty);let fl=null;try{fl=loc&&fileFor(loc.id)}catch(e){}
+  s.textContent=saving?t('Saving…'):dirty?t('Unsaved changes'):fl&&fl.entry?t('Saved to {0}',fl.name):fl&&loadedFrom==='file'?t('Opened from {0}',fl.name):fl?t('Saved here – the folder file is older'):t(store.mode==='db'?'Saved to your Claude account':'Saved in this browser');
+  $('tLoc').classList.toggle('dirty',dirty)}
+async function saveNow(){if(!loc||saving)return false;saving=true;updateSaveUI();let ok=true;
+  let msg=t('Saved');
+  try{await store.save(loc);loadedFrom='browser';savedJSON=JSON.stringify(loc);dirty=false;clearDraft();store.savePrefs(loc.id,prefsOf(loc))}
+  catch(e){ok=false;flash(t('Could not save – download the property file as a backup'))}
+  if(ok&&folder.writable){try{const f=await writeToFolder(loc);if(f)msg=t('Saved to {0}',f.name)}catch(e){msg=t('Saved in this browser – the folder file could not be written')}}
+  saving=false;updateSaveUI();if(ok){flash(msg);refreshLocList()}return ok}
+function revertNow(){if(!savedJSON)return;const keep=prefsOf(loc),l=applyPrefs(migrate(JSON.parse(savedJSON)),keep);
+  loc=l;dirty=false;clearDraft();undoS=[];redoS=[];resetDraw();sel=[];LAY=null;renderAll();flash(t('Changes discarded'))}
+function guardUnsaved(next,onStay){if(!dirty){next();return}
+  openModal(t('Save changes to "{0}"?',loc.name),b=>{addEl(b,'p',{className:'pmuted',textContent:t('This property has changes that are not saved yet.')})},
+    [{label:t('Cancel'),onClick:()=>{if(onStay)onStay()}},
+     {label:t('Discard changes'),onClick:()=>{dirty=false;clearDraft();updateSaveUI();next()}},
+     {label:t('Save'),primary:true,onClick:async()=>{if(await saveNow())next();else if(onStay)onStay()}}],onStay)}
+
+/* ---------- locations stored as .floorplan.json files in the app's folder ---------- */
+const FILE_RE=/\.floorplan\.json$/i;
+const folder={files:[],handle:null,writable:false,needsPermission:false,source:''};   /* files: {name,loc,time,entry?} */
+const canPick='showDirectoryPicker' in window&&window.self===window.top;
+function fileLoc(name,raw,time){if(!raw||typeof raw!=='object')return null;if(!raw.id)raw.id='file-'+name.replace(FILE_RE,'').replace(/[^\p{L}\p{N}]+/gu,'-').toLowerCase();
+  if(!raw.name)raw.name=name.replace(FILE_RE,'');try{const l=migrate(raw);return{name,loc:l,time:Math.max(+raw.updated||0,time||0)}}catch(e){return null}}
+function dedupe(list){const seen=new Set();for(const f of list){if(seen.has(f.loc.id))f.loc.id='file-'+f.name.replace(/[^\p{L}\p{N}]+/gu,'-').toLowerCase();seen.add(f.loc.id)}return list}
+async function githubNames(){const h=location.hostname.toLowerCase();if(!h.endsWith('.github.io'))return null;
+  const owner=h.split('.')[0],parts=location.pathname.split('/').filter(Boolean);if(parts.length&&parts[parts.length-1].includes('.'))parts.pop();
+  let repo=h,dir=parts;if(parts.length){const r=await fetch('https://api.github.com/repos/'+owner+'/'+parts[0]).catch(()=>null);if(r&&r.ok){repo=parts[0];dir=parts.slice(1)}}
+  const base='https://api.github.com/repos/'+owner+'/'+repo+'/contents/';
+  for(const [p,q] of [[dir.join('/'),''],[dir.join('/'),'?ref=gh-pages'],[['docs',...dir].join('/'),'']]){
+    try{const r=await fetch(base+p+q,{headers:{Accept:'application/vnd.github+json'}});if(!r.ok)continue;const j=await r.json();
+      if(Array.isArray(j)){const n=j.filter(x=>x.type==='file'&&FILE_RE.test(x.name)).map(x=>x.name);if(n.length)return n}}catch(e){}}
+  return null}
+async function discoverWeb(){if(!/^https?:$/.test(location.protocol))return[];let names=null;
+  try{const r=await fetch('locations.json',{cache:'no-store'});if(r.ok){const j=await r.json();names=(Array.isArray(j)?j:(j.files||[])).filter(n=>typeof n==='string'&&FILE_RE.test(n))}}catch(e){}
+  if(!names||!names.length)try{names=await githubNames()}catch(e){}
+  if(!names||!names.length)try{const r=await fetch('./',{cache:'no-store'});if(r.ok&&/html/i.test(r.headers.get('content-type')||'')){const t=await r.text();
+    names=[...t.matchAll(/href\s*=\s*["']([^"'?#]+?\.floorplan\.json)["']/gi)].map(m=>{try{return decodeURIComponent(m[1].split('/').pop())}catch(e){return m[1].split('/').pop()}})}}catch(e){}
+  const out=[];for(const n of [...new Set(names||[])]){try{const r=await fetch(encodeURIComponent(n),{cache:'no-store'});if(!r.ok)continue;
+    const lm=Date.parse(r.headers.get('last-modified')||'')||0,f=fileLoc(n,await r.json(),lm);if(f)out.push(f)}catch(e){}}
+  return out}
+async function readHandle(){const out=[];for await(const [name,entry] of folder.handle.entries()){if(entry.kind!=='file'||!FILE_RE.test(name))continue;
+  try{const file=await entry.getFile(),f=fileLoc(name,JSON.parse(await file.text()),file.lastModified);if(f){f.entry=entry;out.push(f)}}catch(e){}}return out}
+async function scanFolder(){let files=[];folder.source='';
+  if(folder.handle){let p='denied';try{p=await folder.handle.queryPermission({mode:'readwrite'})}catch(e){}
+    folder.needsPermission=p!=='granted';folder.writable=p==='granted';if(folder.writable){files=await readHandle();folder.source='handle'}}
+  if(!folder.source){files=await discoverWeb();if(files.length)folder.source='web'}
+  folder.files=dedupe(files);renderFolderInfo()}
+const fileFor=id=>folder.files.find(f=>f.loc.id===id)||null;
+let loadedFrom='browser';
+async function loadAny(id){const f=fileFor(id);let b=null;try{b=await store.load(id)}catch(e){}
+  const fromFile=()=>{loadedFrom='file';return migrate(JSON.parse(JSON.stringify(f.loc)))};
+  if(f&&b){if((+b.updated||0)>=f.time){loadedFrom='browser';return b}return fromFile()}
+  if(b){loadedFrom='browser';return b}return f?fromFile():null}
+async function allLocations(){let b=[];try{b=await store.list()}catch(e){}const m=new Map();
+  for(const x of b)m.set(x.id,{id:x.id,name:x.name,updated:x.updated,file:null});
+  for(const f of folder.files){const x=m.get(f.loc.id);if(x){x.file=f;if(f.time>x.updated)x.name=f.loc.name}else m.set(f.loc.id,{id:f.loc.id,name:f.loc.name,updated:f.time,file:f})}
+  return[...m.values()]}
+async function writeToFolder(l){if(!folder.writable||!folder.handle)return null;let f=fileFor(l.id);
+  if(!f){let base=safeName(l.name),name=base+'.floorplan.json',i=2;const taken=new Set(folder.files.map(x=>x.name.toLowerCase()));
+    while(taken.has(name.toLowerCase()))name=base+' '+(i++)+'.floorplan.json';
+    const entry=await folder.handle.getFileHandle(name,{create:true});f={name,loc:l,time:0,entry};folder.files.push(f)}
+  const w=await f.entry.createWritable();await w.write(JSON.stringify(l,null,1));await w.close();
+  f.loc=migrate(JSON.parse(JSON.stringify(l)));f.time=Date.now();renderFolderInfo();return f}
+async function removeFromFolder(id){const f=fileFor(id);if(f&&f.entry&&folder.writable){await folder.handle.removeEntry(f.name);folder.files=folder.files.filter(x=>x!==f);return true}return false}
+/* remember the chosen folder between visits */
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('floorplan',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbGet(k){try{const d=await idb();return await new Promise(res=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})}catch(e){return null}}
+async function idbSet(k,v){try{const d=await idb();await new Promise(res=>{const t=d.transaction('kv','readwrite');v==null?t.objectStore('kv').delete(k):t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=res})}catch(e){}}
+async function connectFolder(){try{folder.handle=await window.showDirectoryPicker({id:'floorplan',mode:'readwrite'})}catch(e){return}
+  await idbSet('folder',folder.handle);await scanFolder();await afterFolderChange(true)}
+async function reconnectFolder(){try{const p=await folder.handle.requestPermission({mode:'readwrite'});if(p!=='granted'){flash(t('The folder was not allowed'));return}}catch(e){return}
+  await scanFolder();await afterFolderChange(false)}
+async function afterFolderChange(offerCopy){await refreshLocList();
+  flash(folder.files.length?(folder.files.length===1?t('1 property found in "{0}"',folder.handle.name):t('{0} properties found in "{1}"',folder.files.length,folder.handle.name)):t('No .floorplan.json files in "{0}" yet',folder.handle.name));
+  if(loc&&!fileFor(loc.id)&&offerCopy)openModal(t('Save "{0}" in the folder too?',loc.name),b=>{addEl(b,'p',{className:'pmuted',textContent:t('From now on, Save writes properties to .floorplan.json files in "{0}". This property is not in the folder yet.',folder.handle.name)})},
+    [{label:t('Not now')},{label:t('Save it in the folder'),primary:true,onClick:async()=>{try{await writeToFolder(loc);flash(t('Saved in the folder'));refreshLocList();updateSaveUI()}catch(e){flash(t('Could not write to the folder'))}}}]);
+  else if(loc&&fileFor(loc.id)&&!dirty){const l=await loadAny(loc.id);if(l&&JSON.stringify(l.floors)!==JSON.stringify(loc.floors))await openLocation(l)}
+  updateSaveUI()}
+async function disconnectFolder(){folder.handle=null;folder.writable=false;folder.needsPermission=false;await idbSet('folder',null);await scanFolder();await refreshLocList();updateSaveUI();flash(t('Folder disconnected'))}
+function renderFolderInfo(){const el=$('folderInfo');if(!el)return;el.textContent='';
+  if(folder.handle){const row=addEl(el,'div',{className:'frow'});row.appendChild(ic('folder'));
+    if(folder.needsPermission){addEl(row,'span',{textContent:t('Folder "{0}" needs your permission',folder.handle.name)});btn(el,t('Reconnect folder'),'folder','btn ghost',reconnectFolder);btn(el,t('Disconnect'),'','btn ghost',disconnectFolder);return}
+    addEl(row,'span',{textContent:folder.files.length===1?t('Folder "{0}" · 1 file',folder.handle.name):t('Folder "{0}" · {1} files',folder.handle.name,folder.files.length)});
+    const bs=addEl(el,'div',{className:'frow2'});btn(bs,t('Refresh'),'revert','btn ghost',async()=>{await scanFolder();await refreshLocList();flash(t('Folder refreshed'))});btn(bs,t('Change'),'','btn ghost',connectFolder);btn(bs,t('Disconnect'),'','btn ghost',disconnectFolder);return}
+  if(folder.source==='web'){const row=addEl(el,'div',{className:'frow'});row.appendChild(ic('folder'));addEl(row,'span',{textContent:folder.files.length===1?t('1 property file in the website folder'):t('{0} property files in the website folder',folder.files.length)});
+    btn(el,t('Refresh'),'revert','btn ghost',async()=>{await scanFolder();await refreshLocList();flash(t('Folder refreshed'))})}
+  if(canPick)btn(el,t('Connect a folder'),'folder','btn ghost',connectFolder,t('Use .floorplan.json files in a folder on this computer'))}
+
+/* ---------- undo ---------- */
+function snap(){undoS.push(JSON.stringify({floors:loc.floors,current:loc.current}));if(undoS.length>200)undoS.shift();redoS=[]}
+function restore(from,to){if(!from.length)return;to.push(JSON.stringify({floors:loc.floors,current:loc.current}));const o=JSON.parse(from.pop());loc.floors=o.floors;loc.current=o.current;resetDraw();sel=[];changed()}
+const doUndo=()=>restore(undoS,redoS),doRedo=()=>restore(redoS,undoS);
+function resetDraw(){chain=null;op=null;stOp=null;typed='';moveOp=null;band=null}
+function changed(){LAY=null;markDirty();renderFloors();renderProps();updateUI();draw()}
+
+/* ---------- geometry ---------- */
+const wallById=id=>F().walls.find(w=>w.id===id);
+function wInfo(w){const dx=w.x2-w.x1,dy=w.y2-w.y1,l=Math.hypot(dx,dy)||1;return{l,ux:dx/l,uy:dy/l,nx:-dy/l,ny:dx/l,h:w.t/2}}
+function proj(w,p){const i=wInfo(w),px=p.x-w.x1,py=p.y-w.y1;return{...i,t:px*i.ux+py*i.uy,d:px*i.nx+py*i.ny}}
+const wp=(w,t)=>{const i=wInfo(w);return{x:w.x1+i.ux*t,y:w.y1+i.uy*t}};
+function hitWall(p){let best=null,bd=Infinity;for(const w of F().walls){const r=proj(w,p);if(r.t<0||r.t>r.l)continue;const tol=Math.max(r.h,6/view.s);if(Math.abs(r.d)<=tol&&Math.abs(r.d)<bd){bd=Math.abs(r.d);best={w,t:r.t,d:r.d}}}return best}
+function stairGeomW(o,w){const i=wInfo(w),s=o.side||1,m=(o.a+o.b)/2;return{p0:{x:w.x1+i.ux*m+i.nx*s*i.h,y:w.y1+i.uy*m+i.ny*s*i.h},u:{x:i.nx*s,y:i.ny*s},len:STAIR_DEPTH,wd:o.b-o.a,up:o.up||1}}
+function stairGeomF(s){const l=Math.hypot(s.x2-s.x1,s.y2-s.y1)||1;return{p0:{x:s.x1,y:s.y1},u:{x:(s.x2-s.x1)/l,y:(s.y2-s.y1)/l},len:STAIR_DEPTH,wd:s.w,up:s.up||1}}
+function inStair(p,g){const dx=p.x-g.p0.x,dy=p.y-g.p0.y,al=dx*g.u.x+dy*g.u.y,ac=-dx*g.u.y+dy*g.u.x;return al>=0&&al<=g.len&&Math.abs(ac)<=g.wd/2}
+function stairCorners(g){const n={x:-g.u.y,y:g.u.x},h=g.wd/2,c=(a,b)=>({x:g.p0.x+g.u.x*a+n.x*b,y:g.p0.y+g.u.y*a+n.y*b});return[c(0,h),c(g.len,h),c(g.len,-h),c(0,-h)]}
+function hitItem(p){for(const o of F().items){const w=wallById(o.wall);if(!w)continue;const r=proj(w,p);
+  if(r.t>=o.a&&r.t<=o.b&&Math.abs(r.d)<=Math.max(r.h,6/view.s))return o;
+  if(o.type==='stairs'&&inStair(p,stairGeomW(o,w)))return o}return null}
+function hitStair(p){return F().stairs.find(s=>inStair(p,stairGeomF(s)))||null}
+function endpoints(){const a=[];for(const w of F().walls)a.push({x:w.x1,y:w.y1},{x:w.x2,y:w.y2});if(chain)a.push(chain.start);return a}
+function snapEnd(m,ex){const tol=12/view.s;let best=null,bd=tol;for(const p of endpoints()){if(ex&&Math.hypot(p.x-ex.x,p.y-ex.y)<0.5)continue;const d=Math.hypot(p.x-m.x,p.y-m.y);if(d<bd){bd=d;best={x:p.x,y:p.y}}}return best}
+function snapOnWall(m){const tol=12/view.s;let best=null,bd=tol;for(const w of F().walls){const r=proj(w,m);if(r.t<=1||r.t>=r.l-1)continue;if(Math.abs(r.d)<bd){bd=Math.abs(r.d);best={x:w.x1+r.ux*r.t,y:w.y1+r.uy*r.t,w}}}return best}
+function rayHit(L,ux,uy,w){const i=wInfo(w),c=ux*i.uy-uy*i.ux;if(Math.abs(c)<1e-9)return null;
+  const rx=w.x1-L.x,ry=w.y1-L.y,s=(rx*i.uy-ry*i.ux)/c,t=(rx*uy-ry*ux)/c;if(s<=1||t<=1||t>=i.l-1)return null;return{x:L.x+ux*s,y:L.y+uy*s}}
+function pointInPoly(p,poly){let ins=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)ins=!ins}return ins}
+function polyArea(p){let A=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];A+=a.x*b.y-b.x*a.y}return A/2}
+
+function wallTarget(){
+  const m={x:mouse.x,y:mouse.y};
+  if(!chain){const e=snapEnd(m);if(e)return{...e,kind:'end'};const w=snapOnWall(m);if(w)return{x:w.x,y:w.y,kind:'wall'};return{x:r10(m.x),y:r10(m.y)}}
+  const L=chain.last,e=snapEnd(m,L);if(e)return{...e,kind:'end'};
+  const dx=m.x-L.x,dy=m.y-L.y,len=Math.hypot(dx,dy);if(len<1)return{x:L.x,y:L.y};
+  const ang=Math.atan2(dy,dx);
+  if(!shift){const sa=Math.round(ang/(Math.PI/4))*(Math.PI/4);
+    if(Math.abs(ang-sa)<ANG_TOL){const ux=clean(Math.cos(sa)),uy=clean(Math.sin(sa)),l=r10(dx*ux+dy*uy);const res={x:L.x+ux*l,y:L.y+uy*l,kind:'angle',ux,uy};
+      const tol=10/view.s;
+      if(uy===0||ux===0){let bd=tol;for(const p of endpoints()){if(Math.hypot(p.x-L.x,p.y-L.y)<0.5)continue;
+        if(uy===0&&Math.abs(p.x-res.x)<bd){bd=Math.abs(p.x-res.x);res.x=p.x;res.guide=p}
+        if(ux===0&&Math.abs(p.y-res.y)<bd){bd=Math.abs(p.y-res.y);res.y=p.y;res.guide=p}}}
+      if(!res.guide){const w=snapOnWall(res);if(w){const h=rayHit(L,ux,uy,w.w);if(h){res.x=h.x;res.y=h.y;res.kind='wall'}}}
+      return res}}
+  const w=snapOnWall(m);if(w)return{x:w.x,y:w.y,kind:'wall'};
+  const l=r10(len);return{x:L.x+dx/len*l,y:L.y+dy/len*l};
+}
+function angleSnapFree(L,m){const dx=m.x-L.x,dy=m.y-L.y,len=Math.hypot(dx,dy);if(len<1)return{x:L.x,y:L.y};const ang=Math.atan2(dy,dx);
+  if(!shift){const sa=Math.round(ang/(Math.PI/4))*(Math.PI/4);if(Math.abs(ang-sa)<ANG_TOL){const ux=clean(Math.cos(sa)),uy=clean(Math.sin(sa)),l=r10(dx*ux+dy*uy);return{x:L.x+ux*l,y:L.y+uy*l}}}
+  const l=r10(len);return{x:L.x+dx/len*l,y:L.y+dy/len*l}}
+
+function splitWall(w,pt){const t=Math.hypot(pt.x-w.x1,pt.y-w.y1);
+  const w2={...w,id:uid(),x1:pt.x,y1:pt.y};w.x2=pt.x;w.y2=pt.y;F().walls.push(w2);
+  for(const o of F().items){if(o.wall!==w.id)continue;if((o.a+o.b)/2>t){o.wall=w2.id;o.a=Math.max(0,o.a-t);o.b=o.b-t}else o.b=Math.min(o.b,t)}}
+function ensureNode(pt){for(const w of [...F().walls]){const r=proj(w,pt);if(r.t>0.5&&r.t<r.l-0.5&&Math.abs(r.d)<1){splitWall(w,pt);return}}}
+function segX(p1,p2,w){const dx=p2.x-p1.x,dy=p2.y-p1.y,ex=w.x2-w.x1,ey=w.y2-w.y1,c=dx*ey-dy*ex;if(Math.abs(c)<1e-9)return null;
+  const rx=w.x1-p1.x,ry=w.y1-p1.y,s=(rx*ey-ry*ex)/c,t=(rx*dy-ry*dx)/c,L1=Math.hypot(dx,dy),L2=Math.hypot(ex,ey);
+  if(s*L1<1||s*L1>L1-1||t*L2<1||t*L2>L2-1)return null;return{s,x:p1.x+dx*s,y:p1.y+dy*s}}
+function addWall(p1,p2){const f=F(),cuts=[];
+  for(const w of [...f.walls]){const X=segX(p1,p2,w);if(X){splitWall(w,X);cuts.push(X)}}
+  cuts.sort((a,b)=>a.s-b.s);const pts=[p1,...cuts,p2],c=loc.cur;
+  for(let i=0;i<pts.length-1;i++)f.walls.push({id:uid(),x1:pts[i].x,y1:pts[i].y,x2:pts[i+1].x,y2:pts[i+1].y,t:c.thickness,h:c.wallH})}
+function commitWallPoint(pt){
+  if(!chain){snap();ensureNode(pt);chain={start:{x:pt.x,y:pt.y},last:{x:pt.x,y:pt.y}};changed();return}
+  const L=chain.last;if(Math.hypot(pt.x-L.x,pt.y-L.y)<1)return;
+  snap();ensureNode(pt);addWall({x:L.x,y:L.y},{x:pt.x,y:pt.y});
+  const d=Math.hypot(pt.x-L.x,pt.y-L.y);lastDir={x:(pt.x-L.x)/d,y:(pt.y-L.y)/d};
+  const closed=Math.hypot(pt.x-chain.start.x,pt.y-chain.start.y)<0.5;chain.last={x:pt.x,y:pt.y};
+  if(closed){chain=null;flash(t('Room closed'))}changed()}
+
+/* items in walls */
+const defW=t=>{const c=loc.cur;return t==='window'?c.winW:t==='door'?c.doorW:t==='opening'?c.openW:c.stW};
+function makeItem(type,wall,a,b,side,hinge){const c=loc.cur,it={id:uid(),type,wall,a,b};
+  if(type==='window')it.h=c.winH;else if(type==='door'){it.h=c.doorH;it.side=side;it.hinge=hinge}
+  else if(type==='opening')it.h=c.openH;else{it.side=side;it.up=1}return it}
+function opTarget(useDefault){const w=wallById(op.wall);if(!w)return null;const r=proj(w,mouse);let t1;
+  const sg=Math.sign(r.t-op.t0)||1;
+  if(op.dragging)t1=op.t0;else if(useDefault)t1=op.t0+sg*defW(tool);
+  else if(typed)t1=op.t0+sg*(parseLen(typed)||0);else t1=op.t0+r10(r.t-op.t0);
+  t1=Math.max(0,Math.min(r.l,t1));
+  return{w,o:makeItem(tool,w.id,Math.min(op.t0,t1),Math.max(op.t0,t1),r.d>=0?1:-1,op.t0<=t1?'a':'b')}}
+function commitItem(useDefault){const T=opTarget(useDefault);if(!T)return;
+  if(useDefault&&T.o.b-T.o.a<defW(tool)-0.5)flash(t('Not enough room on the wall for the default width'));
+  if(T.o.b-T.o.a<10){flash(t('Too short – drag a little further'));return}
+  snap();F().items.push(T.o);op=null;typed='';changed()}
+function stDir(){const T=angleSnapFree(stOp,mouse),dx=T.x-stOp.x,dy=T.y-stOp.y,l=Math.hypot(dx,dy);if(l<1)return stOp.last||{x:1,y:0};return stOp.last={x:dx/l,y:dy/l}}
+function commitStairs(){const d=stDir();snap();F().stairs.push({id:uid(),x1:stOp.x,y1:stOp.y,x2:stOp.x+d.x*STAIR_DEPTH,y2:stOp.y+d.y*STAIR_DEPTH,w:loc.cur.stW,up:1});stOp=null;typed='';changed()}
+
+/* ---------- wall outlines (mitred) ---------- */
+function wallGeom(walls){
+  const nodes=new Map(),items=new Map();
+  for(const w of walls){const i=wInfo(w);if(Math.hypot(w.x2-w.x1,w.y2-w.y1)<1)continue;
+    for(const end of [0,1]){const x=end?w.x2:w.x1,y=end?w.y2:w.y1,ux=end?-i.ux:i.ux,uy=end?-i.uy:i.uy;
+      const it={x,y,ux,uy,h:i.h,ang:Math.atan2(uy,ux)},k=Math.round(x)+','+Math.round(y);
+      if(!nodes.has(k))nodes.set(k,[]);nodes.get(k).push(it);items.set(w.id+':'+end,it)}}
+  const meet=(A,sa,B,sb)=>{const ax=A.x+sa*-A.uy*A.h,ay=A.y+sa*A.ux*A.h,bx=A.x+sb*-B.uy*B.h,by=A.y+sb*B.ux*B.h;
+    const c=A.ux*B.uy-A.uy*B.ux;if(Math.abs(c)<1e-6)return null;const rx=bx-ax,ry=by-ay,s=(rx*B.uy-ry*B.ux)/c;
+    const p=[ax+A.ux*s,ay+A.uy*s];if(Math.hypot(p[0]-A.x,p[1]-A.y)>4*Math.max(A.h,B.h))return null;return p};
+  const nodePolys=[];
+  for(const list of nodes.values()){list.sort((a,b)=>a.ang-b.ang);const k=list.length;
+    list.forEach((A,i)=>{const nx=-A.uy,ny=A.ux;A.plus=[A.x+nx*A.h,A.y+ny*A.h];A.minus=[A.x-nx*A.h,A.y-ny*A.h];
+      if(k>1){A.plus=meet(A,1,list[(i+1)%k],-1)||A.plus;A.minus=meet(A,-1,list[(i-1+k)%k],1)||A.minus}});
+    if(k>=3)nodePolys.push(list.map(A=>A.plus))}
+  const polys=new Map();
+  for(const w of walls){const S=items.get(w.id+':0'),E=items.get(w.id+':1');if(S&&E)polys.set(w.id,[S.plus,E.minus,E.plus,S.minus])}
+  return{polys,nodePolys};
+}
+
+/* ---------- rooms & measurement faces ---------- */
+function offsetCycle(cyc,nodes,sign){const n=cyc.length,out=[];
+  for(let i=0;i<n;i++){const e=cyc[i],g=cyc[(i+1)%n],P=nodes.get(e.to);
+    const A1={x:P.x-e.uy*sign*e.h,y:P.y+e.ux*sign*e.h},A2={x:P.x-g.uy*sign*g.h,y:P.y+g.ux*sign*g.h};
+    const c=e.ux*g.uy-e.uy*g.ux,d=e.ux*g.ux+e.uy*g.uy;
+    if(Math.abs(c)<1e-9){if(d>0){out.push(A1);if(Math.abs(e.h-g.h)>0.5)out.push(A2)}else{out.push({...A1,capA:1});out.push({...A2,capB:1})}continue}
+    const s=((A2.x-A1.x)*g.uy-(A2.y-A1.y)*g.ux)/c,p={x:A1.x+e.ux*s,y:A1.y+e.uy*s};
+    if(Math.hypot(p.x-P.x,p.y-P.y)>6*Math.max(e.h,g.h)){out.push(A1);out.push(A2)}else out.push(p)}
+  return cleanPoly(out)}
+function cleanPoly(p){let pts=p.slice(),ch=true;
+  while(ch&&pts.length>2){ch=false;
+    for(let i=0;i<pts.length;i++){const a=pts[(i-1+pts.length)%pts.length],b=pts[i],c=pts[(i+1)%pts.length];
+      const d1x=b.x-a.x,d1y=b.y-a.y,d2x=c.x-b.x,d2y=c.y-b.y,l1=Math.hypot(d1x,d1y),l2=Math.hypot(d2x,d2y);
+      if(l1<0.5||(l2>0.5&&Math.abs(d1x*d2y-d1y*d2x)/(l1*l2)<1e-4&&d1x*d2x+d1y*d2y>0&&!b.capA&&!b.capB)){pts.splice(i,1);ch=true;break}}}
+  return pts}
+function edgesOf(p){const out=[];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],l=Math.hypot(b.x-a.x,b.y-a.y);if(l<1)continue;
+  const ux=(b.x-a.x)/l,uy=(b.y-a.y)/l;out.push({a,b,l,ux,uy,nx:-uy,ny:ux,cap:!!(a.capA&&b.capB)})}return out}
+function labelPos(poly){let A=0,cx=0,cy=0;for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],c=a.x*b.y-b.x*a.y;A+=c;cx+=(a.x+b.x)*c;cy+=(a.y+b.y)*c}
+  if(Math.abs(A)>1e-6){cx/=3*A;cy/=3*A}else{cx=poly[0].x;cy=poly[0].y}
+  const p={x:cx,y:cy};if(pointInPoly(p,poly))return p;
+  const xs=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length];if((a.y>cy)!==(b.y>cy))xs.push(a.x+(cy-a.y)*(b.x-a.x)/(b.y-a.y))}
+  xs.sort((a,b)=>a-b);let best=null,bw=-1;for(let i=0;i+1<xs.length;i+=2)if(xs[i+1]-xs[i]>bw){bw=xs[i+1]-xs[i];best={x:(xs[i]+xs[i+1])/2,y:cy}}
+  return best||{x:poly[0].x,y:poly[0].y}}
+function computeLayout(f){
+  const key=(x,y)=>Math.round(x)+','+Math.round(y),nodes=new Map(),hes=[];
+  for(const w of f.walls){const l=Math.hypot(w.x2-w.x1,w.y2-w.y1);if(l<1)continue;const k1=key(w.x1,w.y1),k2=key(w.x2,w.y2);if(k1===k2)continue;
+    if(!nodes.has(k1))nodes.set(k1,{x:w.x1,y:w.y1,out:[]});if(!nodes.has(k2))nodes.set(k2,{x:w.x2,y:w.y2,out:[]});
+    const a={w,from:k1,to:k2,ux:(w.x2-w.x1)/l,uy:(w.y2-w.y1)/l,h:w.t/2},b={w,from:k2,to:k1,ux:-a.ux,uy:-a.uy,h:w.t/2};
+    a.twin=b;b.twin=a;a.ang=Math.atan2(a.uy,a.ux);b.ang=Math.atan2(b.uy,b.ux);nodes.get(k1).out.push(a);nodes.get(k2).out.push(b);hes.push(a,b)}
+  for(const n of nodes.values())n.out.sort((p,q)=>p.ang-q.ang);
+  const seen=new Set(),rooms=[],outers=[];
+  for(const h0 of hes){if(seen.has(h0))continue;const cyc=[];let h=h0,g=0;
+    do{seen.add(h);cyc.push(h);const n=nodes.get(h.to),i=n.out.indexOf(h.twin);h=n.out[(i-1+n.out.length)%n.out.length]}while(h!==h0&&++g<20000);
+    const A=polyArea(cyc.map(e=>nodes.get(e.from))),inner=offsetCycle(cyc,nodes,1);
+    if(inner.length<2)continue;const edges=edgesOf(inner);
+    if(A>0){const ar=Math.abs(polyArea(inner));if(ar>1e4&&inner.length>2){const lp=labelPos(inner);
+      const nm=(f.rooms||[]).find(r=>pointInPoly(r,inner));rooms.push({cyc,inner,edges,area:ar/1e6,lx:lp.x,ly:lp.y,name:nm?nm.name:''})}}
+    else outers.push({cyc,inner,edges})}
+  return{rooms,outers,nodes}}
+const lay=()=>LAY||(LAY=computeLayout(F()));
+function onEdge(e,w,a,b){const i=wInfo(w);if(Math.abs(e.ux*i.uy-e.uy*i.ux)>1e-3)return null;
+  const d=(w.x1-e.a.x)*e.nx+(w.y1-e.a.y)*e.ny;if(Math.abs(d+i.h)>2)return null;
+  const pa=wp(w,a),pb=wp(w,b),s0=(pa.x-e.a.x)*e.ux+(pa.y-e.a.y)*e.uy,s1=(pb.x-e.a.x)*e.ux+(pb.y-e.a.y)*e.uy;
+  const lo=Math.min(s0,s1),hi=Math.max(s0,s1);if(hi<-1||lo>e.l+1)return null;return{lo:Math.max(0,lo),hi:Math.min(e.l,hi)}}
+function edgeIntervals(e,extra){const res=[];for(const o of F().items){const w=wallById(o.wall);if(!w)continue;const s=onEdge(e,w,o.a,o.b);if(s)res.push(s)}
+  if(extra){const s=onEdge(e,extra.w,extra.a,extra.b);if(s)res.push(s)}return res}
+function ticksOf(e,iv){const t=[0,e.l];for(const s of iv)t.push(s.lo,s.hi);t.sort((a,b)=>a-b);const out=[];for(const v of t)if(!out.length||v-out[out.length-1]>0.5)out.push(v);return out}
+function edgesForWall(w,L){const i=wInfo(w),res=[];
+  for(const grp of [L.rooms,L.outers])for(const r of grp)for(const e of r.edges){if(e.cap||Math.abs(e.ux*i.uy-e.uy*i.ux)>1e-3)continue;
+    const d=(w.x1-e.a.x)*e.nx+(w.y1-e.a.y)*e.ny;if(Math.abs(d+i.h)>2)continue;
+    const s1=(w.x1-e.a.x)*e.ux+(w.y1-e.a.y)*e.uy,s2=(w.x2-e.a.x)*e.ux+(w.y2-e.a.y)*e.uy;if(Math.max(s1,s2)<1||Math.min(s1,s2)>e.l-1)continue;res.push(e)}
+  return res}
+
+
+/* ---------- drawing primitives ---------- */
+const FN='"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif',FU='"Barlow",system-ui,-apple-system,sans-serif';
+const COL={wall:'#2f3b48',ink:'#2f3b48',muted:'#687687',dim:'#9aa9bb',dimText:'#3a4756',blue:'#4a78a8',ember:'#e58a4e',emberD:'#c0652b',g1:'#f1f4f8',g2:'#e2e8ef'};
+const X=q=>q.x??q[0],Y=q=>q.y??q[1];
+const toS=(x,y)=>[x*view.s+view.ox,y*view.s+view.oy];
+const worldT=()=>ctx.setTransform(dpr*view.s,0,0,dpr*view.s,dpr*view.ox,dpr*view.oy);
+const screenT=()=>ctx.setTransform(dpr,0,0,dpr,0,0);
+function poly(p,fill,stroke){ctx.beginPath();p.forEach((q,i)=>i?ctx.lineTo(X(q),Y(q)):ctx.moveTo(X(q),Y(q)));ctx.closePath();if(fill)ctx.fill();if(stroke)ctx.stroke()}
+function line(a,b){ctx.beginPath();ctx.moveTo(X(a),Y(a));ctx.lineTo(X(b),Y(b));ctx.stroke()}
+function rrect(x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h)}
+const STY={dim:{font:'500 11.5px '+FN,pad:3,h:15,bg:'#fff',color:COL.dimText},
+  dark:{font:'600 12px '+FN,pad:4,h:16,bg:'#fff',color:COL.emberD},
+  tag:{font:'500 11px '+FN,pad:6,h:17,bg:'#e6eef7',color:'#2c5582',r:8.5},
+  big:{font:'600 12.5px '+FU,pad:8,h:22,bg:COL.ember,color:'#fff',r:11}};
+function txt(sx,sy,text,ang,style){const st=STY[style];ctx.save();ctx.translate(sx,sy);ang=ang||0;
+  if(ang>Math.PI/2+1e-6)ang-=Math.PI;if(ang<=-Math.PI/2+1e-6)ang+=Math.PI;ctx.rotate(ang);
+  ctx.font=st.font;ctx.textAlign='center';ctx.textBaseline='middle';const w=ctx.measureText(text).width+st.pad*2,hh=st.h;
+  if(st.bg){ctx.fillStyle=st.bg;if(st.r){rrect(-w/2,-hh/2,w,hh,st.r);ctx.fill()}else ctx.fillRect(-w/2,-hh/2,w,hh)}
+  ctx.fillStyle=st.color;ctx.fillText(text,0,1);ctx.restore();return w}
+function label(x,y,text,ang,style){screenT();const [sx,sy]=toS(x,y);return txt(sx,sy,text,ang,style)}
+function drawDim(e,ticks,off,dark){screenT();const sc=view.s,A=toS(e.a.x,e.a.y),{ux,uy,nx,ny}=e;
+  const P=(s,o)=>[A[0]+ux*s*sc+nx*o,A[1]+uy*s*sc+ny*o],lc=dark?COL.ember:COL.dim;
+  ctx.strokeStyle=lc;ctx.lineWidth=1;line(P(ticks[0],off),P(ticks[ticks.length-1],off));
+  const tx=(ux-nx)*3.2,ty=(uy-ny)*3.2;
+  for(const s of ticks){line(P(s,3),P(s,off+4));const p=P(s,off);ctx.lineWidth=1.4;line([p[0]-tx,p[1]-ty],[p[0]+tx,p[1]+ty]);ctx.lineWidth=1}
+  const st=dark?'dark':'dim',ang=Math.atan2(uy,ux),n=ticks.length-1;let alt=0;
+  for(let k=0;k<n;k++){const len=ticks[k+1]-ticks[k];if(len<1)continue;const t=fmt(len);ctx.font=STY[st].font;const tw=ctx.measureText(t).width+8;
+    if(len*sc>=tw){alt=0;const p=P((ticks[k]+ticks[k+1])/2,off);txt(p[0],p[1],t,ang,st);continue}
+    /* too small: put the number past the line end, or beside the line with a short pointer */
+    ctx.strokeStyle=lc;ctx.lineWidth=1;
+    if(k===0||k===n-1){const end=k===0?ticks[0]:ticks[n],dir=k===0?-1:1;line(P(end,off),P(end+dir*(tw+6)/sc,off));
+      const m=P(end+dir*(tw/2+6)/sc,off);txt(m[0],m[1],t,ang,st)}
+    else{const side=alt++%2?-1:1,mid=(ticks[k]+ticks[k+1])/2;line(P(mid,off),P(mid,off+side*7));const m=P(mid,off+side*14);txt(m[0],m[1],t,ang,st)}}}
+function drawStair(g,preview){const px=1/view.s,{p0,u,len,wd}=g,n={x:-u.y,y:u.x},hw=wd/2;
+  const c=(a,b)=>[p0.x+u.x*a+n.x*b,p0.y+u.y*a+n.y*b];
+  const col=preview?'229,138,78':'47,59,72',N=5,al=f=>(g.up||1)>0?1-f*0.88:0.12+f*0.88;ctx.lineWidth=1.2*px;
+  for(let k=0;k<N;k++){const f0=k/N,f1=(k+1)/N;ctx.strokeStyle=`rgba(${col},${al((f0+f1)/2)})`;line(c(len*f0,hw),c(len*f1,hw));line(c(len*f0,-hw),c(len*f1,-hw))}
+  for(let k=0;k<=N;k++){const f=k/N;ctx.strokeStyle=`rgba(${col},${al(f)})`;line(c(len*f,hw),c(len*f,-hw))}}
+function drawItem(o,w,preview){const i=wInfo(w),px=1/view.s,h=i.h,e=px;
+  const P=t=>[w.x1+i.ux*t,w.y1+i.uy*t],q=(p,k)=>[p[0]+i.nx*k,p[1]+i.ny*k],pa=P(o.a),pb=P(o.b),ink=preview?COL.ember:COL.wall;
+  ctx.fillStyle='#fff';poly([q(pa,h+e),q(pb,h+e),q(pb,-h-e),q(pa,-h-e)],true);
+  ctx.strokeStyle=ink;ctx.lineWidth=1.2*px;
+  if(o.type==='window'){poly([q(pa,h),q(pb,h),q(pb,-h),q(pa,-h)],false,true);ctx.strokeStyle=preview?COL.ember:COL.blue;ctx.lineWidth=1.3*px;line(q(pa,h/4),q(pb,h/4));line(q(pa,-h/4),q(pb,-h/4));return}
+  line(q(pa,h),q(pa,-h));line(q(pb,h),q(pb,-h));
+  if(o.type==='door'){const s=o.side||1,Hp=o.hinge==='b'?pb:pa,Ep=o.hinge==='b'?pa:pb,wd=o.b-o.a;
+    const C=q(Hp,s*h),Lf=[C[0]+i.nx*s*wd,C[1]+i.ny*s*wd],Ef=q(Ep,s*h);ctx.lineWidth=2.2*px;line(C,Lf);
+    const a1=Math.atan2(Lf[1]-C[1],Lf[0]-C[0]),a2=Math.atan2(Ef[1]-C[1],Ef[0]-C[0]);let d=a2-a1;
+    while(d>Math.PI)d-=2*Math.PI;while(d<=-Math.PI)d+=2*Math.PI;
+    ctx.strokeStyle=preview?COL.ember:COL.dim;ctx.lineWidth=1.1*px;ctx.setLineDash([5*px,3.5*px]);ctx.beginPath();ctx.arc(C[0],C[1],wd,a1,a2,d<0);ctx.stroke();ctx.setLineDash([])}
+  else if(o.type==='stairs')drawStair(stairGeomW(o,w),preview)}
+function drawGrid(){screenT();const steps=[10,50,100,500,1000,5000,10000,50000];
+  const minor=steps.find(s=>s*view.s>=14)||50000,major=steps.find(s=>s>=minor*5&&s%minor===0)||minor*10;
+  const x0=Math.floor(-view.ox/view.s/minor)*minor,x1=(W-view.ox)/view.s,y0=Math.floor(-view.oy/view.s/minor)*minor,y1=(H-view.oy)/view.s;
+  ctx.lineWidth=1;for(const pass of [0,1]){ctx.strokeStyle=pass?COL.g2:COL.g1;ctx.beginPath();
+    for(let x=x0;x<=x1;x+=minor){if((Math.abs(x%major)<1e-6)!==!!pass)continue;const sx=Math.round(x*view.s+view.ox)+.5;ctx.moveTo(sx,0);ctx.lineTo(sx,H)}
+    for(let y=y0;y<=y1;y+=minor){if((Math.abs(y%major)<1e-6)!==!!pass)continue;const sy=Math.round(y*view.s+view.oy)+.5;ctx.moveTo(0,sy);ctx.lineTo(W,sy)}
+    ctx.stroke()}}
+function scaleBar(rx,by,maxPx){const nice=[100,200,250,500,1000,2000,2500,5000,10000,20000,50000];let len=nice[0];for(const n of nice)if(n*view.s<=maxPx)len=n;
+  const w=len*view.s,x=rx-w;screenT();ctx.fillStyle=COL.wall;ctx.fillRect(x,by-6,w/2,6);ctx.fillStyle='#fff';ctx.fillRect(x+w/2,by-6,w/2,6);
+  ctx.strokeStyle=COL.wall;ctx.lineWidth=1;ctx.strokeRect(x+.5,by-5.5,w-1,5);ctx.fillStyle=COL.ink;ctx.font='500 12px '+FN;ctx.textAlign='right';ctx.textBaseline='alphabetic';
+  ctx.fillText(fmt(len),rx,by-10);ctx.textAlign='left';ctx.fillText('0',x,by-10);return w}
+
+/* ---------- scene ---------- */
+let raf=0;
+function draw(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;drawScene(false)})}
+function forcedInfo(){
+  if(moveOp&&moveOp.moved&&moveOp.hit.k==='item'){const o=F().items.find(x=>x.id===moveOp.hit.id),w=o&&wallById(o.wall);if(w)return{w}}
+  if(op){const T=opTarget(false);if(T)return{w:T.w,extra:op.dragging?{w:T.w,a:op.t0,b:op.t0}:{w:T.w,a:T.o.a,b:T.o.b}}}
+  if(ITEM_TOOLS.includes(tool)&&mouse.in&&!pan&&!stOp&&!pinch){const hw=hitWall(mouse);if(hw){const l=wInfo(hw.w).l,t=Math.max(0,Math.min(l,r10(hw.t)));return{w:hw.w,extra:{w:hw.w,a:t,b:t}}}}
+  if(tool==='select'&&sel.length===1&&sel[0].k==='item'){const o=F().items.find(x=>x.id===sel[0].id),w=o&&wallById(o.wall);if(w)return{w}}
+  return null}
+function drawScene(exp){
+  screenT();ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  if(!loc){ctx.fillStyle=COL.muted;ctx.font='500 15px '+FU;ctx.textAlign='center';ctx.fillText(t('Opening your properties…'),W/2,H/2);return}
+  const f=F(),L=lay(),g=wallGeom(f.walls),sh=loc.show,px=1/view.s;
+  if(!exp){if(sh.grid)drawGrid();labelHits=[]}
+  if(sh.area){worldT();ctx.strokeStyle='rgba(74,120,168,0.45)';ctx.lineWidth=px;for(const r of L.rooms)poly(r.inner,false,true)}
+  worldT();ctx.fillStyle=ctx.strokeStyle=COL.wall;ctx.lineWidth=0.8*px;ctx.lineJoin='miter';
+  for(const w of f.walls){const p=g.polys.get(w.id);if(p)poly(p,true,true)}
+  for(const p of g.nodePolys)poly(p,true,true);
+  for(const o of f.items){const w=wallById(o.wall);if(w){worldT();drawItem(o,w)}}
+  for(const s of f.stairs){worldT();drawStair(stairGeomF(s))}
+  const forced=exp?null:forcedInfo(),fEdges=new Set(forced?edgesForWall(forced.w,L):[]);
+  const pass=(edges,on)=>{if(!on)return;for(const e of edges){if(e.cap||e.l*view.s<16)continue;const fo=fEdges.has(e);
+    const iv=fo?[]:edgeIntervals(e),hasChain=sh.short&&iv.length>0;
+    if(hasChain)drawDim(e,ticksOf(e,iv),20);if(sh.full)drawDim(e,[0,e.l],(hasChain||fo)?44:20)}};
+  for(const r of L.rooms)pass(r.edges,sh.inside);
+  for(const o of L.outers)pass(o.edges,sh.outside);
+  for(const e of fEdges)drawDim(e,ticksOf(e,edgeIntervals(e,forced.extra)),20,true);
+  drawHeights(f,sh);
+  if(sh.area)for(const r of L.rooms){const [sx,sy]=toS(r.lx,r.ly),a=fmtArea(r.area);screenT();
+    ctx.font='600 14px '+FU;const w1=r.name?ctx.measureText(r.name).width:0;ctx.font='600 13px '+FN;const w2=ctx.measureText(a).width;
+    const bw=Math.max(w1,w2)+18,bh=r.name?42:24,bx=sx-bw/2,by=sy-bh/2;
+    ctx.fillStyle='rgba(255,255,255,0.94)';rrect(bx,by,bw,bh,8);ctx.fill();ctx.strokeStyle='#dbe4ee';ctx.lineWidth=1;rrect(bx+.5,by+.5,bw-1,bh-1,8);ctx.stroke();
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    if(r.name){ctx.fillStyle=COL.ink;ctx.font='600 14px '+FU;ctx.fillText(r.name,sx,by+14);ctx.fillStyle=COL.blue;ctx.font='600 13px '+FN;ctx.fillText(a,sx,by+30)}
+    else{ctx.fillStyle=COL.blue;ctx.font='600 13px '+FN;ctx.fillText(a,sx,sy+1)}
+    if(!exp)labelHits.push({x:bx,y:by,w:bw,h:bh,cx:sx,cy:sy,room:r})}
+  if(exp)return;
+  drawSelection(f,g);
+  drawPreviews();
+  scaleBar(W-(isMobile()?14:24),H-(isMobile()?16:22),isMobile()?70:130);
+  updateHint();updateEntry();
+}
+function drawHeights(f,sh){
+  if(sh.hWall)for(const w of f.walls){const i=wInfo(w);if(i.l*view.s<40)continue;
+    const iv=f.items.filter(o=>o.wall===w.id).map(o=>[o.a,o.b]).sort((a,b)=>a[0]-b[0]);let best=[0,i.l],bl=-1,pos=0;
+    for(const [a,b] of [...iv,[i.l,i.l]]){if(a-pos>bl){bl=a-pos;best=[pos,a]}pos=Math.max(pos,b)}
+    const t=(best[0]+best[1])/2;label(w.x1+i.ux*t,w.y1+i.uy*t,'H '+fmt(w.h),Math.atan2(i.uy,i.ux),'tag')}
+  const KEY={window:'hWindow',door:'hDoor',opening:'hOpening'};
+  for(const o of f.items){if(!KEY[o.type]||!sh[KEY[o.type]])continue;const w=wallById(o.wall);if(!w)continue;const i=wInfo(w),m=(o.a+o.b)/2;
+    label(w.x1+i.ux*m,w.y1+i.uy*m,'H '+fmt(o.h),Math.atan2(i.uy,i.ux),'tag')}}
+function drawSelection(f,g){const px=1/view.s;worldT();ctx.strokeStyle=COL.ember;ctx.lineWidth=2*px;ctx.setLineDash([6*px,4*px]);
+  for(const s of sel){
+    if(s.k==='wall'){const w=wallById(s.id),p=w&&g.polys.get(w.id);if(!p)continue;const i=wInfo(w),o=4*px;
+      poly(p.map((q,k)=>[q[0]+i.nx*o*(k<2?1:-1),q[1]+i.ny*o*(k<2?1:-1)]),false,true)}
+    else if(s.k==='item'){const o=f.items.find(x=>x.id===s.id),w=o&&wallById(o.wall);if(!w)continue;const i=wInfo(w),k=i.h+5*px;
+      const a=wp(w,o.a-4*px),b=wp(w,o.b+4*px),sd=o.type==='door'?(o.side||1):1,kk=o.type==='door'?k+(o.b-o.a):k;
+      poly([[a.x+i.nx*kk*sd,a.y+i.ny*kk*sd],[b.x+i.nx*kk*sd,b.y+i.ny*kk*sd],[b.x-i.nx*k*sd,b.y-i.ny*k*sd],[a.x-i.nx*k*sd,a.y-i.ny*k*sd]],false,true);
+      if(o.type==='stairs')poly(stairCorners(stairGeomW(o,w)),false,true)}
+    else{const st=f.stairs.find(x=>x.id===s.id);if(st)poly(stairCorners(stairGeomF(st)),false,true)}}
+  ctx.setLineDash([])}
+function drawPreviews(){const px=1/view.s;
+  if(band){worldT();ctx.strokeStyle=COL.blue;ctx.fillStyle='rgba(74,120,168,0.07)';ctx.lineWidth=px;ctx.setLineDash([4*px,3*px]);
+    const x0=Math.min(band.x0,mouse.x),y0=Math.min(band.y0,mouse.y),x1=Math.max(band.x0,mouse.x),y1=Math.max(band.y0,mouse.y);
+    poly([[x0,y0],[x1,y0],[x1,y1],[x0,y1]],true,true);ctx.setLineDash([])}
+  if(!mouse.in||pan||pinch)return;
+  if(tool==='wall'){let T=wallTarget();const tv=typed?parseLen(typed):NaN;
+    if(chain){const L=chain.last;
+      if(typed&&tv>0){let ux=T.x-L.x,uy=T.y-L.y,l=Math.hypot(ux,uy);if(l<1){ux=lastDir.x;uy=lastDir.y;l=1}T={x:L.x+ux/l*tv,y:L.y+uy/l*tv,kind:'typed'}}
+      const dx=T.x-L.x,dy=T.y-L.y,l=Math.hypot(dx,dy);worldT();
+      if(l>=1){const t=loc.cur.thickness/2,nx=-dy/l*t,ny=dx/l*t;ctx.fillStyle='rgba(229,138,78,0.55)';poly([[L.x+nx,L.y+ny],[T.x+nx,T.y+ny],[T.x-nx,T.y-ny],[L.x-nx,L.y-ny]],true);
+        if(T.kind==='angle'){ctx.strokeStyle='rgba(229,138,78,0.55)';ctx.lineWidth=px;ctx.setLineDash([5*px,5*px]);line([L.x-dx/l*3000,L.y-dy/l*3000],[T.x+dx/l*3000,T.y+dy/l*3000]);ctx.setLineDash([])}
+        if(T.guide){ctx.strokeStyle=COL.ember;ctx.lineWidth=px;ctx.setLineDash([3*px,3*px]);line([T.guide.x,T.guide.y],[T.x,T.y]);ctx.setLineDash([])}
+        const k=t+18*px;label((L.x+T.x)/2-dy/l*k,(L.y+T.y)/2+dx/l*k,fmt(l),Math.atan2(dy,dx),'big')}
+      worldT();ctx.strokeStyle=COL.ember;ctx.lineWidth=2*px;ctx.beginPath();ctx.arc(chain.start.x,chain.start.y,6*px,0,7);ctx.stroke()}
+    worldT();ctx.strokeStyle=COL.ember;ctx.lineWidth=2*px;
+    if(T.kind==='end'||T.kind==='wall'){ctx.fillStyle='#fff';const r=6*px;ctx.beginPath();ctx.rect(T.x-r,T.y-r,2*r,2*r);ctx.fill();ctx.stroke()}
+    else{const r=9*px;line([T.x-r,T.y],[T.x+r,T.y]);line([T.x,T.y-r],[T.x,T.y+r])}
+    return}
+  if(ITEM_TOOLS.includes(tool)){worldT();
+    if(op){const T=opTarget(false);if(!T)return;const i=wInfo(T.w),e=i.h+8*px,p=wp(T.w,op.t0);
+      if(!op.dragging&&T.o.b>T.o.a){drawItem(T.o,T.w,true);const m=(T.o.a+T.o.b)/2,k=-(i.h+56*px);
+        label(T.w.x1+i.ux*m+i.nx*k,T.w.y1+i.uy*m+i.ny*k,'Width '+fmt(T.o.b-T.o.a),Math.atan2(i.uy,i.ux),'big')}
+      worldT();ctx.strokeStyle=COL.ember;ctx.lineWidth=2.5*px;line([p.x+i.nx*e,p.y+i.ny*e],[p.x-i.nx*e,p.y-i.ny*e])}
+    else if(stOp){drawStair({p0:stOp,u:stDir(),len:STAIR_DEPTH,wd:loc.cur.stW,up:1},true)}
+    else{const hw=hitWall(mouse);if(hw){const i=wInfo(hw.w),t=Math.max(0,Math.min(i.l,r10(hw.t))),p=wp(hw.w,t),e=i.h+8*px;
+      ctx.strokeStyle=COL.ember;ctx.lineWidth=2.5*px;line([p.x+i.nx*e,p.y+i.ny*e],[p.x-i.nx*e,p.y-i.ny*e])}
+      else if(tool==='stairs'){const r=9*px;ctx.strokeStyle=COL.ember;ctx.lineWidth=2*px;line([mouse.x-r,mouse.y],[mouse.x+r,mouse.y]);line([mouse.x,mouse.y-r],[mouse.x,mouse.y+r])}}}}
+
+/* ---------- interface ---------- */
+const mq=matchMedia('(max-width:820px)'),isMobile=()=>mq.matches;
+let lastPtr='mouse',multi=false;
+const ic=n=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','ic');const u=document.createElementNS('http://www.w3.org/2000/svg','use');u.setAttribute('href','#i-'+n);s.appendChild(u);return s};
+function addEl(parent,tag,props){const e=document.createElement(tag);Object.assign(e,props||{});parent.appendChild(e);return e}
+function btn(parent,text,icon,cls,onclick,title){const b=addEl(parent,'button',{className:cls||'btn',onclick});if(icon)b.appendChild(ic(icon));if(text)b.append(text);if(title)b.title=title;return b}
+const TOOLS=[['select','Select','V','select'],['wall','Wall','W','wall'],['window','Window','N','window'],['door','Door','D','door'],['opening','Passage','O','opening'],['stairs','Stairs','S','stairs']];
+const SHOW_LIST=[['inside','Inside'],['outside','Outside'],['full','Overall'],['short','Detailed'],['area','Area'],['grid','Grid']];
+const HEIGHT_LIST=[['hWall','Walls'],['hDoor','Doors'],['hWindow','Windows'],['hOpening','Passages']];
+const MEAS_KEYS=Object.keys(SHOW_DEF).filter(k=>k!=='grid');
+function buildStatic(){document.documentElement.lang=LANG==='nb'?'nb':'en';
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  document.querySelectorAll('[data-tt]').forEach(e=>e.title=t(e.dataset.tt));
+  document.querySelectorAll('[data-ta]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.ta)));
+  document.querySelectorAll('[data-tp]').forEach(e=>e.placeholder=t(e.dataset.tp));
+  for(const host of [$('toolsSide'),$('dock')]){host.textContent='';for(const [k,n,key,icon] of TOOLS){const b=btn(host,t(n),icon,'tool',()=>setTool(k),t(n)+' ('+key+')');b.dataset.t2=k}}
+  for(const [host,list] of [[$('showChips'),SHOW_LIST],[$('heightChips'),HEIGHT_LIST]]){host.textContent='';for(const [k,n] of list){const b=addEl(host,'button',{className:'chip',textContent:t(n),onclick:()=>{loc.show[k]=!loc.show[k];prefChanged();updateUI();draw()}});b.dataset.k=k;b.setAttribute('aria-pressed','false')}}
+  document.querySelectorAll('#langSeg button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG))}
+function setLang(l){LANG=l;try{localStorage.setItem('fp-lang',l)}catch(e){}entryKey='';buildStatic();renderFolderInfo();if(loc){renderAll();refreshLocList()}else draw()}
+document.querySelectorAll('#langSeg button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+$('bAll').onclick=()=>{MEAS_KEYS.forEach(k=>loc.show[k]=true);prefChanged();updateUI();draw()};
+$('bNone').onclick=()=>{MEAS_KEYS.forEach(k=>loc.show[k]=false);prefChanged();updateUI();draw()};
+document.querySelectorAll('#unitSeg button').forEach(b=>b.onclick=()=>{loc.unit=b.dataset.u;prefChanged();renderAll()});
+$('bUndo').onclick=doUndo;$('bRedo').onclick=doRedo;$('bFit').onclick=()=>{fit();draw()};
+const zoomBy=k=>{const cx=W/2,cy=H/2,wx=(cx-view.ox)/view.s,wy=(cy-view.oy)/view.s;view.s=Math.max(0.005,Math.min(5,view.s*k));view.ox=cx-wx*view.s;view.oy=cy-wy*view.s;draw()};
+$('bZoomIn').onclick=()=>zoomBy(1.3);$('bZoomOut').onclick=()=>zoomBy(1/1.3);
+$('bCollapse').onclick=()=>{document.body.classList.add('collapsed');setTimeout(resize,230)};
+$('bMenu').onclick=()=>{if(isMobile())document.body.classList.add('menu');else{document.body.classList.remove('collapsed');setTimeout(resize,230)}};
+$('bCloseMenu').onclick=$('scrim').onclick=()=>document.body.classList.remove('menu');
+function placeProps(){const p=$('props')||addEl($('propsHome'),'div',{id:'props'});(isMobile()?$('sheet'):$('propsHome')).appendChild(p);updateSheet()}
+mq.addEventListener('change',()=>{document.body.classList.remove('menu');placeProps();resize()});
+function updateSheet(){$('sheet').classList.toggle('hide',!loc||(tool==='select'&&!sel.length&&lastPtr==='mouse'))}
+
+function updateHint(){let h;const tap=lastPtr!=='mouse',ct=(a,b)=>t(tap?b:a);
+  const THE={window:'the window',door:'the door',opening:'the passage',stairs:'the stairs'};
+  if(tool==='select')h=ct('Click to select · Shift+click adds · drag a box for several · drag to move · click an area to name the room','Tap to select · drag an item to move it · drag empty space to move the view · pinch to zoom · tap an area to name the room');
+  else if(tool==='wall')h=chain?ct('Click the next corner, or enter a length. Click the start point to close the room. Shift = any angle.','Tap the next corner, or enter a length. Tap the start point to close the room.'):ct('Click to start drawing walls.','Tap to start drawing walls.');
+  else if(stOp)h=ct('Point the way the stairs go, then click or press Place.','Point the way the stairs go, then tap or press Place.');
+  else if(op)h=op.dragging?t('Drag along the wall to adjust the start, then let go.'):ct('Move along the wall and click, or enter a width.','Move along the wall and tap, or enter a width.')+(tool==='door'?t(' The door opens to the side you point at.'):tool==='stairs'?t(' The stairs go to the side you point at.'):'');
+  else h=t(tap?'Tap on a wall where {0} starts – hold and drag to adjust.':'Click on a wall where {0} starts – hold and drag to adjust.',t(THE[tool]))+(tool==='stairs'?ct(' Click away from walls for free-standing stairs.',' Tap away from walls for free-standing stairs.'):'');
+  $('hint').textContent=h}
+let entryKey='';
+function updateEntry(){const el=$('entry');const mode=(tool==='wall'&&chain)?'wall':(op&&!op.dragging)?'item':stOp?'stairs':'';
+  if(mode!==entryKey){entryKey=mode;el.textContent='';el.hidden=!mode;if(!mode)return;
+    if(mode==='stairs'){addEl(el,'span',{className:'elbl',textContent:t('Point the way the stairs go')});btn(el,t('Place'),'plus','btn primary',()=>{commitStairs()});btn(el,t('Cancel'),'','btn',()=>{resetDraw();draw()});return}
+    addEl(el,'span',{className:'elbl',textContent:t(mode==='wall'?'Length':'Width')});
+    const box=addEl(el,'span',{className:'inp'});const inp=addEl(box,'input',{type:'text',id:'entryIn',placeholder:'0'});inp.setAttribute('inputmode','decimal');inp.setAttribute('aria-label',t(mode==='wall'?'Wall length':'Width'));addEl(box,'span',{textContent:U().l});
+    inp.oninput=()=>{typed=inp.value.replace(',','.').replace(/[^0-9.]/g,'');draw()};
+    inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();applyEntry()}if(e.key==='Escape'){inp.blur();cv.focus()}};
+    btn(el,t('Apply'),'','btn primary',applyEntry);
+    if(mode==='item')btn(el,t('Use default {0}',fmt(defW(tool))),'','btn',()=>{typed='';commitItem(true)});
+    btn(el,t(mode==='wall'?'Finish':'Cancel'),'','btn',()=>{resetDraw();draw()})}
+  const inp=$('entryIn');if(inp&&document.activeElement!==inp&&inp.value!==dec(typed))inp.value=dec(typed)}
+function applyEntry(){if(typed&&parseLen(typed)>0)commitTyped();else flash(t(tool==='wall'?'Enter a length first':'Enter a width first'))}
+function updateTitle(){if(!loc)return;$('tLocName').textContent=loc.name;const L=lay(),A=L.rooms.reduce((s,r)=>s+r.area,0),n=L.rooms.length;
+  $('tFloor').textContent=F().name+(n?' · '+t(n===1?'{0} room':'{0} rooms',n)+' · '+fmtArea(A):'')}
+function updateUI(){if(!loc)return;document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('on',b.dataset.t2===tool));
+  cv.style.cursor=tool==='select'?'default':'crosshair';$('bUndo').disabled=!undoS.length;$('bRedo').disabled=!redoS.length;
+  document.querySelectorAll('.chip[data-k]').forEach(b=>{const on=!!loc.show[b.dataset.k];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  document.querySelectorAll('#unitSeg button').forEach(b=>b.classList.toggle('on',b.dataset.u===loc.unit));
+  updateTitle();updateSaveUI();updateSheet()}
+function renderAll(){renderFloors();renderProps();updateUI();draw()}
+function setTool(t){tool=t;resetDraw();if(t!=='select'){sel=[];multi=false}renderProps();updateUI();draw()}
+
+function fieldNum(parent,text,val,onSet,min){const lab=addEl(parent,'label',{className:'field'});addEl(lab,'span',{textContent:text});
+  const box=addEl(lab,'span',{className:'inp'});const inp=addEl(box,'input',{type:'text',value:val==null?'':fmtN(val),placeholder:val==null?t('mixed'):''});inp.setAttribute('inputmode','decimal');
+  addEl(box,'span',{textContent:U().l});
+  inp.onchange=()=>{const v=parseLen(inp.value);if(!(v>=(min??1))||v>200000){flash(t('Enter a measurement larger than 0'));inp.value=val==null?'':fmtN(val);return}onSet(v)};
+  inp.onkeydown=e=>{if(e.key==='Enter')inp.blur();if(e.key==='Escape'){inp.value=val==null?'':fmtN(val);inp.blur()}};return inp}
+const PROPS={wall:['thickness','height'],window:['width','height'],door:['width','height','flipSide','flipHinge'],opening:['width','height'],stairsW:['width','flipSide','flipDir'],stairsF:['width','flipDir']};
+const PLABEL={thickness:'Thickness',height:'Height',width:'Width'};
+
+const TICON={wall:'wall',window:'window',door:'door',opening:'opening',stairsW:'stairs',stairsF:'stairs'};
+function resolveSel(){return sel.map(s=>{if(s.k==='wall'){const o=wallById(s.id);return o&&{o,type:'wall'}}
+  if(s.k==='item'){const o=F().items.find(x=>x.id===s.id);return o&&{o,type:o.type==='stairs'?'stairsW':o.type}}
+  const o=F().stairs.find(x=>x.id===s.id);return o&&{o,type:'stairsF'}}).filter(Boolean)}
+function getP(x,p){const o=x.o;switch(p){case'thickness':return o.t;case'height':return o.h;case'width':return x.type==='stairsF'?o.w:o.b-o.a}}
+function setP(x,p,v){const o=x.o;switch(p){case'thickness':o.t=v;break;case'height':o.h=v;break;
+  case'width':if(x.type==='stairsF'){o.w=v;break}{const w=wallById(o.wall),L=w?wInfo(w).l:o.b;v=Math.min(v,L);
+    if(o.type==='door'&&o.hinge==='b'){o.a=o.b-v;if(o.a<0){o.a=0;o.b=v}}else{o.b=o.a+v;if(o.b>L){o.b=L;o.a=L-v}}}break}}
+function ptitle(el,icon,text){const t=addEl(el,'div',{className:'ptitle'});if(icon)t.appendChild(ic(icon));t.append(text);return t}
+function renderProps(){let el=$('props');if(!el){placeProps();el=$('props')}el.textContent='';if(!loc)return;const c=loc.cur,pref=()=>{prefChanged();renderProps();draw()};
+  if(tool==='select'){const xs=resolveSel();if(xs.length!==sel.length)sel=sel.filter((s,i)=>i<xs.length);
+    if(lastPtr!=='mouse'){const m=addEl(el,'button',{className:'chip'+(multi?' on':''),textContent:t('Select several'),onclick:()=>{multi=!multi;renderProps()}});m.setAttribute('aria-pressed',multi)}
+    if(!xs.length){ptitle(el,'select',t('Nothing selected'));addEl(el,'div',{className:'pmuted',textContent:t(lastPtr==='mouse'?'Click a wall, window, door, passage or stairs to see and change its measurements. Drag a box to select several.':'Tap an item to see and change its measurements.')});updateSheet();return}
+    const cnt={};xs.forEach(x=>{const t=x.type==='stairsF'?'stairsW':x.type;cnt[t]=(cnt[t]||0)+1});
+    const TN=TNAMES[LANG],sum=xs.length===1?TN[xs[0].type][0]:Object.entries(cnt).map(([k,n])=>n+' '+TN[k][n>1?1:0]).join(', ');
+    ptitle(el,xs.length===1?TICON[xs[0].type]:'select',sum.charAt(0).toUpperCase()+sum.slice(1));
+    if(xs.length===1&&xs[0].type==='wall')addEl(el,'div',{className:'pmuted',textContent:t('Length {0}',fmt(wInfo(xs[0].o).l))});
+    let common=null;for(const x of xs){const s=new Set(PROPS[x.type]);common=common?new Set([...common].filter(p=>s.has(p))):s}
+    for(const p of ['thickness','width','height'])if(common.has(p)){const vals=xs.map(x=>getP(x,p)),same=vals.every(v=>Math.abs(v-vals[0])<0.5);
+      fieldNum(el,t(PLABEL[p]),same?vals[0]:null,v=>{snap();xs.forEach(x=>setP(x,p,v));changed()})}
+    const bb=addEl(el,'div',{className:'pbtns'});
+    if(common.has('flipSide'))btn(bb,t(xs.every(x=>x.type==='door')?'Swing other way':'Other side of wall'),'flip','btn',()=>{snap();xs.forEach(x=>x.o.side=-(x.o.side||1));changed()});
+    if(common.has('flipHinge'))btn(bb,t('Hinge on other side'),'flip','btn',()=>{snap();xs.forEach(x=>x.o.hinge=x.o.hinge==='b'?'a':'b');changed()});
+    if(common.has('flipDir'))btn(bb,t('Fade other end'),'stairs','btn',()=>{snap();xs.forEach(x=>x.o.up=-(x.o.up||1));changed()});
+    btn(bb,t('Delete'),'trash','btn',delSel);updateSheet();return}
+  const NM={wall:'Settings for new walls',window:'Settings for new windows',door:'Settings for new doors',opening:'Settings for new passages',stairs:'Settings for new stairs'};
+  ptitle(el,tool,t(NM[tool]));
+  if(tool==='wall'){const sg=addEl(el,'div',{className:'seg'});
+    for(const [v,n] of [['ext','Exterior'],['int','Interior']]){const b=addEl(sg,'button',{textContent:t(n),className:c.wallType===v?'on':''});
+      b.onclick=()=>{c.wallType=v;c.thickness=v==='ext'?loc.defaults.extWall:loc.defaults.intWall;pref()}}
+    fieldNum(el,t('Thickness'),c.thickness,v=>{c.thickness=v;c.wallType=v===loc.defaults.extWall?'ext':v===loc.defaults.intWall?'int':'custom';pref()});
+    fieldNum(el,t('Height'),c.wallH,v=>{c.wallH=v;pref()});updateSheet();return}
+  const F2={window:[['Width','winW'],['Height','winH']],door:[['Width','doorW'],['Height','doorH']],opening:[['Width','openW'],['Height','openH']],stairs:[['Width','stW']]}[tool];
+  for(const [n,k] of F2)fieldNum(el,t(n),c[k],v=>{c[k]=v;pref()});updateSheet()}
+function delSel(){if(!sel.length)return;snap();const f=F();
+  for(const s of sel){if(s.k==='wall'){f.walls=f.walls.filter(w=>w.id!==s.id);f.items=f.items.filter(o=>o.wall!==s.id)}
+    else if(s.k==='item')f.items=f.items.filter(o=>o.id!==s.id);else f.stairs=f.stairs.filter(o=>o.id!==s.id)}
+  sel=[];changed()}
+
+/* floors */
+function renderFloors(){const el=$('floorList');el.textContent='';if(!loc)return;
+  loc.floors.forEach((f,i)=>{const row=addEl(el,'div',{className:'floor'+(i===loc.current?' on':'')});
+    const fb=addEl(row,'button',{className:'fn',onclick:()=>{if(loc.current!==i){loc.current=i;resetDraw();sel=[];LAY=null;prefChanged();renderAll();fit();draw()}if(isMobile())document.body.classList.remove('menu')}});
+    addEl(fb,'span',{textContent:f.name});const A=computeLayout(f).rooms.reduce((s,r)=>s+r.area,0);if(A>0)addEl(fb,'small',{textContent:dec(A.toFixed(1))+' m²'});
+    fb.ondblclick=()=>renameFloor(i,row);
+    if(i===loc.current){btn(row,'','pencil','ib',()=>renameFloor(i,row),t('Rename floor'));
+      const d=btn(row,'','trash','ib',()=>openModal(t('Delete "{0}"?',f.name),b=>{addEl(b,'p',{className:'pmuted',textContent:t('Everything drawn on this floor is removed. You can undo this until you save.')})},
+        [{label:t('Cancel')},{label:t('Delete floor'),danger:true,onClick:()=>{snap();loc.floors.splice(loc.current,1);loc.current=Math.max(0,loc.current-1);resetDraw();sel=[];changed();fit();draw()}}]),t('Delete floor'));d.disabled=loc.floors.length<2}});
+  btn(el,t('Add floor'),'plus','btn ghost',()=>{snap();loc.floors.push(newFloor(t('Floor {0}',loc.floors.length+1)));loc.current=loc.floors.length-1;resetDraw();sel=[];changed();fit();draw()})}
+function renameFloor(i,row){const f=loc.floors[i];row.textContent='';const inp=addEl(row,'input',{type:'text',value:f.name});inp.setAttribute('aria-label',t('Floor name'));inp.focus();inp.select();
+  let done=false;const fin=ok=>{if(done)return;done=true;const v=inp.value.trim();if(ok&&v&&v!==f.name){snap();f.name=v;changed()}else renderFloors()};
+  inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')fin(true);if(e.key==='Escape')fin(false)};inp.onblur=()=>fin(true)}
+
+/* room names */
+const ne=$('nameEdit');
+function showNameEdit(h){nameRoom=h.room;ne.style.display='block';ne.style.left=Math.max(8,h.cx-95)+'px';ne.style.top=(h.cy-19)+'px';ne.value=h.room.name||'';ne.dataset.done='';ne.focus();ne.select()}
+function commitName(ok){if(ne.dataset.done||!nameRoom)return;ne.dataset.done='1';ne.style.display='none';const r=nameRoom;nameRoom=null;if(!ok)return;
+  const v=ne.value.trim();if(v===(r.name||''))return;snap();const f=F();f.rooms=f.rooms.filter(a=>!pointInPoly(a,r.inner));if(v)f.rooms.push({x:r.lx,y:r.ly,name:v});changed()}
+ne.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')commitName(true);if(e.key==='Escape')commitName(false)};
+ne.onblur=()=>commitName(true);
+
+/* dialogs */
+let modalClose=null;
+function openModal(title,build,buttons,onClose){$('mTitle').textContent=title;const b=$('mBody');b.textContent='';const ctl=build(b)||{};const bt=$('mBtns');bt.textContent='';
+  for(const x of buttons){const el=addEl(bt,'button',{textContent:x.label,className:'btn'+(x.primary?' primary':'')+(x.danger?' danger':'')});
+    el.onclick=async()=>{const r=x.onClick?await x.onClick(ctl):undefined;if(r!==false)closeModal(true)}}
+  modalClose=onClose||null;$('modal').hidden=false;const f=b.querySelector('input,select');if(f)f.focus();else bt.lastChild&&bt.lastChild.focus()}
+function closeModal(byButton){if($('modal').hidden)return;$('modal').hidden=true;const c=modalClose;modalClose=null;if(c&&!byButton)c()}
+$('modal').addEventListener('pointerdown',e=>{if(e.target===$('modal'))closeModal(false)});
+function defaultsForm(body,init,unit){const grid=addEl(body,'div',{className:'form'});const inputs={};
+  const build=v=>{grid.textContent='';for(const [k,lb] of DEF_FIELDS){const lab=t(lb);addEl(grid,'span',{textContent:lab});const box=addEl(grid,'span',{className:'inp'});
+    const i=addEl(box,'input',{type:'text',value:fmtU(v[k],unit)});i.setAttribute('inputmode','decimal');i.setAttribute('aria-label',lab);addEl(box,'span',{textContent:UNITS[unit].l});inputs[k]=i}};
+  const read=()=>{const o={};for(const [k] of DEF_FIELDS){const v=parseU(inputs[k].value,unit);if(!(v>0))return null;o[k]=v}return o};
+  build(init);return{read,set:v=>build(v),setUnit(u){const cur=read()||init;unit=u;build(cur)}}}
+function segOf(parent,opts,val,onPick){const sg=addEl(parent,'div',{className:'seg'});const bs=[];
+  for(const [v,t] of opts){const b=addEl(sg,'button',{textContent:t,className:v===val?'on':''});b.type='button';b.onclick=()=>{bs.forEach(x=>x.classList.toggle('on',x===b));onPick(v)};bs.push(b)}return sg}
+function newLocationDialog(first){
+  openModal(t(first?'Create your first property':'New property'),b=>{const g=addEl(b,'div',{className:'form'});
+    addEl(g,'span',{textContent:t('Name')});const name=addEl(g,'input',{type:'text',placeholder:t('For example Storgata 12 or Hytta')});
+    let unit='cm';addEl(g,'span',{textContent:t('Units')});const uw=addEl(g,'div');segOf(uw,[['m','m'],['cm','cm'],['mm','mm']],'cm',u=>{unit=u;form.setUnit(u)});
+    addEl(b,'p',{className:'note',textContent:t('Confirm the default measurements for new items in this property. Start from:')});
+    const pw=addEl(b,'div',{style:'margin:8px 0 14px'});let form;segOf(pw,[['house',t('House (bolig)')],['cabin',t('Cabin (fritidsbolig)')]],'house',v=>form.set(PRESETS[v]));
+    form=defaultsForm(b,PRESETS.house,'cm');addEl(b,'p',{className:'note',textContent:t(DEF_NOTE)});return{name,form,unit:()=>unit}},
+  [...(first?[]:[{label:t('Cancel')}]),{label:t('Create property'),primary:true,onClick:async c=>{const d=c.form.read();if(!d){flash(t('Check the measurements – all must be larger than 0'));return false}
+    const l=newLocation(c.name.value.trim()||t('My property'),c.unit(),d);try{await store.save(l)}catch(e){}if(folder.writable)try{await writeToFolder(l)}catch(e){}loadedFrom='browser';await openLocation(l);flash(t('Property created'))}}],
+  first?()=>{if(!loc){const l=newLocation(t('My property'),'cm',PRESETS.house);store.save(l).catch(()=>{});openLocation(l)}}:null)}
+$('bNewLoc').onclick=()=>guardUnsaved(()=>newLocationDialog(false));
+$('bDefaults').onclick=()=>openModal(t('Default measurements for "{0}"',loc.name),b=>{const pw=addEl(b,'div',{style:'margin:0 0 14px'});let form;
+  addEl(pw,'span',{className:'pmuted',textContent:t('Reset to:')+' '});btn(pw,t('House'),'', 'btn ghost',()=>form.set(PRESETS.house));btn(pw,t('Cabin'),'','btn ghost',()=>form.set(PRESETS.cabin));
+  form=defaultsForm(b,loc.defaults,loc.unit);addEl(b,'p',{className:'note',textContent:t(DEF_NOTE)});return{form}},
+  [{label:t('Cancel')},{label:t('Use these defaults'),primary:true,onClick:c=>{const d=c.form.read();if(!d){flash(t('Check the measurements – all must be larger than 0'));return false}loc.defaults=d;loc.cur=curFrom(d);markDirty();prefChanged();renderProps();flash(t('Defaults updated – used for new items'))}}]);
+$('bRename').onclick=()=>openModal(t('Rename property'),b=>{const i=addEl(b,'input',{type:'text',value:loc.name});i.style.width='100%';i.setAttribute('aria-label',t('Property name'));
+  i.onkeydown=e=>{if(e.key==='Enter')$('mBtns').lastChild.click()};return{i}},
+  [{label:t('Cancel')},{label:t('Rename'),primary:true,onClick:c=>{const v=c.i.value.trim();if(!v)return false;if(v!==loc.name){loc.name=v;markDirty();updateTitle();refreshLocList()}}}]);
+$('bDelLoc').onclick=()=>{const f=fileFor(loc.id),webFile=f&&!f.entry;
+  openModal(t('Delete "{0}"?',loc.name),b=>{addEl(b,'p',{className:'pmuted',textContent:webFile?t('This property comes from the file "{0}" in the website folder, which the app cannot change. Any copy saved in this browser is deleted; remove the file from the folder to remove the property from the list.',f.name):
+      f?t('The property and all its floors are deleted, including the file "{0}" in your folder. This cannot be undone – download the property file first if you want a backup.',f.name):t('The property and all its floors are deleted. This cannot be undone – download the property file first if you want a backup.')})},
+  [{label:t('Cancel')},{label:t(webFile?'Delete browser copy':'Delete property'),danger:true,onClick:async()=>{const id=loc.id;dirty=false;clearDraft();
+    try{await store.remove(id);if(f&&f.entry)await removeFromFolder(id)}catch(err){flash(t('Could not delete the property'));return}
+    let list=(await allLocations());if(!webFile)list=list.filter(x=>x.id!==id);
+    if(list.length){const pick=list.find(x=>x.id===id)||list.sort((a,b)=>b.updated-a.updated)[0];const l=await loadAny(pick.id).catch(()=>null);if(l){await openLocation(l);return}}
+    loc=null;renderAll();setTimeout(()=>newLocationDialog(true),0)}}])};
+
+/* help */
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inl=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>');
+function renderMD(md){const out=[];let list=null,table=false,para=[];
+  const flush=()=>{if(para.length){out.push('<p>'+inl(para.join(' '))+'</p>');para=[]}if(list){out.push('</'+list+'>');list=null}if(table){out.push('</table>');table=false}};
+  for(const raw of md.split('\n')){const l=raw.trimEnd();let m;
+    if(!l.trim()){flush();continue}
+    if((m=l.match(/^(#{1,3})\s+(.*)/))){flush();out.push(`<h${m[1].length}>${inl(m[2])}</h${m[1].length}>`);continue}
+    if((m=l.match(/^\s*[-*]\s+(.*)/))||(m=l.match(/^\s*\d+\.\s+(.*)/))){const t=/^\s*\d/.test(l)?'ol':'ul';if(list!==t){flush();out.push('<'+t+'>');list=t}out.push('<li>'+inl(m[1])+'</li>');continue}
+    if(l.startsWith('|')){const cells=l.split('|').slice(1,-1).map(c=>c.trim());if(cells.every(c=>/^:?-+:?$/.test(c)))continue;
+      if(!table){flush();out.push('<table>');table=true;out.push('<tr>'+cells.map(c=>'<th>'+inl(c)+'</th>').join('')+'</tr>')}else out.push('<tr>'+cells.map(c=>'<td>'+inl(c)+'</td>').join('')+'</tr>');continue}
+    if(list||table)flush();para.push(l.trim())}
+  flush();return out.join('')}
+const helpText=()=>$(LANG==='nb'?'helpmd-nb':'helpmd').textContent;
+$('bHelp').onclick=()=>openModal(t('Floorplan help'),b=>{const d=addEl(b,'div',{className:'help'});d.innerHTML=renderMD(helpText().replace(/^\s*# .*\n/,''))},
+  [{label:t('Download help (.md)'),onClick:async()=>{await saveFile(LANG==='nb'?'Floorplan hjelp.md':'Floorplan help.md',helpText().trim()+'\n');return false}},{label:t('Close'),primary:true}]);
+
+/* files */
+async function saveFile(name,data){
+  if(dl){for(let tries=0;tries<2;tries++){try{const r=await dl.save({filename:name,data});if(r.status==='saved')flash(t('Saved {0}',name));return true}
+    catch(e){if(e&&e.code==='rate_limited'&&tries===0){await new Promise(r=>setTimeout(r,1800));continue}if(!e||e.code!=='declined')flash(t('Could not save the file ({0})',(e&&e.code)||'error'));return false}}return false}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);flash(t('Saved {0}',name));return true}
+  catch(e){flash(t('Saving files is not available here'));return false}}
+$('bExport').onclick=()=>saveFile(safeName(loc.name)+'.floorplan.json',JSON.stringify(loc,null,1));
+$('bImport').onclick=()=>$('file').click();
+$('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;let l;
+  try{l=migrate(JSON.parse(await f.text()))}catch(e){flash(t('That file is not a Floorplan property file'));return}
+  guardUnsaved(async()=>{let list=[];try{list=await store.list()}catch(e){}
+    if(list.some(x=>x.id===l.id)){l.id=uid();l.name+=t(' (imported)')}
+    try{await store.save(l)}catch(e){}if(folder.writable)try{await writeToFolder(l)}catch(e){}loadedFrom='browser';await openLocation(l);flash(t('Opened {0}',l.name))})};
+
+/* export image */
+function renderPNG(fi,roomIdx){
+  const S={cur:loc.current,ctx,W,H,dpr,view:{...view},LAY,sel,mi:mouse.in};let res=null;
+  try{loc.current=fi;LAY=null;sel=[];mouse.in=false;const f=F(),L=lay();
+    let pts=[];if(roomIdx!=null){const r=L.rooms[roomIdx];if(r)pts=r.inner}
+    else{for(const w of f.walls)pts.push({x:w.x1-w.t,y:w.y1-w.t},{x:w.x2+w.t,y:w.y2+w.t},{x:w.x1+w.t,y:w.y1+w.t},{x:w.x2-w.t,y:w.y2-w.t});for(const s of f.stairs)pts.push(...stairCorners(stairGeomF(s)))}
+    if(pts.length){const minx=Math.min(...pts.map(p=>p.x)),maxx=Math.max(...pts.map(p=>p.x)),miny=Math.min(...pts.map(p=>p.y)),maxy=Math.max(...pts.map(p=>p.y));
+      const bw=Math.max(maxx-minx,500),bh=Math.max(maxy-miny,500),pad=roomIdx!=null?80:(loc.show.outside?110:60),strip=96;
+      const s=Math.max(0.02,Math.min(0.16,1900/bw,1900/bh));
+      W=Math.max(720,Math.ceil(bw*s+2*pad));H=Math.ceil(bh*s+2*pad+strip);dpr=2;view.s=s;view.ox=W/2-(minx+maxx)/2*s;view.oy=pad-miny*s;
+      const c=document.createElement('canvas');c.width=W*dpr;c.height=H*dpr;ctx=c.getContext('2d');
+      drawScene(true);
+      let sub=f.name,area=L.rooms.reduce((a,r)=>a+r.area,0),nR=L.rooms.length;
+      if(roomIdx!=null){const r=L.rooms[roomIdx];sub+=' – '+(r.name||t('Room {0}',roomIdx+1));area=r.area;nR=1;
+        const outer=offsetCycle(r.cyc,L.nodes,-1);screenT();ctx.beginPath();ctx.rect(0,0,W,H);
+        outer.forEach((q,i)=>{const [x,y]=toS(q.x,q.y);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath();ctx.fillStyle='rgba(255,255,255,0.86)';ctx.fill('evenodd')}
+      /* title block */
+      screenT();const y0=H-strip;ctx.fillStyle='#fff';ctx.fillRect(0,y0,W,strip);ctx.fillStyle='#f4f7fa';ctx.fillRect(24,y0+10,W-48,strip-26);
+      ctx.fillStyle=COL.blue;ctx.fillRect(24,y0+10,4,strip-26);
+      ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillStyle=COL.ink;ctx.font='600 21px '+FU;ctx.fillText(loc.name,44,y0+40);
+      ctx.font='500 15px '+FU;ctx.fillStyle=COL.muted;ctx.fillText(sub,44,y0+62);
+      const mid=Math.max(300,W*0.45);ctx.fillStyle=COL.blue;ctx.font='600 22px '+FN;ctx.fillText(fmtArea(area),mid,y0+40);
+      ctx.fillStyle=COL.muted;ctx.font='500 14px '+FU;ctx.fillText(nR===1?t(roomIdx!=null?'Room area, inside the walls':'1 room, inside the walls'):t('{0} rooms, inside the walls',nR),mid,y0+62);
+      const sw=scaleBar(W-44,y0+44,230);ctx.textAlign='right';ctx.fillStyle=COL.muted;ctx.font='500 13px '+FU;
+      ctx.fillText(t('Measurements in {0}',U().l)+' · '+new Date().toLocaleDateString(LANG==='nb'?'nb-NO':undefined),W-44,y0+64);res=c}}
+  finally{loc.current=S.cur;ctx=S.ctx;W=S.W;H=S.H;dpr=S.dpr;Object.assign(view,S.view);LAY=S.LAY;sel=S.sel;mouse.in=S.mi;draw()}
+  return res?new Promise(r=>res.toBlob(r,'image/png')):Promise.resolve(null)}
+$('bImage').onclick=()=>{const L=lay();openModal(t('Download image'),b=>{const o=addEl(b,'div',{className:'opts'});
+    const mk=(v,t,dis)=>{const l=addEl(o,'label',{className:'opt'});const r=addEl(l,'input',{type:'radio',name:'scope',value:v,disabled:!!dis});addEl(l,'span',{textContent:t});return r};
+    mk('all',t('Whole property – one image per floor ({0})',loc.floors.length)).checked=true;mk('floor',t('This floor: {0}',F().name));
+    const rr=mk('room',t('One room'),!L.rooms.length);const rs=addEl(rr.parentNode,'select',{disabled:!L.rooms.length});rs.setAttribute('aria-label',t('One room'));
+    L.rooms.forEach((r,i)=>addEl(rs,'option',{value:i,textContent:(r.name||t('Room {0}',i+1))+' – '+fmtArea(r.area)}));rs.onchange=()=>rr.checked=true;
+    addEl(b,'p',{className:'note',textContent:t('The images show the measurements that are switched on now, on a clean sheet with a title block. They are saved as PNG files.')});return{rs}},
+  [{label:t('Cancel')},{label:t('Download'),primary:true,onClick:async c=>{const scope=(document.querySelector('input[name=scope]:checked')||{}).value||'all';
+    const jobs=scope==='all'?loc.floors.map((f,i)=>({i})):scope==='floor'?[{i:loc.current}]:[{i:loc.current,room:+c.rs.value}];closeModal(true);
+    let n=0;for(const j of jobs){const blob=await renderPNG(j.i,j.room);if(!blob){flash(t('{0} is empty – nothing to download',loc.floors[j.i].name));continue}
+      const fl=loc.floors[j.i];let nm=safeName(loc.name)+' - '+safeName(fl.name);if(j.room!=null){const r=lay().rooms[j.room];nm+=' - '+safeName(r&&r.name||t('Room {0}',j.room+1))}
+      if(!(await saveFile(nm+'.png',blob)))break;n++}
+    if(n>1)flash(t('Downloaded {0} images',n))}}])};
+
+/* locations */
+async function refreshLocList(){const list=await allLocations();
+  if(loc&&!list.find(x=>x.id===loc.id))list.push({id:loc.id,name:loc.name,file:null});
+  const s=$('locSel');s.textContent='';const groups=[['file',folder.source==='handle'?t('In folder "{0}"',folder.handle.name):t('In the website folder')],['own',t(store.mode==='db'?'In your Claude account':'In this browser')]];
+  const by={file:[],own:[]};for(const x of list)by[x.file?'file':'own'].push(loc&&x.id===loc.id?{...x,name:loc.name}:x);
+  const both=by.file.length&&by.own.length;
+  for(const [k,lab] of groups){if(!by[k].length)continue;const host=both?addEl(s,'optgroup',{label:lab}):s;
+    by[k].sort((a,b)=>a.name.localeCompare(b.name)).forEach(x=>addEl(host,'option',{value:x.id,textContent:x.name}))}
+  if(loc)s.value=loc.id}
+async function openLocation(l){savedJSON=JSON.stringify(l);applyPrefs(l,await store.loadPrefs(l.id));
+  loc=l;dirty=false;undoS=[];redoS=[];resetDraw();sel=[];LAY=null;store.setLast(loc.id);fit();renderAll();await refreshLocList();checkDraft()}
+function checkDraft(){const d=lsGet(LS_DRAFT,null);if(!d||d.id!==loc.id)return;let l;try{l=migrate(JSON.parse(d.data))}catch(e){clearDraft();return}
+  if(JSON.stringify(l.floors)===JSON.stringify(loc.floors)&&l.name===loc.name){clearDraft();return}
+  openModal(t('Restore unsaved changes?'),b=>{addEl(b,'p',{className:'pmuted',textContent:t('"{0}" has changes from {1} that were never saved.',loc.name,new Date(d.at).toLocaleString(LANG==='nb'?'nb-NO':undefined))})},
+    [{label:t('Discard them'),onClick:()=>clearDraft()},{label:t('Restore changes'),primary:true,onClick:()=>{const keep=prefsOf(loc);loc=applyPrefs(l,keep);LAY=null;markDirty();renderAll();fit();draw()}}])}
+$('locSel').onchange=()=>{const id=$('locSel').value;if(!loc||id===loc.id)return;
+  guardUnsaved(async()=>{let l=null;try{l=await loadAny(id)}catch(e){}if(!l){flash(t('Could not open that property'));$('locSel').value=loc.id;return}
+    await openLocation(l);if(isMobile())document.body.classList.remove('menu');else cv.focus({preventScroll:true})},()=>{$('locSel').value=loc.id})};
+$('bSave').onclick=()=>saveNow();
+$('bRevert').onclick=()=>openModal(t('Discard changes?'),b=>{addEl(b,'p',{className:'pmuted',textContent:t('Every change since the property was last saved is thrown away.')})},
+  [{label:t('Cancel')},{label:t('Discard changes'),danger:true,onClick:()=>revertNow()}]);
+
+/* ---------- view & input ---------- */
+function resize(){dpr=window.devicePixelRatio||1;const r=wrap.getBoundingClientRect();W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx=cv.getContext('2d');drawScene(false)}
+function fit(){if(!loc)return;const f=F(),pts=[];for(const w of f.walls)pts.push({x:w.x1,y:w.y1},{x:w.x2,y:w.y2});for(const s of f.stairs)pts.push(...stairCorners(stairGeomF(s)));
+  if(!pts.length){view.s=isMobile()?0.06:0.1;view.ox=W/2;view.oy=H/2;return}
+  const a=Math.min(...pts.map(p=>p.x)),c=Math.max(...pts.map(p=>p.x)),b=Math.min(...pts.map(p=>p.y)),d=Math.max(...pts.map(p=>p.y)),padX=isMobile()?60:110,padT=isMobile()?80:100,padB=isMobile()?60:90;
+  view.s=Math.max(0.005,Math.min(2,Math.min((W-2*padX)/Math.max(c-a,500),(H-padT-padB)/Math.max(d-b,500))));view.ox=W/2-(a+c)/2*view.s;view.oy=padT+(H-padT-padB)/2-(b+d)/2*view.s}
+new ResizeObserver(resize).observe(wrap);
+function setMouse(e){const r=cv.getBoundingClientRect();mouse.sx=e.clientX-r.left;mouse.sy=e.clientY-r.top;mouse.x=(mouse.sx-view.ox)/view.s;mouse.y=(mouse.sy-view.oy)/view.s;shift=e.shiftKey}
+const ptrs=new Map();let pinch=null,touchPending=false;
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+function primaryAction(){
+  if(tool==='wall'){if(typed){commitTyped();return}commitWallPoint(wallTarget());return}
+  if(op){if(typed)commitTyped();else commitItem(false);return}
+  if(stOp){commitStairs();return}
+  const hw=hitWall(mouse);
+  if(hw){const l=wInfo(hw.w).l;op={wall:hw.w.id,t0:Math.max(0,Math.min(l,r10(hw.t))),dragging:true};typed='';draw();return}
+  if(tool==='stairs'){stOp={x:r10(mouse.x),y:r10(mouse.y)};typed='';draw();return}
+  flash(t(lastPtr==='mouse'?'Click on a wall to place {0}':'Tap on a wall to place {0}',t({window:'the window',door:'the door',opening:'the passage',stairs:'the stairs'}[tool])))}
+cv.addEventListener('pointerdown',e=>{if(!loc)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(err){}
+  if(lastPtr!==e.pointerType){lastPtr=e.pointerType;renderProps()}
+  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===2){touchPending=false;band=null;pan=null;if(moveOp){if(moveOp.moved)changed();moveOp=null}
+    const [a,b]=[...ptrs.values()],r=cv.getBoundingClientRect();pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,cx:(a.x+b.x)/2-r.left,cy:(a.y+b.y)/2-r.top,s:view.s,ox:view.ox,oy:view.oy};draw();return}
+  if(ptrs.size>2)return;
+  setMouse(e);mouse.in=true;cv.focus({preventScroll:true});
+  if(e.button===1||e.button===2||(e.button===0&&space)){pan={sx:mouse.sx,sy:mouse.sy,ox:view.ox,oy:view.oy};return}
+  if(e.button!==0)return;
+  if(tool==='select'){selectDown(e);return}
+  if(e.pointerType!=='mouse'&&(tool==='wall'||(op&&!op.dragging)||stOp)){touchPending=true;draw();return}
+  primaryAction()});
+function selectDown(e){const touch=e.pointerType!=='mouse';
+  for(const h of labelHits)if(mouse.sx>=h.x&&mouse.sx<=h.x+h.w&&mouse.sy>=h.y&&mouse.sy<=h.y+h.h){setTimeout(()=>showNameEdit(h),0);return}
+  const it=hitItem(mouse),st=it?null:hitStair(mouse),w=(it||st)?null:hitWall(mouse);
+  const hit=it?{k:'item',id:it.id}:st?{k:'stair',id:st.id}:w?{k:'wall',id:w.w.id}:null,add=e.shiftKey||(touch&&multi);
+  if(hit){const i=sel.findIndex(s=>s.k===hit.k&&s.id===hit.id);
+    if(add){if(i>=0)sel.splice(i,1);else sel.push(hit)}
+    else{if(i<0||sel.length>1)sel=[hit];if(hit.k!=='wall')moveOp={hit,start:{x:mouse.x,y:mouse.y},orig:JSON.parse(JSON.stringify(it||st)),moved:false}}
+    renderProps();draw();return}
+  if(touch){if(!add&&sel.length){sel=[];renderProps()}pan={sx:mouse.sx,sy:mouse.sy,ox:view.ox,oy:view.oy,tap:true};draw();return}
+  band={x0:mouse.x,y0:mouse.y,sx:mouse.sx,sy:mouse.sy,shift:e.shiftKey};draw()}
+function doMove(){const dx=mouse.x-moveOp.start.x,dy=mouse.y-moveOp.start.y;
+  if(!moveOp.moved){if(Math.hypot(dx,dy)*view.s<4)return;snap();moveOp.moved=true}
+  const O=moveOp.orig;
+  if(moveOp.hit.k==='item'){const o=F().items.find(x=>x.id===O.id),w=o&&wallById(o.wall);if(!w)return;const i=wInfo(w),wd=O.b-O.a;
+    const a=Math.max(0,Math.min(i.l-wd,O.a+r10(dx*i.ux+dy*i.uy)));o.a=a;o.b=a+wd}
+  else{const s=F().stairs.find(x=>x.id===O.id);if(!s)return;const mx=r10(dx),my=r10(dy);s.x1=O.x1+mx;s.y1=O.y1+my;s.x2=O.x2+mx;s.y2=O.y2+my}}
+function finishBand(){const b=band;band=null;
+  if(Math.hypot(mouse.sx-b.sx,mouse.sy-b.sy)<4){if(!b.shift)sel=[];renderProps();return}
+  const x0=Math.min(b.x0,mouse.x),x1=Math.max(b.x0,mouse.x),y0=Math.min(b.y0,mouse.y),y1=Math.max(b.y0,mouse.y),inR=p=>p.x>=x0&&p.x<=x1&&p.y>=y0&&p.y<=y1,f=F(),found=[];
+  for(const w of f.walls)if(inR({x:w.x1,y:w.y1})&&inR({x:w.x2,y:w.y2}))found.push({k:'wall',id:w.id});
+  for(const o of f.items){const w=wallById(o.wall);if(!w)continue;let ps=[wp(w,o.a),wp(w,o.b)];if(o.type==='stairs')ps=ps.concat(stairCorners(stairGeomW(o,w)));if(ps.every(inR))found.push({k:'item',id:o.id})}
+  for(const s of f.stairs)if(stairCorners(stairGeomF(s)).every(inR))found.push({k:'stair',id:s.id});
+  if(b.shift){for(const x of found)if(!sel.some(s=>s.k===x.k&&s.id===x.id))sel.push(x)}else sel=found;renderProps()}
+cv.addEventListener('pointermove',e=>{if(!loc)return;if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch){if(ptrs.size>=2){const [a,b]=[...ptrs.values()],r=cv.getBoundingClientRect(),cx=(a.x+b.x)/2-r.left,cy=(a.y+b.y)/2-r.top;
+      const ns=Math.max(0.005,Math.min(5,pinch.s*(Math.hypot(a.x-b.x,a.y-b.y)/pinch.d))),wx=(pinch.cx-pinch.ox)/pinch.s,wy=(pinch.cy-pinch.oy)/pinch.s;
+      view.s=ns;view.ox=cx-wx*ns;view.oy=cy-wy*ns;draw()}return}
+  if(e.pointerType!=='mouse'&&!ptrs.has(e.pointerId))return;
+  setMouse(e);mouse.in=true;
+  if(pan){view.ox=pan.ox+mouse.sx-pan.sx;view.oy=pan.oy+mouse.sy-pan.sy;if(Math.hypot(mouse.sx-pan.sx,mouse.sy-pan.sy)>6)pan.tap=false;cv.style.cursor='grabbing'}
+  else if(moveOp){doMove();if(moveOp.moved)cv.style.cursor='grabbing'}
+  else if(op&&op.dragging){const w=wallById(op.wall);if(w){const l=wInfo(w).l;op.t0=Math.max(0,Math.min(l,r10(proj(w,mouse).t)))}}
+  draw()});
+function endPointer(e,cancel){ptrs.delete(e.pointerId);if(!loc)return;
+  if(pinch){if(ptrs.size<2)pinch=null;touchPending=false;if(!ptrs.size)updateUI();draw();return}
+  if(ptrs.size)return;
+  if(!cancel&&e.pointerType!=='mouse')setMouse(e);
+  if(touchPending){touchPending=false;if(!cancel)primaryAction()}
+  if(pan){pan=null;updateUI()}
+  if(moveOp){const m=moveOp.moved;moveOp=null;updateUI();if(m)changed()}
+  if(band){if(cancel)band=null;else finishBand()}
+  if(op&&op.dragging)op.dragging=false;
+  draw()}
+cv.addEventListener('pointerup',e=>endPointer(e,false));
+cv.addEventListener('pointercancel',e=>endPointer(e,true));
+cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!pan&&!moveOp&&!band){mouse.in=false;draw()}});
+cv.addEventListener('dblclick',()=>{if(tool==='wall'&&chain){chain=null;typed='';draw()}});
+cv.addEventListener('wheel',e=>{e.preventDefault();if(!loc)return;setMouse(e);
+  const zoom=e.ctrlKey||e.metaKey||e.deltaMode!==0||(e.deltaX===0&&Number.isInteger(e.deltaY)&&Math.abs(e.deltaY)>=50);
+  if(!zoom){view.ox-=e.deltaX;view.oy-=e.deltaY;draw();return}
+  const k=Math.exp(-e.deltaY*(e.deltaMode?0.05:e.ctrlKey?0.01:0.0015));
+  const ns=Math.max(0.005,Math.min(5,view.s*k));view.ox=mouse.sx-mouse.x*ns;view.oy=mouse.sy-mouse.y*ns;view.s=ns;setMouse(e);draw()},{passive:false});
+function commitTyped(){const v=parseLen(typed);if(!(v>0)){typed='';draw();return}
+  if(tool==='wall'&&chain){const L=chain.last,T=wallTarget();let ux=T.x-L.x,uy=T.y-L.y,l=Math.hypot(ux,uy);if(l<1){ux=lastDir.x;uy=lastDir.y;l=1}
+    let pt={x:L.x+ux/l*v,y:L.y+uy/l*v};if(Math.hypot(pt.x-chain.start.x,pt.y-chain.start.y)<1)pt={...chain.start};typed='';commitWallPoint(pt)}
+  else if(op)commitItem(false);typed='';draw()}
+window.addEventListener('keydown',e=>{
+  if(!$('modal').hidden){if(e.key==='Escape')closeModal(false);return}
+  if(!loc)return;const k=e.key,mod=e.ctrlKey||e.metaKey,kl=(k||'').toLowerCase();
+  if(mod&&(e.code==='KeyS'||kl==='s')){e.preventDefault();saveNow();return}
+  const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='SELECT'||tg.tagName==='TEXTAREA'))return;
+  if(mod&&(e.code==='KeyZ'||kl==='z')){e.preventDefault();e.shiftKey?doRedo():doUndo();return}
+  if(mod&&(e.code==='KeyY'||kl==='y')){e.preventDefault();doRedo();return}
+  if(mod)return;
+  if(k==='Shift'){shift=true;draw();return}
+  if(k===' '){space=true;e.preventDefault();return}
+  if(lastPtr!=='mouse'){lastPtr='mouse';renderProps()}
+  const drawing=(tool==='wall'&&chain)||op||stOp;
+  if(((tool==='wall'&&chain)||(op&&!op.dragging))&&(/^[0-9]$/.test(k)||k==='.'||k===',')){if(!((k==='.'||k===',')&&typed.includes('.')))typed+=(k===','?'.':k);e.preventDefault();draw();return}
+  if(k==='Backspace'&&typed){typed=typed.slice(0,-1);e.preventDefault();draw();return}
+  if(k==='Enter'){e.preventDefault();if(typed)commitTyped();else if(op&&!op.dragging)commitItem(true);else if(stOp)commitStairs();return}
+  if(k==='Escape'){if(typed)typed='';else if(chain||op||stOp)resetDraw();else{sel=[];renderProps()}updateUI();draw();return}
+  if((k==='Delete'||k==='Backspace')&&sel.length){e.preventDefault();delSel();return}
+  if(k==='+'||k==='='){zoomBy(1.25);return}if(k==='-'){zoomBy(0.8);return}
+  const map={v:'select',w:'wall',n:'window',d:'door',o:'opening',s:'stairs'};if(map[kl]&&!drawing)setTool(map[kl])});
+window.addEventListener('keyup',e=>{if(e.key==='Shift'){shift=false;draw()}if(e.key===' ')space=false});
+window.addEventListener('beforeunload',e=>{if(dirty&&loc){writeDraft();e.preventDefault();e.returnValue=''}});
+window.addEventListener('pagehide',()=>{if(dirty)writeDraft()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&dirty)writeDraft()});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>draw());
+
+/* ---------- start ---------- */
+async function start(){
+  buildStatic();placeProps();resize();
+  let db=null,user=null;
+  if(window.claude&&window.claude.use){try{[db,user,dl]=await Promise.all([window.claude.use('db'),window.claude.use('user'),window.claude.use('downloads')])}catch(e){}}
+  if(db&&user){try{const id=await user.id();if(id){store.db=db;store.uid=id;store.mode='db'}}catch(e){}}
+  try{await store.list()}catch(e){store.mode='local'}
+  if(canPick){const h=await idbGet('folder');if(h)folder.handle=h}
+  await scanFolder();
+  let list=await allLocations();
+  if(!list.length){const cand=Object.values(store.lsRead()).map(s=>{try{return migrate(JSON.parse(s))}catch(e){return null}}).filter(Boolean);
+    try{const old=localStorage.getItem(LS_OLD);if(old){const p=migrate(JSON.parse(old));if(p.floors.some(f=>f.walls.length)){if(!JSON.parse(old).name)p.name=t('My property');cand.push(p)}}}catch(e){}
+    for(const l of cand){try{await store.save(l)}catch(e){}}
+    list=await allLocations()}
+  if(!list.length){newLocationDialog(true);draw();return}
+  const last=await store.getLast(),pk=list.find(x=>x.id===last)||list.sort((a,b)=>b.updated-a.updated)[0];
+  let l=null;try{l=await loadAny(pk.id)}catch(e){}
+  if(!l){newLocationDialog(true);return}
+  await openLocation(l);setTool(F().walls.length?'select':'wall')}
+start();
+
+}
+</script>
+</body>
+</html>
