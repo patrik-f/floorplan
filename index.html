@@ -236,6 +236,8 @@ body.collapsed #bMenu{display:inline-grid}
     <div class="links"><button class="link" id="bAll" data-t="Show all">Show all</button><button class="link" id="bNone" data-t="Hide all">Hide all</button></div>
     <div class="lbl2" data-t="Units">Units</div>
     <div class="seg" id="unitSeg"><button data-u="m">m</button><button data-u="cm">cm</button><button data-u="mm">mm</button></div>
+    <div class="lbl2" data-t="Text size">Text size</div>
+    <div class="seg" id="textSeg"><button data-s="s" data-t="Small">Small</button><button data-s="m" data-t="Medium">Medium</button><button data-s="l" data-t="Large">Large</button></div>
     <div class="lbl2" data-t="Language">Language</div>
     <div class="seg" id="langSeg"><button data-l="en" lang="en">English</button><button data-l="nb" lang="nb">Norsk</button></div>
   </div>
@@ -343,6 +345,7 @@ Choose what to show under **Measurements**. **Show all** turns every measurement
 - **Area** – the area of each room.
 - **Grid** – the background grid (never included in downloaded images).
 - **Heights** – the height of walls, doors, windows and passages.
+- **Text size** (Small, Medium, Large) sets how big the numbers and room names on the plan are. The text also grows when you zoom in. The choice is remembered on each device, so your phone and laptop can have different sizes.
 - When a number does not fit between its marks, it is placed just past the end of the measurement line, or beside it with a short pointer line.
 
 ## Rooms and areas
@@ -450,6 +453,7 @@ Velg hva som skal vises under **Mål**. **Vis alle** slår på alle mål.
 - **Areal** – arealet av hvert rom.
 - **Rutenett** – bakgrunnsrutenettet (kommer aldri med på nedlastede bilder).
 - **Høyder** – høyden på vegger, dører, vinduer og åpninger.
+- **Tekststørrelse** (Liten, Middels, Stor) bestemmer hvor store tallene og romnavnene på tegningen er. Teksten blir også større når du zoomer inn. Valget huskes på hver enhet, så mobilen og den bærbare kan ha ulik størrelse.
 - Når et tall ikke får plass mellom merkene, settes det like utenfor enden av mållinjen, eller ved siden av med en kort pekerlinje.
 
 ## Rom og arealer
@@ -493,7 +497,7 @@ let LANG=(()=>{try{const s=localStorage.getItem('fp-lang');if(s==='en'||s==='nb'
 const NB={
 'Hide menu':'Skjul menyen','Close menu':'Lukk menyen','Menu':'Meny','Property':'Eiendom','New property':'Ny eiendom','Rename property':'Gi eiendommen nytt navn','Delete property':'Slett eiendommen',
 'Save':'Lagre','Save changes (Ctrl/Cmd+S)':'Lagre endringer (Ctrl/Cmd+S)','Discard changes':'Forkast endringer','Go back to the last saved version':'Gå tilbake til sist lagrede versjon',
-'Floors':'Etasjer','Tools':'Verktøy','Measurements':'Mål','Heights':'Høyder','Show all':'Vis alle','Hide all':'Skjul alle','Units':'Enheter','Language':'Språk',
+'Floors':'Etasjer','Tools':'Verktøy','Measurements':'Mål','Heights':'Høyder','Show all':'Vis alle','Hide all':'Skjul alle','Units':'Enheter','Language':'Språk','Text size':'Tekststørrelse','Small':'Liten','Medium':'Middels','Large':'Stor',
 'Download image':'Last ned bilde','Download property file':'Last ned eiendomsfil','Open property file':'Åpne eiendomsfil','Default measurements':'Standardmål','Help':'Hjelp',
 'Undo (Ctrl/Cmd+Z)':'Angre (Ctrl/Cmd+Z)','Redo (Ctrl/Cmd+Shift+Z)':'Gjør om (Ctrl/Cmd+Shift+Z)','Zoom out (−)':'Zoom ut (−)','Zoom in (+)':'Zoom inn (+)','Fit the floor in view':'Vis hele etasjen',
 'Room name':'Romnavn','Floor plan':'Plantegning','Unsaved changes':'Ulagrede endringer',
@@ -927,11 +931,16 @@ const screenT=()=>ctx.setTransform(dpr,0,0,dpr,0,0);
 function poly(p,fill,stroke){ctx.beginPath();p.forEach((q,i)=>i?ctx.lineTo(X(q),Y(q)):ctx.moveTo(X(q),Y(q)));ctx.closePath();if(fill)ctx.fill();if(stroke)ctx.stroke()}
 function line(a,b){ctx.beginPath();ctx.moveTo(X(a),Y(a));ctx.lineTo(X(b),Y(b));ctx.stroke()}
 function rrect(x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h)}
-const STY={dim:{font:'500 11.5px '+FN,pad:3,h:15,bg:'#fff',color:COL.dimText},
-  dark:{font:'600 12px '+FN,pad:4,h:16,bg:'#fff',color:COL.emberD},
-  tag:{font:'500 11px '+FN,pad:6,h:17,bg:'#e6eef7',color:'#2c5582',r:8.5},
-  big:{font:'600 12.5px '+FU,pad:8,h:22,bg:COL.ember,color:'#fff',r:11}};
-function txt(sx,sy,text,ang,style){const st=STY[style];ctx.save();ctx.translate(sx,sy);ang=ang||0;
+/* text on the plan grows when zooming in, never shrinks below a readable size, and follows the Text size choice */
+const TEXT_SIZES={s:0.95,m:1.15,l:1.4};
+let textSize=(()=>{try{const v=localStorage.getItem('fp-text');if(TEXT_SIZES[v])return v}catch(e){}return 'm'})(),K=1;
+const zoomText=()=>TEXT_SIZES[textSize]*Math.max(0.9,Math.min(2.2,Math.sqrt(view.s/0.1)));
+const STYB={dim:{w:500,sz:12.5,f:FN,pad:3,h:16,bg:'#fff',color:COL.dimText},
+  dark:{w:600,sz:13,f:FN,pad:4,h:17,bg:'#fff',color:COL.emberD},
+  tag:{w:500,sz:11.5,f:FN,pad:6,h:18,bg:'#e6eef7',color:'#2c5582',r:9},
+  big:{w:600,sz:13,f:FU,pad:8,h:23,bg:COL.ember,color:'#fff',r:11.5}};
+function ST(n){const b=STYB[n];return{...b,font:b.w+' '+(b.sz*K).toFixed(1)+'px '+b.f,pad:b.pad*K,h:b.h*K,r:b.r?b.r*K:0}}
+function txt(sx,sy,text,ang,style){const st=ST(style);ctx.save();ctx.translate(sx,sy);ang=ang||0;
   if(ang>Math.PI/2+1e-6)ang-=Math.PI;if(ang<=-Math.PI/2+1e-6)ang+=Math.PI;ctx.rotate(ang);
   ctx.font=st.font;ctx.textAlign='center';ctx.textBaseline='middle';const w=ctx.measureText(text).width+st.pad*2,hh=st.h;
   if(st.bg){ctx.fillStyle=st.bg;if(st.r){rrect(-w/2,-hh/2,w,hh,st.r);ctx.fill()}else ctx.fillRect(-w/2,-hh/2,w,hh)}
@@ -943,13 +952,13 @@ function drawDim(e,ticks,off,dark){screenT();const sc=view.s,A=toS(e.a.x,e.a.y),
   const tx=(ux-nx)*3.2,ty=(uy-ny)*3.2;
   for(const s of ticks){line(P(s,3),P(s,off+4));const p=P(s,off);ctx.lineWidth=1.4;line([p[0]-tx,p[1]-ty],[p[0]+tx,p[1]+ty]);ctx.lineWidth=1}
   const st=dark?'dark':'dim',ang=Math.atan2(uy,ux),n=ticks.length-1;let alt=0;
-  for(let k=0;k<n;k++){const len=ticks[k+1]-ticks[k];if(len<1)continue;const t=fmt(len);ctx.font=STY[st].font;const tw=ctx.measureText(t).width+8;
+  for(let k=0;k<n;k++){const len=ticks[k+1]-ticks[k];if(len<1)continue;const t=fmt(len);ctx.font=ST(st).font;const tw=ctx.measureText(t).width+8*K;
     if(len*sc>=tw){alt=0;const p=P((ticks[k]+ticks[k+1])/2,off);txt(p[0],p[1],t,ang,st);continue}
     /* too small: put the number past the line end, or beside the line with a short pointer */
     ctx.strokeStyle=lc;ctx.lineWidth=1;
     if(k===0||k===n-1){const end=k===0?ticks[0]:ticks[n],dir=k===0?-1:1;line(P(end,off),P(end+dir*(tw+6)/sc,off));
       const m=P(end+dir*(tw/2+6)/sc,off);txt(m[0],m[1],t,ang,st)}
-    else{const side=alt++%2?-1:1,mid=(ticks[k]+ticks[k+1])/2;line(P(mid,off),P(mid,off+side*7));const m=P(mid,off+side*14);txt(m[0],m[1],t,ang,st)}}}
+    else{const side=alt++%2?-1:1,mid=(ticks[k]+ticks[k+1])/2;line(P(mid,off),P(mid,off+side*7*K));const m=P(mid,off+side*15*K);txt(m[0],m[1],t,ang,st)}}}
 function drawStair(g,preview){const px=1/view.s,{p0,u,len,wd}=g,n={x:-u.y,y:u.x},hw=wd/2;
   const c=(a,b)=>[p0.x+u.x*a+n.x*b,p0.y+u.y*a+n.y*b];
   const col=preview?'229,138,78':'47,59,72',N=5,al=f=>(g.up||1)>0?1-f*0.88:0.12+f*0.88;ctx.lineWidth=1.2*px;
@@ -991,7 +1000,7 @@ function forcedInfo(){
 function drawScene(exp){
   screenT();ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
   if(!loc){ctx.fillStyle=COL.muted;ctx.font='500 15px '+FU;ctx.textAlign='center';ctx.fillText(t('Opening your properties…'),W/2,H/2);return}
-  const f=F(),L=lay(),g=wallGeom(f.walls),sh=loc.show,px=1/view.s;
+  const f=F(),L=lay(),g=wallGeom(f.walls),sh=loc.show,px=1/view.s;K=zoomText();
   if(!exp){if(sh.grid)drawGrid();labelHits=[]}
   if(sh.area){worldT();ctx.strokeStyle='rgba(74,120,168,0.45)';ctx.lineWidth=px;for(const r of L.rooms)poly(r.inner,false,true)}
   worldT();ctx.fillStyle=ctx.strokeStyle=COL.wall;ctx.lineWidth=0.8*px;ctx.lineJoin='miter';
@@ -1002,18 +1011,18 @@ function drawScene(exp){
   const forced=exp?null:forcedInfo(),fEdges=new Set(forced?edgesForWall(forced.w,L):[]);
   const pass=(edges,on)=>{if(!on)return;for(const e of edges){if(e.cap||e.l*view.s<16)continue;const fo=fEdges.has(e);
     const iv=fo?[]:edgeIntervals(e),hasChain=sh.short&&iv.length>0;
-    if(hasChain)drawDim(e,ticksOf(e,iv),20);if(sh.full)drawDim(e,[0,e.l],(hasChain||fo)?44:20)}};
+    if(hasChain)drawDim(e,ticksOf(e,iv),20*K);if(sh.full)drawDim(e,[0,e.l],(hasChain||fo)?46*K:20*K)}};
   for(const r of L.rooms)pass(r.edges,sh.inside);
   for(const o of L.outers)pass(o.edges,sh.outside);
-  for(const e of fEdges)drawDim(e,ticksOf(e,edgeIntervals(e,forced.extra)),20,true);
+  for(const e of fEdges)drawDim(e,ticksOf(e,edgeIntervals(e,forced.extra)),20*K,true);
   drawHeights(f,sh);
   if(sh.area)for(const r of L.rooms){const [sx,sy]=toS(r.lx,r.ly),a=fmtArea(r.area);screenT();
-    ctx.font='600 14px '+FU;const w1=r.name?ctx.measureText(r.name).width:0;ctx.font='600 13px '+FN;const w2=ctx.measureText(a).width;
-    const bw=Math.max(w1,w2)+18,bh=r.name?42:24,bx=sx-bw/2,by=sy-bh/2;
-    ctx.fillStyle='rgba(255,255,255,0.94)';rrect(bx,by,bw,bh,8);ctx.fill();ctx.strokeStyle='#dbe4ee';ctx.lineWidth=1;rrect(bx+.5,by+.5,bw-1,bh-1,8);ctx.stroke();
+    const fN='600 '+(15*K).toFixed(1)+'px '+FU,fA='600 '+(14*K).toFixed(1)+'px '+FN;ctx.font=fN;const w1=r.name?ctx.measureText(r.name).width:0;ctx.font=fA;const w2=ctx.measureText(a).width;
+    const bw=Math.max(w1,w2)+18*K,bh=(r.name?44:26)*K,bx=sx-bw/2,by=sy-bh/2;
+    ctx.fillStyle='rgba(255,255,255,0.94)';rrect(bx,by,bw,bh,8*K);ctx.fill();ctx.strokeStyle='#dbe4ee';ctx.lineWidth=1;rrect(bx+.5,by+.5,bw-1,bh-1,8*K);ctx.stroke();
     ctx.textAlign='center';ctx.textBaseline='middle';
-    if(r.name){ctx.fillStyle=COL.ink;ctx.font='600 14px '+FU;ctx.fillText(r.name,sx,by+14);ctx.fillStyle=COL.blue;ctx.font='600 13px '+FN;ctx.fillText(a,sx,by+30)}
-    else{ctx.fillStyle=COL.blue;ctx.font='600 13px '+FN;ctx.fillText(a,sx,sy+1)}
+    if(r.name){ctx.fillStyle=COL.ink;ctx.font=fN;ctx.fillText(r.name,sx,by+15*K);ctx.fillStyle=COL.blue;ctx.font=fA;ctx.fillText(a,sx,by+31*K)}
+    else{ctx.fillStyle=COL.blue;ctx.font=fA;ctx.fillText(a,sx,sy+1)}
     if(!exp)labelHits.push({x:bx,y:by,w:bw,h:bh,cx:sx,cy:sy,room:r})}
   if(exp)return;
   drawSelection(f,g);
@@ -1084,9 +1093,11 @@ function buildStatic(){document.documentElement.lang=LANG==='nb'?'nb':'en';
   document.querySelectorAll('[data-tp]').forEach(e=>e.placeholder=t(e.dataset.tp));
   for(const host of [$('toolsSide'),$('dock')]){host.textContent='';for(const [k,n,key,icon] of TOOLS){const b=btn(host,t(n),icon,'tool',()=>setTool(k),t(n)+' ('+key+')');b.dataset.t2=k}}
   for(const [host,list] of [[$('showChips'),SHOW_LIST],[$('heightChips'),HEIGHT_LIST]]){host.textContent='';for(const [k,n] of list){const b=addEl(host,'button',{className:'chip',textContent:t(n),onclick:()=>{loc.show[k]=!loc.show[k];prefChanged();updateUI();draw()}});b.dataset.k=k;b.setAttribute('aria-pressed','false')}}
-  document.querySelectorAll('#langSeg button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG))}
+  document.querySelectorAll('#langSeg button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
+  document.querySelectorAll('#textSeg button').forEach(b=>b.classList.toggle('on',b.dataset.s===textSize))}
 function setLang(l){LANG=l;try{localStorage.setItem('fp-lang',l)}catch(e){}entryKey='';buildStatic();renderFolderInfo();if(loc){renderAll();refreshLocList()}else draw()}
 document.querySelectorAll('#langSeg button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+document.querySelectorAll('#textSeg button').forEach(b=>b.onclick=()=>{textSize=b.dataset.s;try{localStorage.setItem('fp-text',textSize)}catch(e){}document.querySelectorAll('#textSeg button').forEach(x=>x.classList.toggle('on',x===b));draw()});
 $('bAll').onclick=()=>{MEAS_KEYS.forEach(k=>loc.show[k]=true);prefChanged();updateUI();draw()};
 $('bNone').onclick=()=>{MEAS_KEYS.forEach(k=>loc.show[k]=false);prefChanged();updateUI();draw()};
 document.querySelectorAll('#unitSeg button').forEach(b=>b.onclick=()=>{loc.unit=b.dataset.u;prefChanged();renderAll()});
