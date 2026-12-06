@@ -370,7 +370,7 @@ Stairs show *where* the stairs are. They are drawn as a few steps that fade out 
 - The settings panel shows the measurements of what is selected. With several items selected, changing a field changes all of them, for example the height of all selected windows. A field marked *mixed* has different values.
 - Doors have **Swing other way** and **Hinge on other side**. Stairs have **Fade other end** (and **Other side of wall** in a wall).
 - **Delete** (or Backspace) removes everything selected.
-- **Move a wall:** select it, then drag it. Only the selected wall moves – straight in or out (hold **Shift** to move it freely). Walls meeting it at an angle stretch to follow. Where it meets a wall that continues in a straight line (for example a room built onto another), it lets go and slides along the wall it rests on, so the other room stays as it is. Windows and doors in it move with it.
+- **Move a wall:** select it, then drag it. Only the selected wall moves – straight in or out (hold **Shift** to move it freely). Walls meeting it at an angle stretch to follow. Where it meets a wall that continues in a straight line (for example a room built onto another), it lets go and slides along the wall it rests on, so the other room stays as it is. Move it back and it joins the corner again; move it past the corner and the wall it rests on is extended to meet it. Windows and doors in it move with it.
 - **Move several walls together:** select them (Shift+click or drag a box) and drag one of them.
 - **Change a wall's length:** select it and drag one of the round handles at its ends. The walls meeting that end move along, so square rooms stay square. Windows and doors keep their place.
 - **Arrow keys:** with a wall, window, door, passage or stairs selected, each arrow key press moves it one unit (1 mm when the units are mm, otherwise 1 cm). **Shift**+arrow moves 10 units. Walls move across their length; items in a wall move along the wall.
@@ -486,7 +486,7 @@ Trapper viser *hvor* trappen er. De tegnes som noen trinn som toner ut (eller in
 - Innstillingspanelet viser målene til det som er valgt. Når flere elementer er valgt, endrer et felt alle sammen, for eksempel høyden på alle valgte vinduer. Et felt merket *ulike* har forskjellige verdier.
 - Dører har **Slå opp andre veien** og **Hengsler på andre siden**. Trapper har **Ton ut i andre enden** (og **Andre siden av veggen** i en vegg).
 - **Slett** (eller Backspace) fjerner alt som er valgt.
-- **Flytte en vegg:** velg den og dra den. Bare den valgte veggen flyttes – rett inn eller ut (hold **Shift** for å flytte fritt). Vegger som møter den i en vinkel, strekkes etter. Der den møter en vegg som fortsetter rett fram (for eksempel et rom bygget inntil et annet), slipper den taket og glir langs veggen den står på, så det andre rommet blir som det er. Vinduer og dører i veggen følger med.
+- **Flytte en vegg:** velg den og dra den. Bare den valgte veggen flyttes – rett inn eller ut (hold **Shift** for å flytte fritt). Vegger som møter den i en vinkel, strekkes etter. Der den møter en vegg som fortsetter rett fram (for eksempel et rom bygget inntil et annet), slipper den taket og glir langs veggen den står på, så det andre rommet blir som det er. Flytter du den tilbake, kobles den til hjørnet igjen; flytter du den forbi hjørnet, forlenges veggen den står på, så de møtes. Vinduer og dører i veggen følger med.
 - **Flytte flere vegger sammen:** velg dem (Shift+klikk eller dra en boks) og dra en av dem.
 - **Endre lengden på en vegg:** velg den og dra i et av de runde håndtakene i endene. Veggene som møtes i den enden, flyttes med, så firkantede rom forblir firkantede. Vinduer og dører blir stående.
 - **Piltaster:** når en vegg, et vindu, en dør, en åpning eller en trapp er valgt, flytter hvert trykk på en piltast den én enhet (1 mm når enheten er mm, ellers 1 cm). **Shift**+pil flytter 10 enheter. Vegger flyttes på tvers av lengden; elementer i en vegg flyttes langs veggen.
@@ -948,7 +948,7 @@ function offsetCycle(cyc,nodes,sign){const n=cyc.length,out=[];
   for(let i=0;i<n;i++){const e=cyc[i],g=cyc[(i+1)%n],P=nodes.get(e.to);
     const A1={x:P.x-e.uy*sign*e.h,y:P.y+e.ux*sign*e.h},A2={x:P.x-g.uy*sign*g.h,y:P.y+g.ux*sign*g.h};
     const c=e.ux*g.uy-e.uy*g.ux,d=e.ux*g.ux+e.uy*g.uy;
-    if(Math.abs(c)<1e-9){if(d>0){out.push(A1);if(Math.abs(e.h-g.h)>0.5)out.push(A2)}else{out.push({...A1,capA:1});out.push({...A2,capB:1})}continue}
+    if(Math.abs(c)<1e-9){if(d>0){if(Math.abs(e.h-g.h)>0.5){out.push(A1);out.push(A2)}}else{out.push({...A1,capA:1});out.push({...A2,capB:1})}continue}
     const s=((A2.x-A1.x)*g.uy-(A2.y-A1.y)*g.ux)/c,p={x:A1.x+e.ux*s,y:A1.y+e.uy*s};
     if(Math.hypot(p.x-P.x,p.y-P.y)>6*Math.max(e.h,g.h)){out.push(A1);out.push(A2)}else out.push(p)}
   return cleanPoly(out)}
@@ -1125,24 +1125,67 @@ function drawHeights(f,sh){
   const KEY={window:'hWindow',door:'hDoor',opening:'hOpening'};
   for(const o of f.items){if(!KEY[o.type]||!sh[KEY[o.type]])continue;const w=wallById(o.wall);if(!w)continue;const i=wInfo(w),m=(o.a+o.b)/2;
     label(w.x1+i.ux*m,w.y1+i.uy*m,'H '+fmtP(o.h),Math.atan2(i.uy,i.ux),'tag')}}
-/* moving walls: only the selected walls move. Walls meeting them at an angle stretch to follow;
-   where a selected wall meets a wall that continues in a straight line, it lets go and slides along the wall it rests on. */
+/* moving walls: only the selected walls move. Walls meeting them at an angle stretch to follow.
+   Where a selected wall rests on another wall it slides along it: the wall it rests on is joined back into one piece
+   and split again at the new spot, so no tiny leftover pieces build up. Where it meets a wall that continues in
+   a straight line, it lets go and slides along (or extends) the wall it rests on. */
 const nrP=(x,y,p)=>Math.abs(x-p.x)<0.6&&Math.abs(y-p.y)<0.6;
 const par=(a,b)=>{const i=wInfo(a),j=wInfo(b);return Math.abs(i.ux*j.uy-i.uy*j.ux)<1e-4};
+const sameKind=(a,b)=>Math.abs(a.t-b.t)<0.5&&Math.abs((a.h||0)-(b.h||0))<0.5;
+const wallsAt=P=>F().walls.filter(w=>nrP(w.x1,w.y1,P)||nrP(w.x2,w.y2,P));
+const farEnd=(w,P)=>nrP(w.x1,w.y1,P)?{x:w.x2,y:w.y2}:{x:w.x1,y:w.y1};
+const lineOf=w=>{const i=wInfo(w);return{x:w.x1,y:w.y1,ux:i.ux,uy:i.uy,t:w.t,h:w.h}};
+const onLine=(w,L)=>{const i=wInfo(w);return Math.abs(i.ux*L.uy-i.uy*L.ux)<1e-4&&Math.abs((w.x1-L.x)*-L.uy+(w.y1-L.y)*L.ux)<1};
+/* a wall that carries straight on through P on the other side, with the same thickness and height */
+function contAt(w,P){return wallsAt(P).find(o=>o!==w&&par(o,w)&&sameKind(o,w)&&onLine(o,lineOf(w)))}
 function selWall(){if(sel.length!==1||sel[0].k!=='wall')return null;return wallById(sel[0].id)||null}
-function applyMoves(ops){const f=F(),moved=new Map(),detached=[];
-  for(const op of ops)for(const w of op.walls){let r=moved.get(w);if(!r){r={m1:false,m2:false,L0:Math.hypot(w.x2-w.x1,w.y2-w.y1)};moved.set(w,r)}
-    if(!r.m1&&nrP(w.x1,w.y1,op.P)){w.x1=op.to.x;w.y1=op.to.y;r.m1=true}else if(!r.m2&&nrP(w.x2,w.y2,op.P)){w.x2=op.to.x;w.y2=op.to.y;r.m2=true}
-    if(op.detach)detached.push(op.to)}
-  for(const [w,r] of moved){const L1=Math.hypot(w.x2-w.x1,w.y2-w.y1);if(L1<50)return false;
+/* join two straight pieces meeting at P into one wall, keeping the longer piece (and its id) */
+function joinAt(P,ignore=[]){const at=wallsAt(P).filter(w=>!ignore.includes(w));if(at.length!==2)return false;const [a,b]=at;
+  if(!par(a,b)||!sameKind(a,b)||!onLine(b,lineOf(a)))return false;
+  const la=Math.hypot(a.x2-a.x1,a.y2-a.y1),lb=Math.hypot(b.x2-b.x1,b.y2-b.y1),K=la>=lb?a:b,O=K===a?b:a,f=F();
+  const its=f.items.filter(o=>o.wall===K.id||o.wall===O.id).map(o=>{const w=o.wall===K.id?K:O;return{o,pa:wp(w,o.a),pb:wp(w,o.b)}});
+  const E=farEnd(O,P);if(nrP(K.x1,K.y1,P)){K.x1=E.x;K.y1=E.y}else{K.x2=E.x;K.y2=E.y}
+  f.walls=f.walls.filter(w=>w!==O);
+  for(const {o,pa,pb} of its){const ta=proj(K,pa).t,tb=proj(K,pb).t;o.wall=K.id;o.a=Math.min(ta,tb);o.b=Math.max(ta,tb)}
+  return true}
+/* make Q a corner on line L: split the wall there, or extend the line from its nearest end */
+function attachPoint(Q,L){const f=F(),on=f.walls.filter(w=>onLine(w,L));if(on.some(w=>nrP(w.x1,w.y1,Q)||nrP(w.x2,w.y2,Q)))return;
+  for(const w of on){const r=proj(w,Q);if(r.t>0.5&&r.t<r.l-0.5&&Math.abs(r.d)<1){splitWall(w,Q);return}}
+  let best=null,bd=Infinity;
+  for(const w of on)for(const [E,O] of [[{x:w.x1,y:w.y1},{x:w.x2,y:w.y2}],[{x:w.x2,y:w.y2},{x:w.x1,y:w.y1}]]){
+    const d=Math.hypot(Q.x-E.x,Q.y-E.y),out=(Q.x-E.x)*(E.x-O.x)+(Q.y-E.y)*(E.y-O.y);if(out>0&&d<bd){bd=d;best={E,w}}}
+  if(best&&bd>=1)f.walls.push({...best.w,id:uid(),x1:best.E.x,y1:best.E.y,x2:Q.x,y2:Q.y})}
+function applyMoves(ops){const f=F(),moved=new Map();
+  for(const op of ops)for(const w of op.walls){let r=moved.get(w);
+    if(!r){r={m1:false,m2:false,L0:Math.hypot(w.x2-w.x1,w.y2-w.y1),d0:{x:w.x2-w.x1,y:w.y2-w.y1},sel:!!op.sel?.has(w.id)};moved.set(w,r)}
+    if(!r.m1&&nrP(w.x1,w.y1,op.P)){r.soft=r.soft||(!r.sel&&!!contAt(w,{x:w.x2,y:w.y2}));r.Q=op.to;w.x1=op.to.x;w.y1=op.to.y;r.m1=true}
+    else if(!r.m2&&nrP(w.x2,w.y2,op.P)){r.soft=r.soft||(!r.sel&&!!contAt(w,{x:w.x1,y:w.y1}));r.Q=op.to;w.x2=op.to.x;w.y2=op.to.y;r.m2=true}}
+  const attach=[],gone=new Set();
+  for(const [w,r] of moved){const L1=Math.hypot(w.x2-w.x1,w.y2-w.y1),flip=(w.x2-w.x1)*r.d0.x+(w.y2-w.y1)*r.d0.y<0;
+    /* a short piece of a longer straight wall may shrink away completely; any other wall keeps at least 5 cm */
+    if(r.soft&&!(r.m1&&r.m2)&&(L1<1||flip)){gone.add(w);attach.push({Q:r.Q,L:lineOf({...w,x1:w.x1,y1:w.y1,x2:w.x1+r.d0.x,y2:w.y1+r.d0.y})});continue}
+    if(r.soft&&L1>=1)continue;
+    if(L1<50||flip)return false;
     for(const o of f.items){if(o.wall!==w.id)continue;if(r.m1&&!r.m2){o.a+=L1-r.L0;o.b+=L1-r.L0}
       const wd=o.b-o.a;if(o.a<0){o.a=0;o.b=Math.min(L1,wd)}if(o.b>L1){o.b=L1;o.a=Math.max(0,L1-wd)}}}
-  for(const p of detached)ensureNode(p);return true}
-function moveWalls(ids,v){const f=F(),S=f.walls.filter(w=>ids.has(w.id)),pts=[],ops=[];
+  if(gone.size){f.walls=f.walls.filter(w=>!gone.has(w));f.items=f.items.filter(o=>!gone.has(wallById(o.wall))&&wallById(o.wall))}
+  for(const op of ops){if(op.line)attachPoint(op.to,op.line);else if(op.detach)ensureNode(op.to)}
+  for(const a of attach)attachPoint(a.Q,a.L);
+  for(const op of ops)if(op.walls.length)joinAt(op.P);
+  return true}
+function moveWalls(ids,v){const f=F(),S=f.walls.filter(w=>ids.has(w.id)),pts=[],plan=[],vl=Math.hypot(v.x,v.y);if(vl<1e-9)return true;
+  const along=w=>{const i=wInfo(w);return Math.abs(v.x*i.nx+v.y*i.ny)<1e-6*vl};
   for(const w of S)for(const p of [{x:w.x1,y:w.y1},{x:w.x2,y:w.y2}])if(!pts.some(q=>nrP(q.x,q.y,p)))pts.push(p);
-  for(const P of pts){const at=f.walls.filter(w=>nrP(w.x1,w.y1,P)||nrP(w.x2,w.y2,P)),inS=at.filter(w=>ids.has(w.id)),out=at.filter(w=>!ids.has(w.id));
-    const detach=out.some(o=>inS.some(x=>par(o,x)));ops.push({P,to:{x:P.x+v.x,y:P.y+v.y},walls:detach?inS:at,detach})}
-  return applyMoves(ops)}
+  for(const P of pts){const at=wallsAt(P),inS=at.filter(w=>ids.has(w.id)),out=at.filter(w=>!ids.has(w.id));
+    const cont=out.filter(o=>inS.some(x=>par(o,x))),others=out.filter(o=>!cont.includes(o)),Q={x:P.x+v.x,y:P.y+v.y};
+    if(cont.length){const L=others.find(along);plan.push({P,to:Q,walls:inS,detach:true,line:L?lineOf(L):null});continue}
+    if(others.length===2&&others.every(along)&&par(others[0],others[1])&&sameKind(others[0],others[1])&&onLine(others[1],lineOf(others[0]))){
+      plan.push({P,to:Q,walls:inS,slide:true,line:lineOf(others[0])});continue}
+    plan.push({P,to:Q,walls:at})}
+  /* the wall a selected wall slides along is joined into one piece first; it is split again at the new spot afterwards */
+  for(const op of plan)if(op.slide)joinAt(op.P,op.walls);
+  for(const op of plan)op.sel=ids;
+  return applyMoves(plan)}
 function moveWallEnd(w,P,v){const f=F(),at=f.walls.filter(x=>nrP(x.x1,x.y1,P)||nrP(x.x2,x.y2,P)),perp=at.filter(x=>x!==w&&!par(x,w));
   if(perp.length)return moveWalls(new Set(perp.map(x=>x.id)),v);
   return applyMoves([{P,to:{x:P.x+v.x,y:P.y+v.y},walls:at}])}
