@@ -100,7 +100,28 @@ select,input[type=text]{height:38px;border:1px solid var(--line);border-radius:9
 .chip{height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:13.5px;display:inline-flex;align-items:center;gap:6px}
 .chip:hover{border-color:var(--blue3)}
 .chip.on{background:var(--blue2);border-color:var(--blue3);color:var(--blueD);font-weight:500}
-.chip.on::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--blue)}
+/* fixed toggle grids: cells never change size when switched */
+.tgrid{display:grid;gap:6px}.tgrid.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.tgrid.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tg{height:36px;padding:0 6px;border:1px solid var(--line);border-radius:9px;background:#fff;cursor:pointer;font-size:13.5px;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg:hover{border-color:var(--blue3)}
+.tg.on{background:var(--blue2);border-color:var(--blue);color:var(--blueD)}
+.swrow{display:flex;align-items:center;justify-content:space-between;height:38px;cursor:pointer}
+.swrow input{appearance:none;-webkit-appearance:none;width:40px;height:24px;border-radius:12px;background:#cfd8e3;position:relative;cursor:pointer;margin:0;transition:background .15s}
+.swrow input::before{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(47,59,72,.25);transition:transform .15s}
+.swrow input:checked{background:var(--blue)}.swrow input:checked::before{transform:translateX(16px)}
+.drow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin-top:8px}
+.drow>span{color:var(--ink);white-space:nowrap}
+.drow .seg button{padding:0 10px;font-size:13.5px}
+.field.ro b{text-align:right;font-family:"Barlow Semi Condensed",sans-serif;font-size:15px;font-weight:600}
+#bUnlock,#lockchip{display:none}
+body.ro #bUnlock{display:inline-flex;flex:1 1 100%}
+body.ro #bSave,body.ro #bRevert{display:none}
+#lockchip{align-items:center;gap:7px;margin-left:10px;height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--line);background:#f2f5f9;color:var(--ink);font-weight:500;cursor:pointer;white-space:nowrap}
+#lockchip:hover{border-color:var(--blue3);background:var(--blue2)}
+#lockchip .sep{width:1px;height:16px;background:var(--line)}
+#lockchip span:last-child{color:var(--blue)}
+body.ro #lockchip{display:inline-flex}
+.tool:disabled{opacity:.35;cursor:default;pointer-events:none}
 .links{display:flex;gap:16px;margin-top:10px}
 .link{border:0;background:none;color:var(--blue);cursor:pointer;padding:2px 0;font-weight:500}
 .flist{display:flex;flex-direction:column;gap:1px}
@@ -170,6 +191,8 @@ body.collapsed #bMenu{display:inline-grid}
   #sheet .field{grid-template-columns:auto 100px}
   #title{max-width:calc(100% - 150px)}
   #viewbar .zoom{display:none}
+  #lockchip span:not(:last-child){display:none}
+  #lockchip{margin-left:4px;padding:0 10px}
   #hint{bottom:8px;left:8px;max-width:calc(100% - 120px);font-size:12.5px;padding:6px 10px}
   #entry{bottom:48px;width:calc(100% - 16px);flex-wrap:wrap;justify-content:center}
   input[type=text],select,.inp input{font-size:16px}
@@ -206,6 +229,8 @@ body.collapsed #bMenu{display:inline-grid}
   <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
   <symbol id="i-new" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M12 10v7M8.5 13.5h7"/></symbol>
   <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.6-1.8"/></symbol>
   <symbol id="i-flip" viewBox="0 0 24 24"><path d="M12 3v18M8 7l-4 5 4 5M16 7l4 5-4 5"/></symbol>
 </svg>
 <div id="app">
@@ -221,6 +246,7 @@ body.collapsed #bMenu{display:inline-grid}
       <button class="ib" id="bDelLoc" data-tt="Delete property" title="Delete property"><svg class="ic"><use href="#i-trash"/></svg></button></div>
     <div class="saverow">
       <button class="btn primary" id="bSave" data-tt="Save changes (Ctrl/Cmd+S)" title="Save changes (Ctrl/Cmd+S)"><svg class="ic"><use href="#i-save"/></svg><span data-t="Save">Save</span></button>
+      <button class="btn primary" id="bUnlock" data-tt="Unlock" title="Unlock"><svg class="ic"><use href="#i-unlock"/></svg><span data-t="Unlock to edit">Unlock to edit</span></button>
       <button class="btn" id="bRevert" data-tt="Go back to the last saved version" title="Go back to the last saved version"><svg class="ic"><use href="#i-revert"/></svg><span data-t="Discard changes">Discard changes</span></button></div>
     <div id="saveState">Saved</div>
     <div id="folderInfo"></div>
@@ -230,16 +256,19 @@ body.collapsed #bMenu{display:inline-grid}
   <div class="sec" id="propsHome"></div>
   <div class="sec">
     <div class="lbl" data-t="Measurements">Measurements</div>
-    <div class="chips" id="showChips"></div>
+    <div class="tgrid c2" id="sideToggles"></div>
+    <div class="lbl2" data-t="Lengths and area">Lengths and area</div>
+    <div class="tgrid c3" id="lenToggles"></div>
     <div class="lbl2" data-t="Heights">Heights</div>
-    <div class="chips" id="heightChips"></div>
+    <div class="tgrid c2" id="heightToggles"></div>
     <div class="links"><button class="link" id="bAll" data-t="Show all">Show all</button><button class="link" id="bNone" data-t="Hide all">Hide all</button></div>
-    <div class="lbl2" data-t="Units">Units</div>
-    <div class="seg" id="unitSeg"><button data-u="m">m</button><button data-u="cm">cm</button><button data-u="mm">mm</button></div>
-    <div class="lbl2" data-t="Text size">Text size</div>
-    <div class="seg" id="textSeg"><button data-s="s" data-t="Small">Small</button><button data-s="m" data-t="Medium">Medium</button><button data-s="l" data-t="Large">Large</button></div>
-    <div class="lbl2" data-t="Language">Language</div>
-    <div class="seg" id="langSeg"><button data-l="en" lang="en">English</button><button data-l="nb" lang="nb">Norsk</button></div>
+  </div>
+  <div class="sec">
+    <div class="lbl" data-t="Display">Display</div>
+    <label class="swrow"><span data-t="Grid">Grid</span><input type="checkbox" id="gridSw" role="switch"></label>
+    <div class="drow"><span data-t="Units">Units</span><div class="seg" id="unitSeg"><button data-u="m">m</button><button data-u="cm">cm</button><button data-u="mm">mm</button></div></div>
+    <div class="drow"><span data-t="Text size">Text size</span><div class="seg" id="textSeg"><button data-s="s" data-t="Small">Small</button><button data-s="m" data-t="Medium">Medium</button><button data-s="l" data-t="Large">Large</button></div></div>
+    <div class="drow"><span data-t="Language">Language</span><div class="seg" id="langSeg"><button data-l="en" lang="en">English</button><button data-l="nb" lang="nb">Norsk</button></div></div>
   </div>
   <div class="sec flist">
     <button id="bImage"><svg class="ic"><use href="#i-image"/></svg><span data-t="Download image">Download image</span></button>
@@ -255,7 +284,8 @@ body.collapsed #bMenu{display:inline-grid}
   <div id="wrap">
     <canvas id="cv" tabindex="0" data-ta="Floor plan" aria-label="Floor plan"></canvas>
     <div class="float" id="title"><button class="ib" id="bMenu" data-tt="Menu" title="Menu"><svg class="ic"><use href="#i-menu"/></svg></button>
-      <div class="tt"><div id="tLoc"><span id="tLocName"></span><i data-tt="Unsaved changes" title="Unsaved changes"></i></div><div id="tFloor"></div></div></div>
+      <div class="tt"><div id="tLoc"><span id="tLocName"></span><i data-tt="Unsaved changes" title="Unsaved changes"></i></div><div id="tFloor"></div></div>
+      <button id="lockchip" type="button"><svg class="ic"><use href="#i-lock"/></svg><span data-t="Read only">Read only</span><span class="sep"></span><span data-t="Unlock">Unlock</span></button></div>
     <div class="float" id="viewbar">
       <button class="ib" id="bUndo" data-tt="Undo (Ctrl/Cmd+Z)" title="Undo (Ctrl/Cmd+Z)"><svg class="ic"><use href="#i-undo"/></svg></button>
       <button class="ib" id="bRedo" data-tt="Redo (Ctrl/Cmd+Shift+Z)" title="Redo (Ctrl/Cmd+Shift+Z)"><svg class="ic"><use href="#i-redo"/></svg></button>
@@ -283,7 +313,7 @@ Floorplan draws simple 2D floor plans seen from above, with real measurements. D
 - **Menu (left):** property, Save / Discard changes, floors, tools, the settings of the selected item, which measurements to show, units, language and files. **Hide menu** (the panel icon at the top) gives the plan the whole window; the menu button on the plan brings it back.
 - **Plan:** the title in the top-left shows the property, the floor, the number of rooms and the total area. Undo, redo, zoom and **Fit the floor in view** are in the top-right. A scale bar is in the bottom-right.
 - **On a phone:** the menu opens from the menu button, the tools sit in a bar at the bottom, and the settings of the selected item appear just above them.
-- **Language:** choose **English** or **Norsk** under Measurements in the menu.
+- **Display** (in the menu): grid on or off, units, text size and language (**English** or **Norsk**).
 
 ## Saving your work
 - Changes are **not** saved automatically. The property name gets an orange dot and the **Save** button turns orange when there are unsaved changes.
@@ -297,6 +327,7 @@ Floorplan draws simple 2D floor plans seen from above, with real measurements. D
 Every `.floorplan.json` file in the same folder as the app shows up as a property in the list. The list then has two groups: the files in the folder, and the properties saved in the browser (or your Claude account).
 - **On a website (for example GitHub Pages):** put the `.floorplan.json` files next to `index.html`. On GitHub Pages the app finds them by itself (public repositories). On other web hosts it finds them when the server shows a folder listing (this only happens when the app file is not called `index.html`), or you can add a file called `locations.json` that lists them: `["My house.floorplan.json", "Hytta.floorplan.json"]`. The app cannot change files on a website: **Save** keeps your changes in the browser, and the text under Save says when the folder file is older.
 - **On your computer:** browsers do not let a page read its own folder when the HTML file is opened directly. In Chrome or Edge, use **Connect a folder** (under Save) and choose the folder once. The files are listed, and **Save** writes straight to the `.floorplan.json` file. New properties and opened property files become new files in the folder. The browser remembers the folder; after a restart it may ask you to **Reconnect folder**. Safari and Firefox cannot connect folders – there you can run a small local web server in the folder instead (in Terminal: `python3 -m http.server`, then open `http://localhost:8000/Floorplan.html`). Name the app file something other than `index.html` (for example `Floorplan.html`), or add a `locations.json` list, and the files are found automatically.
+- **Properties from the folder open read only**, so they cannot be changed by mistake. The plan shows a **Read only** badge, and only Select works. Click **Unlock** (on the plan or in the menu) and confirm to edit it. A property stays unlocked until the app is reloaded.
 - Renaming a property does not rename its file. Deleting a property in a connected folder also deletes its file.
 - When the same property exists both as a file and in the browser, the newest version is opened.
 
@@ -309,6 +340,9 @@ Every `.floorplan.json` file in the same folder as the app shows up as a propert
 1. Click to set the start of the wall.
 2. Click again for each corner. A new wall continues from the last corner.
 3. Click the first point again to close the room, or press **Esc** (or **Finish**) to stop.
+
+- **A room outline started in empty space is drawn along the inside of the walls.** The points you click are the inside corners, and the lengths you drag or type are the inside lengths of the room. The wall thickness is added on the outside.
+- **A wall started on an existing wall** (for example a wall between two rooms) is centred on its line, and its length is measured from the face of the wall it starts on.
 
 - Walls snap to horizontal, vertical and 45°. Hold **Shift** to draw at any angle.
 - Walls snap to existing corners and line up with them (dashed guide line). A wall ending on another wall makes a T-junction; walls that cross are joined.
@@ -335,15 +369,16 @@ Stairs show *where* the stairs are. They are drawn as a few steps that fade out 
 - The settings panel shows the measurements of what is selected. With several items selected, changing a field changes all of them, for example the height of all selected windows. A field marked *mixed* has different values.
 - Doors have **Swing other way** and **Hinge on other side**. Stairs have **Fade other end** (and **Other side of wall** in a wall).
 - **Delete** (or Backspace) removes everything selected.
+- **Move a wall:** select it, then drag it. It moves straight in or out, and the walls connected to it stretch to follow (hold **Shift** to move it freely). Windows and doors in it move with it.
+- **Change a wall's length:** select it and drag one of the round handles at its ends. The walls meeting that end move along, so square rooms stay square. Windows and doors keep their place.
 - Drag a window, door, passage or stairs to move it. Items in a wall move along the wall, and the distances to the corners and to other items are shown while moving.
 
 ## Measurements
-Choose what to show under **Measurements**. **Show all** turns every measurement on.
+Choose what to show under **Measurements**. First choose **Inside** and/or **Outside**, then which measurements. **Show all** turns every measurement on.
 - **Inside** – measurements inside the rooms. **Outside** – measurements around the outside of the walls.
 - **Overall** – the length of each wall face, from wall to wall, ignoring windows and doors. Rooms with inside corners get one measurement per wall face.
-- **Detailed** – distances from the corner to each item, the width of each item and the distance between items.
+- **Detailed** – distances from the corner to each item, the width of each item and the distance between items. Each item is measured only once: on the inside rather than the outside, and for a wall between two rooms, in the larger room.
 - **Area** – the area of each room.
-- **Grid** – the background grid (never included in downloaded images).
 - **Heights** – the height of walls, doors, windows and passages.
 - **Text size** (Small, Medium, Large) sets how big the numbers and room names on the plan are. The text also grows when you zoom in. The choice is remembered on each device, so your phone and laptop can have different sizes.
 - When a number does not fit between its marks, it is placed just past the end of the measurement line, or beside it with a short pointer line.
@@ -391,7 +426,7 @@ Floorplan tegner enkle 2D-plantegninger sett ovenfra, med ekte mål. Tegn byggen
 - **Menyen (til venstre):** eiendom, Lagre / Forkast endringer, etasjer, verktøy, innstillingene for det valgte elementet, hvilke mål som vises, enheter, språk og filer. **Skjul menyen** (panelikonet øverst) gir tegningen hele vinduet; menyknappen på tegningen henter den fram igjen.
 - **Tegningen:** tittelen øverst til venstre viser eiendommen, etasjen, antall rom og samlet areal. Angre, gjør om, zoom og **Vis hele etasjen** ligger øverst til høyre. En målestokk står nederst til høyre.
 - **På mobil:** menyen åpnes med menyknappen, verktøyene ligger i en linje nederst, og innstillingene for det valgte elementet vises rett over dem.
-- **Språk:** velg **English** eller **Norsk** under Mål i menyen.
+- **Visning** (i menyen): rutenett av eller på, enheter, tekststørrelse og språk (**English** eller **Norsk**).
 
 ## Lagre arbeidet
 - Endringer lagres **ikke** automatisk. Navnet på eiendommen får en oransje prikk og **Lagre**-knappen blir oransje når det finnes ulagrede endringer.
@@ -405,6 +440,7 @@ Floorplan tegner enkle 2D-plantegninger sett ovenfra, med ekte mål. Tegn byggen
 Hver `.floorplan.json`-fil i samme mappe som appen vises som en eiendom i listen. Listen får da to grupper: filene i mappen, og eiendommene som er lagret i nettleseren (eller Claude-kontoen).
 - **På et nettsted (for eksempel GitHub Pages):** legg `.floorplan.json`-filene ved siden av `index.html`. På GitHub Pages finner appen dem selv (offentlige repositorier). På andre nettsteder finner den dem når serveren viser en mappeliste (det skjer bare når appfilen ikke heter `index.html`), eller du kan legge til en fil som heter `locations.json` og lister dem opp: `["Huset.floorplan.json", "Hytta.floorplan.json"]`. Appen kan ikke endre filer på et nettsted: **Lagre** beholder endringene i nettleseren, og teksten under Lagre sier fra når filen i mappen er eldre.
 - **På datamaskinen:** nettlesere lar ikke en side lese sin egen mappe når HTML-filen åpnes direkte. I Chrome eller Edge bruker du **Koble til en mappe** (under Lagre) og velger mappen én gang. Filene vises i listen, og **Lagre** skriver rett til `.floorplan.json`-filen. Nye eiendommer og åpnede eiendomsfiler blir nye filer i mappen. Nettleseren husker mappen; etter en omstart kan den be deg om å **Koble til mappen igjen**. Safari og Firefox kan ikke koble til mapper – der kan du i stedet kjøre en liten lokal webserver i mappen (i Terminal: `python3 -m http.server`, og åpne `http://localhost:8000/Floorplan.html`). Gi appfilen et annet navn enn `index.html` (for eksempel `Floorplan.html`), eller legg til en `locations.json`-liste, så finnes filene automatisk.
+- **Eiendommer fra mappen åpnes skrivebeskyttet**, så de ikke endres ved et uhell. Tegningen viser merket **Skrivebeskyttet**, og bare Velg virker. Klikk **Lås opp** (på tegningen eller i menyen) og bekreft for å redigere. Eiendommen er låst opp til appen lastes på nytt.
 - Å gi en eiendom nytt navn endrer ikke filnavnet. Sletter du en eiendom i en tilkoblet mappe, slettes også filen.
 - Finnes samme eiendom både som fil og i nettleseren, åpnes den nyeste versjonen.
 
@@ -417,6 +453,9 @@ Hver `.floorplan.json`-fil i samme mappe som appen vises som en eiendom i listen
 1. Klikk for å sette starten på veggen.
 2. Klikk igjen for hvert hjørne. En ny vegg fortsetter fra forrige hjørne.
 3. Klikk på startpunktet igjen for å lukke rommet, eller trykk **Esc** (eller **Ferdig**) for å stoppe.
+
+- **Et romomriss som startes på tom flate, tegnes langs innsiden av veggene.** Punktene du klikker er de innvendige hjørnene, og lengdene du drar eller skriver er rommets innvendige lengder. Veggtykkelsen legges til på utsiden.
+- **En vegg som startes på en eksisterende vegg** (for eksempel en vegg mellom to rom) står midt på linjen sin, og lengden måles fra flaten på veggen den starter på.
 
 - Vegger låses til vannrett, loddrett og 45°. Hold **Shift** for å tegne i fri vinkel.
 - Vegger låses til eksisterende hjørner og retter seg etter dem (stiplet hjelpelinje). En vegg som ender på en annen vegg, lager en T-forbindelse; vegger som krysser hverandre, kobles sammen.
@@ -443,15 +482,16 @@ Trapper viser *hvor* trappen er. De tegnes som noen trinn som toner ut (eller in
 - Innstillingspanelet viser målene til det som er valgt. Når flere elementer er valgt, endrer et felt alle sammen, for eksempel høyden på alle valgte vinduer. Et felt merket *ulike* har forskjellige verdier.
 - Dører har **Slå opp andre veien** og **Hengsler på andre siden**. Trapper har **Ton ut i andre enden** (og **Andre siden av veggen** i en vegg).
 - **Slett** (eller Backspace) fjerner alt som er valgt.
+- **Flytte en vegg:** velg den og dra den. Den flyttes rett inn eller ut, og veggene som er koblet til, strekkes etter (hold **Shift** for å flytte fritt). Vinduer og dører i veggen følger med.
+- **Endre lengden på en vegg:** velg den og dra i et av de runde håndtakene i endene. Veggene som møtes i den enden, flyttes med, så firkantede rom forblir firkantede. Vinduer og dører blir stående.
 - Dra et vindu, en dør, en åpning eller en trapp for å flytte det. Elementer i en vegg flyttes langs veggen, og avstandene til hjørner og andre elementer vises mens du flytter.
 
 ## Mål
-Velg hva som skal vises under **Mål**. **Vis alle** slår på alle mål.
+Velg hva som skal vises under **Mål**. Velg først **Innvendig** og/eller **Utvendig**, deretter hvilke mål. **Vis alle** slår på alle mål.
 - **Innvendig** – mål inne i rommene. **Utvendig** – mål rundt utsiden av veggene.
 - **Totalmål** – lengden på hver veggflate, fra vegg til vegg, uten hensyn til vinduer og dører. Rom med innvendige hjørner får ett mål per veggflate.
-- **Delmål** – avstander fra hjørnet til hvert element, bredden på hvert element og avstanden mellom elementer.
+- **Delmål** – avstander fra hjørnet til hvert element, bredden på hvert element og avstanden mellom elementer. Hvert element måles bare én gang: innvendig heller enn utvendig, og for en vegg mellom to rom, i det største rommet.
 - **Areal** – arealet av hvert rom.
-- **Rutenett** – bakgrunnsrutenettet (kommer aldri med på nedlastede bilder).
 - **Høyder** – høyden på vegger, dører, vinduer og åpninger.
 - **Tekststørrelse** (Liten, Middels, Stor) bestemmer hvor store tallene og romnavnene på tegningen er. Teksten blir også større når du zoomer inn. Valget huskes på hver enhet, så mobilen og den bærbare kan ha ulik størrelse.
 - Når et tall ikke får plass mellom merkene, settes det like utenfor enden av mållinjen, eller ved siden av med en kort pekerlinje.
@@ -497,7 +537,7 @@ let LANG=(()=>{try{const s=localStorage.getItem('fp-lang');if(s==='en'||s==='nb'
 const NB={
 'Hide menu':'Skjul menyen','Close menu':'Lukk menyen','Menu':'Meny','Property':'Eiendom','New property':'Ny eiendom','Rename property':'Gi eiendommen nytt navn','Delete property':'Slett eiendommen',
 'Save':'Lagre','Save changes (Ctrl/Cmd+S)':'Lagre endringer (Ctrl/Cmd+S)','Discard changes':'Forkast endringer','Go back to the last saved version':'Gå tilbake til sist lagrede versjon',
-'Floors':'Etasjer','Tools':'Verktøy','Measurements':'Mål','Heights':'Høyder','Show all':'Vis alle','Hide all':'Skjul alle','Units':'Enheter','Language':'Språk','Text size':'Tekststørrelse','Small':'Liten','Medium':'Middels','Large':'Stor',
+'Floors':'Etasjer','Tools':'Verktøy','Measurements':'Mål','Heights':'Høyder','Show all':'Vis alle','Hide all':'Skjul alle','Units':'Enheter','Language':'Språk','Display':'Visning','Lengths and area':'Lengder og areal','Read only':'Skrivebeskyttet','Unlock':'Lås opp','Unlock to edit':'Lås opp for å redigere','Read only · {0}':'Skrivebeskyttet · {0}','Read only – unlock to edit':'Skrivebeskyttet – lås opp for å redigere','This property is read only. Unlock it to make changes.':'Denne eiendommen er skrivebeskyttet. Lås den opp for å gjøre endringer.','Unlock "{0}" for editing?':'Låse opp «{0}» for redigering?','"{0}" is stored as the file "{1}" in the folder. When you save, your changes are written to that file.':'«{0}» er lagret som filen «{1}» i mappen. Når du lagrer, skrives endringene til den filen.','"{0}" comes from the file "{1}" in the website folder. Your changes are saved in this browser; the file on the website stays as it is.':'«{0}» kommer fra filen «{1}» i nettstedets mappe. Endringene lagres i denne nettleseren; filen på nettstedet forblir som den er.','Unlocked – you can edit now':'Låst opp – du kan redigere nå','Drag an end of the wall to change its length, or drag the wall to move it. Connected walls follow.':'Dra i en ende av veggen for å endre lengden, eller dra veggen for å flytte den. Tilkoblede vegger følger med.','Text size':'Tekststørrelse','Small':'Liten','Medium':'Middels','Large':'Stor',
 'Download image':'Last ned bilde','Download property file':'Last ned eiendomsfil','Open property file':'Åpne eiendomsfil','Default measurements':'Standardmål','Help':'Hjelp',
 'Undo (Ctrl/Cmd+Z)':'Angre (Ctrl/Cmd+Z)','Redo (Ctrl/Cmd+Shift+Z)':'Gjør om (Ctrl/Cmd+Shift+Z)','Zoom out (−)':'Zoom ut (−)','Zoom in (+)':'Zoom inn (+)','Fit the floor in view':'Vis hele etasjen',
 'Room name':'Romnavn','Floor plan':'Plantegning','Unsaved changes':'Ulagrede endringer',
@@ -521,7 +561,7 @@ const NB={
 '{0} room':'{0} rom','{0} rooms':'{0} rom','mixed':'ulike','Enter a measurement larger than 0':'Skriv inn et mål større enn 0',
 'Thickness':'Tykkelse','Height':'Høyde','Select several':'Velg flere','Nothing selected':'Ingenting valgt',
 'Click a wall, window, door, passage or stairs to see and change its measurements. Drag a box to select several.':'Klikk på en vegg, et vindu, en dør, en åpning eller en trapp for å se og endre målene. Dra en boks for å velge flere.',
-'Tap an item to see and change its measurements.':'Trykk på et element for å se og endre målene.','Length {0}':'Lengde {0}',
+'Tap an item to see and change its measurements.':'Trykk på et element for å se og endre målene.','Length {0}':'Lengde {0}','Length {0} inside, {1} outside':'Lengde {0} innvendig, {1} utvendig',
 'Swing other way':'Slå opp andre veien','Hinge on other side':'Hengsler på andre siden','Other side of wall':'Andre siden av veggen','Fade other end':'Ton ut i andre enden','Delete':'Slett',
 'Settings for new walls':'Innstillinger for nye vegger','Settings for new windows':'Innstillinger for nye vinduer','Settings for new doors':'Innstillinger for nye dører','Settings for new passages':'Innstillinger for nye åpninger','Settings for new stairs':'Innstillinger for nye trapper',
 'Exterior':'Yttervegg','Interior':'Innervegg',
@@ -673,7 +713,7 @@ function clearDraft(){clearTimeout(draftTimer);try{localStorage.removeItem(LS_DR
 function updateSaveUI(){const b=$('bSave'),r=$('bRevert'),s=$('saveState');if(!b)return;
   b.disabled=!dirty||saving;b.classList.toggle('dirty',dirty);r.disabled=!dirty||saving;
   s.classList.toggle('dirty',dirty);let fl=null;try{fl=loc&&fileFor(loc.id)}catch(e){}
-  s.textContent=saving?t('Saving…'):dirty?t('Unsaved changes'):fl&&fl.entry?t('Saved to {0}',fl.name):fl&&loadedFrom==='file'?t('Opened from {0}',fl.name):fl?t('Saved here – the folder file is older'):t(store.mode==='db'?'Saved to your Claude account':'Saved in this browser');
+  s.textContent=saving?t('Saving…'):readOnly&&fl?t('Read only · {0}',fl.name):dirty?t('Unsaved changes'):fl&&fl.entry?t('Saved to {0}',fl.name):fl&&loadedFrom==='file'?t('Opened from {0}',fl.name):fl?t('Saved here – the folder file is older'):t(store.mode==='db'?'Saved to your Claude account':'Saved in this browser');
   $('tLoc').classList.toggle('dirty',dirty)}
 async function saveNow(){if(!loc||saving)return false;saving=true;updateSaveUI();let ok=true;
   let msg=t('Saved');
@@ -732,7 +772,7 @@ async function allLocations(){let b=[];try{b=await store.list()}catch(e){}const 
 async function writeToFolder(l){if(!folder.writable||!folder.handle)return null;let f=fileFor(l.id);
   if(!f){let base=safeName(l.name),name=base+'.floorplan.json',i=2;const taken=new Set(folder.files.map(x=>x.name.toLowerCase()));
     while(taken.has(name.toLowerCase()))name=base+' '+(i++)+'.floorplan.json';
-    const entry=await folder.handle.getFileHandle(name,{create:true});f={name,loc:l,time:0,entry};folder.files.push(f)}
+    const entry=await folder.handle.getFileHandle(name,{create:true});f={name,loc:l,time:0,entry};folder.files.push(f);unlocked.add(l.id)}
   const w=await f.entry.createWritable();await w.write(JSON.stringify(l,null,1));await w.close();
   f.loc=migrate(JSON.parse(JSON.stringify(l)));f.time=Date.now();renderFolderInfo();return f}
 async function removeFromFolder(id){const f=fileFor(id);if(f&&f.entry&&folder.writable){await folder.handle.removeEntry(f.name);folder.files=folder.files.filter(x=>x!==f);return true}return false}
@@ -744,13 +784,13 @@ async function connectFolder(){try{folder.handle=await window.showDirectoryPicke
   await idbSet('folder',folder.handle);await scanFolder();await afterFolderChange(true)}
 async function reconnectFolder(){try{const p=await folder.handle.requestPermission({mode:'readwrite'});if(p!=='granted'){flash(t('The folder was not allowed'));return}}catch(e){return}
   await scanFolder();await afterFolderChange(false)}
-async function afterFolderChange(offerCopy){await refreshLocList();
+async function afterFolderChange(offerCopy){await refreshLocList();computeReadOnly();renderAll();
   flash(folder.files.length?(folder.files.length===1?t('1 property found in "{0}"',folder.handle.name):t('{0} properties found in "{1}"',folder.files.length,folder.handle.name)):t('No .floorplan.json files in "{0}" yet',folder.handle.name));
   if(loc&&!fileFor(loc.id)&&offerCopy)openModal(t('Save "{0}" in the folder too?',loc.name),b=>{addEl(b,'p',{className:'pmuted',textContent:t('From now on, Save writes properties to .floorplan.json files in "{0}". This property is not in the folder yet.',folder.handle.name)})},
     [{label:t('Not now')},{label:t('Save it in the folder'),primary:true,onClick:async()=>{try{await writeToFolder(loc);flash(t('Saved in the folder'));refreshLocList();updateSaveUI()}catch(e){flash(t('Could not write to the folder'))}}}]);
   else if(loc&&fileFor(loc.id)&&!dirty){const l=await loadAny(loc.id);if(l&&JSON.stringify(l.floors)!==JSON.stringify(loc.floors))await openLocation(l)}
   updateSaveUI()}
-async function disconnectFolder(){folder.handle=null;folder.writable=false;folder.needsPermission=false;await idbSet('folder',null);await scanFolder();await refreshLocList();updateSaveUI();flash(t('Folder disconnected'))}
+async function disconnectFolder(){folder.handle=null;folder.writable=false;folder.needsPermission=false;await idbSet('folder',null);await scanFolder();await refreshLocList();computeReadOnly();renderAll();updateSaveUI();flash(t('Folder disconnected'))}
 function renderFolderInfo(){const el=$('folderInfo');if(!el)return;el.textContent='';
   if(folder.handle){const row=addEl(el,'div',{className:'frow'});row.appendChild(ic('folder'));
     if(folder.needsPermission){addEl(row,'span',{textContent:t('Folder "{0}" needs your permission',folder.handle.name)});btn(el,t('Reconnect folder'),'folder','btn ghost',reconnectFolder);btn(el,t('Disconnect'),'','btn ghost',disconnectFolder);return}
@@ -781,9 +821,9 @@ function hitItem(p){for(const o of F().items){const w=wallById(o.wall);if(!w)con
   if(r.t>=o.a&&r.t<=o.b&&Math.abs(r.d)<=Math.max(r.h,6/view.s))return o;
   if(o.type==='stairs'&&inStair(p,stairGeomW(o,w)))return o}return null}
 function hitStair(p){return F().stairs.find(s=>inStair(p,stairGeomF(s)))||null}
-function endpoints(){const a=[];for(const w of F().walls)a.push({x:w.x1,y:w.y1},{x:w.x2,y:w.y2});if(chain)a.push(chain.start);return a}
+function endpoints(){if(chain&&chain.mode==='inner')return chain.pts.map(p=>({x:p.x,y:p.y}));const a=[];for(const w of F().walls)a.push({x:w.x1,y:w.y1},{x:w.x2,y:w.y2});if(chain)a.push(chain.start);return a}
 function snapEnd(m,ex){const tol=12/view.s;let best=null,bd=tol;for(const p of endpoints()){if(ex&&Math.hypot(p.x-ex.x,p.y-ex.y)<0.5)continue;const d=Math.hypot(p.x-m.x,p.y-m.y);if(d<bd){bd=d;best={x:p.x,y:p.y}}}return best}
-function snapOnWall(m){const tol=12/view.s;let best=null,bd=tol;for(const w of F().walls){const r=proj(w,m);if(r.t<=1||r.t>=r.l-1)continue;if(Math.abs(r.d)<bd){bd=Math.abs(r.d);best={x:w.x1+r.ux*r.t,y:w.y1+r.uy*r.t,w}}}return best}
+function snapOnWall(m){if(chain&&chain.mode==='inner')return null;const tol=12/view.s;let best=null,bd=Infinity;for(const w of F().walls){const r=proj(w,m);if(r.t<=1||r.t>=r.l-1)continue;const d=Math.abs(r.d);if(d<Math.max(tol,r.h+6/view.s)&&d<bd){bd=d;best={x:w.x1+r.ux*r.t,y:w.y1+r.uy*r.t,w}}}return best}
 function rayHit(L,ux,uy,w){const i=wInfo(w),c=ux*i.uy-uy*i.ux;if(Math.abs(c)<1e-9)return null;
   const rx=w.x1-L.x,ry=w.y1-L.y,s=(rx*i.uy-ry*i.ux)/c,t=(rx*uy-ry*ux)/c;if(s<=1||t<=1||t>=i.l-1)return null;return{x:L.x+ux*s,y:L.y+uy*s}}
 function pointInPoly(p,poly){let ins=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)ins=!ins}return ins}
@@ -821,13 +861,33 @@ function addWall(p1,p2){const f=F(),cuts=[];
   for(const w of [...f.walls]){const X=segX(p1,p2,w);if(X){splitWall(w,X);cuts.push(X)}}
   cuts.sort((a,b)=>a.s-b.s);const pts=[p1,...cuts,p2],c=loc.cur;
   for(let i=0;i<pts.length-1;i++)f.walls.push({id:uid(),x1:pts[i].x,y1:pts[i].y,x2:pts[i+1].x,y2:pts[i+1].y,t:c.thickness,h:c.wallH})}
-function commitWallPoint(pt){
-  if(!chain){snap();ensureNode(pt);chain={start:{x:pt.x,y:pt.y},last:{x:pt.x,y:pt.y}};changed();return}
+/* Walls started in empty space are a room outline: the clicked points are the inside corners,
+   so the lengths drawn or typed are the inside lengths, and the wall body sits on the outside.
+   Walls started on an existing wall are centred, and their first length is measured from that wall's face. */
+function nodeHalf(pt){let h=0;for(const w of F().walls){const r=proj(w,pt);if(r.t>=-1&&r.t<=r.l+1&&Math.abs(r.d)<1)h=Math.max(h,r.h)}return h}
+function chainSide(pts,closed){if(closed&&pts.length>=3)return polyArea(pts)>0?-1:1;let s=0;
+  for(let i=0;i+2<pts.length;i++){const a=pts[i],b=pts[i+1],c=pts[i+2];s+=(b.x-a.x)*(c.y-b.y)-(b.y-a.y)*(c.x-b.x)}return s>0?-1:s<0?1:-1}
+function offsetPts(pts,closed,off){const n=pts.length,m=closed?n:n-1,Ls=[];
+  for(let i=0;i<m;i++){const a=pts[i],b=pts[(i+1)%n],l=Math.hypot(b.x-a.x,b.y-a.y)||1,ux=(b.x-a.x)/l,uy=(b.y-a.y)/l;Ls.push({x:a.x-uy*off,y:a.y+ux*off,ux,uy})}
+  const isect=(A,B)=>{const c=A.ux*B.uy-A.uy*B.ux;if(Math.abs(c)<1e-9)return{x:B.x,y:B.y};const s=((B.x-A.x)*B.uy-(B.y-A.y)*B.ux)/c;return{x:A.x+A.ux*s,y:A.y+A.uy*s}};
+  const V=[];if(closed){for(let k=0;k<n;k++)V.push(isect(Ls[(k-1+m)%m],Ls[k]))}
+  else{V.push({x:Ls[0].x,y:Ls[0].y});for(let k=1;k<n-1;k++)V.push(isect(Ls[k-1],Ls[k]));const e=Ls[m-1],b=pts[n-1];V.push({x:b.x-e.uy*off,y:b.y+e.ux*off})}
+  return V}
+function rebuildChain(){const f=F();f.walls=f.walls.filter(w=>!chain.ids.includes(w.id));chain.ids=[];const P=chain.pts;if(P.length<2)return;
+  const closed=!!chain.closed&&P.length>=3,V=offsetPts(P,closed,chainSide(P,closed)*chain.t/2),m=closed?V.length:V.length-1;
+  for(let i=0;i<m;i++){const a=V[i],b=V[(i+1)%V.length],w={id:uid(),x1:a.x,y1:a.y,x2:b.x,y2:b.y,t:chain.t,h:chain.h};f.walls.push(w);chain.ids.push(w.id)}}
+const lenAdj=()=>chain&&chain.mode==='center'&&!chain.segs?chain.startH:0;
+function commitWallPoint(pt,kind){
+  if(!chain){snap();
+    if(kind==='end'||kind==='wall'){const h=nodeHalf(pt);ensureNode(pt);chain={mode:'center',start:{x:pt.x,y:pt.y},last:{x:pt.x,y:pt.y},segs:0,startH:h}}
+    else chain={mode:'inner',start:{x:pt.x,y:pt.y},last:{x:pt.x,y:pt.y},pts:[{x:pt.x,y:pt.y}],ids:[],t:loc.cur.thickness,h:loc.cur.wallH};
+    changed();return}
   const L=chain.last;if(Math.hypot(pt.x-L.x,pt.y-L.y)<1)return;
-  snap();ensureNode(pt);addWall({x:L.x,y:L.y},{x:pt.x,y:pt.y});
+  const closed=Math.hypot(pt.x-chain.start.x,pt.y-chain.start.y)<0.5;
   const d=Math.hypot(pt.x-L.x,pt.y-L.y);lastDir={x:(pt.x-L.x)/d,y:(pt.y-L.y)/d};
-  const closed=Math.hypot(pt.x-chain.start.x,pt.y-chain.start.y)<0.5;chain.last={x:pt.x,y:pt.y};
-  if(closed){chain=null;flash(t('Room closed'))}changed()}
+  if(chain.mode==='inner'){if(closed&&chain.pts.length<3)return;snap();if(!closed)chain.pts.push({x:pt.x,y:pt.y});chain.closed=closed;rebuildChain()}
+  else{snap();ensureNode(pt);addWall({x:L.x,y:L.y},{x:pt.x,y:pt.y});chain.segs++}
+  chain.last={x:pt.x,y:pt.y};if(closed){chain=null;flash(t('Room closed'))}changed()}
 
 /* items in walls */
 const defW=t=>{const c=loc.cur;return t==='window'?c.winW:t==='door'?c.doorW:t==='opening'?c.openW:c.stW};
@@ -911,8 +971,8 @@ function onEdge(e,w,a,b){const i=wInfo(w);if(Math.abs(e.ux*i.uy-e.uy*i.ux)>1e-3)
   const d=(w.x1-e.a.x)*e.nx+(w.y1-e.a.y)*e.ny;if(Math.abs(d+i.h)>2)return null;
   const pa=wp(w,a),pb=wp(w,b),s0=(pa.x-e.a.x)*e.ux+(pa.y-e.a.y)*e.uy,s1=(pb.x-e.a.x)*e.ux+(pb.y-e.a.y)*e.uy;
   const lo=Math.min(s0,s1),hi=Math.max(s0,s1);if(hi<-1||lo>e.l+1)return null;return{lo:Math.max(0,lo),hi:Math.min(e.l,hi)}}
-function edgeIntervals(e,extra){const res=[];for(const o of F().items){const w=wallById(o.wall);if(!w)continue;const s=onEdge(e,w,o.a,o.b);if(s)res.push(s)}
-  if(extra){const s=onEdge(e,extra.w,extra.a,extra.b);if(s)res.push(s)}return res}
+function edgeIntervals(e,extra){const res=[];for(const o of F().items){const w=wallById(o.wall);if(!w)continue;const s=onEdge(e,w,o.a,o.b);if(s)res.push({...s,id:o.id})}
+  if(extra){const s=onEdge(e,extra.w,extra.a,extra.b);if(s)res.push({...s,id:'new'})}return res}
 function ticksOf(e,iv){const t=[0,e.l];for(const s of iv)t.push(s.lo,s.hi);t.sort((a,b)=>a-b);const out=[];for(const v of t)if(!out.length||v-out[out.length-1]>0.5)out.push(v);return out}
 function edgesForWall(w,L){const i=wInfo(w),res=[];
   for(const grp of [L.rooms,L.outers])for(const r of grp)for(const e of r.edges){if(e.cap||Math.abs(e.ux*i.uy-e.uy*i.ux)>1e-3)continue;
@@ -995,6 +1055,7 @@ function forcedInfo(){
   if(moveOp&&moveOp.moved&&moveOp.hit.k==='item'){const o=F().items.find(x=>x.id===moveOp.hit.id),w=o&&wallById(o.wall);if(w)return{w}}
   if(op){const T=opTarget(false);if(T)return{w:T.w,extra:op.dragging?{w:T.w,a:op.t0,b:op.t0}:{w:T.w,a:T.o.a,b:T.o.b}}}
   if(ITEM_TOOLS.includes(tool)&&mouse.in&&!pan&&!stOp&&!pinch){const hw=hitWall(mouse);if(hw){const l=wInfo(hw.w).l,t=Math.max(0,Math.min(l,r10(hw.t)));return{w:hw.w,extra:{w:hw.w,a:t,b:t}}}}
+  if(tool==='select'&&sel.length===1&&sel[0].k==='wall'){const w=wallById(sel[0].id);if(w)return{w}}
   if(tool==='select'&&sel.length===1&&sel[0].k==='item'){const o=F().items.find(x=>x.id===sel[0].id),w=o&&wallById(o.wall);if(w)return{w}}
   return null}
 function drawScene(exp){
@@ -1009,8 +1070,15 @@ function drawScene(exp){
   for(const o of f.items){const w=wallById(o.wall);if(w){worldT();drawItem(o,w)}}
   for(const s of f.stairs){worldT();drawStair(stairGeomF(s))}
   const forced=exp?null:forcedInfo(),fEdges=new Set(forced?edgesForWall(forced.w,L):[]);
+  /* detailed measurements are shown once per item: in the largest room that has it, inside before outside */
+  const chainIv=new Map();
+  if(sh.short){const cand=[],covered=new Set();
+    if(sh.inside)for(const r of [...L.rooms].sort((a,b)=>b.area-a.area))cand.push(...r.edges);
+    if(sh.outside)for(const o of L.outers)cand.push(...o.edges);
+    for(const e of cand){if(e.cap||e.l*view.s<16||fEdges.has(e))continue;const iv=edgeIntervals(e);if(!iv.length||iv.every(x=>covered.has(x.id)))continue;
+      iv.forEach(x=>covered.add(x.id));chainIv.set(e,iv)}}
   const pass=(edges,on)=>{if(!on)return;for(const e of edges){if(e.cap||e.l*view.s<16)continue;const fo=fEdges.has(e);
-    const iv=fo?[]:edgeIntervals(e),hasChain=sh.short&&iv.length>0;
+    const iv=chainIv.get(e)||[],hasChain=iv.length>0;
     if(hasChain)drawDim(e,ticksOf(e,iv),20*K);if(sh.full)drawDim(e,[0,e.l],(hasChain||fo)?46*K:20*K)}};
   for(const r of L.rooms)pass(r.edges,sh.inside);
   for(const o of L.outers)pass(o.edges,sh.outside);
@@ -1038,7 +1106,45 @@ function drawHeights(f,sh){
   const KEY={window:'hWindow',door:'hDoor',opening:'hOpening'};
   for(const o of f.items){if(!KEY[o.type]||!sh[KEY[o.type]])continue;const w=wallById(o.wall);if(!w)continue;const i=wInfo(w),m=(o.a+o.b)/2;
     label(w.x1+i.ux*m,w.y1+i.uy*m,'H '+fmt(o.h),Math.atan2(i.uy,i.ux),'tag')}}
+function wallGroup(w){const f=F(),i0=wInfo(w),out=[w],seen=new Set([w.id]),nr=(ax,ay,bx,by)=>Math.abs(ax-bx)<0.6&&Math.abs(ay-by)<0.6;let grew=true;
+  while(grew){grew=false;for(const x of f.walls){if(seen.has(x.id))continue;const i=wInfo(x);if(Math.abs(i.ux*i0.uy-i.uy*i0.ux)>1e-4)continue;
+    if(Math.abs((x.x1-w.x1)*i0.nx+(x.y1-w.y1)*i0.ny)>1||Math.abs((x.x2-w.x1)*i0.nx+(x.y2-w.y1)*i0.ny)>1)continue;
+    if(out.some(g=>nr(g.x1,g.y1,x.x1,x.y1)||nr(g.x1,g.y1,x.x2,x.y2)||nr(g.x2,g.y2,x.x1,x.y1)||nr(g.x2,g.y2,x.x2,x.y2))){out.push(x);seen.add(x.id);grew=true}}}
+  const pts=[];for(const g of out)for(const p of [{x:g.x1,y:g.y1},{x:g.x2,y:g.y2}])if(!pts.some(q=>nr(q.x,q.y,p.x,p.y)))pts.push(p);
+  const pr=p=>(p.x-w.x1)*i0.ux+(p.y-w.y1)*i0.uy;pts.sort((a,b)=>pr(a)-pr(b));
+  return{walls:out,pts,A:pts[0],B:pts[pts.length-1],u:{x:i0.ux,y:i0.uy},n:{x:i0.nx,y:i0.ny}}}
+function selWallGroup(){if(sel.length!==1||sel[0].k!=='wall')return null;const w=wallById(sel[0].id);return w?wallGroup(w):null}
+let wallDrag=null,readOnly=false;const unlocked=new Set();
+function computeReadOnly(){let f=null;try{f=loc&&fileFor(loc.id)}catch(e){}readOnly=!!(f&&!unlocked.has(loc.id));document.body.classList.toggle('ro',readOnly);
+  if(readOnly&&tool!=='select'){tool='select';resetDraw()}}
+function roBlock(){if(readOnly){flash(t('This property is read only. Unlock it to make changes.'));return true}return false}
+function unlockDialog(){const f=fileFor(loc.id);if(!f)return;
+  openModal(t('Unlock "{0}" for editing?',loc.name),b=>{addEl(b,'p',{className:'pmuted',textContent:f.entry?t('"{0}" is stored as the file "{1}" in the folder. When you save, your changes are written to that file.',loc.name,f.name):t('"{0}" comes from the file "{1}" in the website folder. Your changes are saved in this browser; the file on the website stays as it is.',loc.name,f.name)})},
+    [{label:t('Cancel')},{label:t('Unlock'),primary:true,onClick:()=>{unlocked.add(loc.id);computeReadOnly();renderAll();flash(t('Unlocked – you can edit now'))}}])}
+function startWallDrag(mode,G,end){const f=F(),P=end==='A'?G.A:G.B,O=end==='A'?G.B:G.A,l=Math.hypot(P.x-O.x,P.y-O.y)||1;
+  let pts=G.pts;
+  if(mode==='end'){/* walls meeting this end move along with it, so corners stay square */
+    const nr=(ax,ay,b)=>Math.abs(ax-b.x)<0.6&&Math.abs(ay-b.y)<0.6,ids=new Set(G.walls.map(w=>w.id));pts=[P];
+    for(const w of f.walls){if(ids.has(w.id)||!(nr(w.x1,w.y1,P)||nr(w.x2,w.y2,P)))continue;const G2=wallGroup(w);G2.walls.forEach(x=>ids.add(x.id));
+      for(const q of G2.pts)if(!pts.some(r=>nr(r.x,r.y,q)))pts.push(q)}}
+  wallDrag={mode,P,u:{x:(P.x-O.x)/l,y:(P.y-O.y)/l},n:G.n,pts,start:{x:mouse.x,y:mouse.y},prev:JSON.stringify([f.walls,f.items]),orig:JSON.stringify([f.walls,f.items]),moved:false}}
+function doWallDrag(){const d=wallDrag,f=F(),dx=mouse.x-d.start.x,dy=mouse.y-d.start.y;
+  if(!d.moved){if(Math.hypot(dx,dy)*view.s<4)return;snap();d.moved=true}
+  [f.walls,f.items]=JSON.parse(d.orig);let moves;
+  if(d.mode==='end'){const s=r10(dx*d.u.x+dy*d.u.y);moves=d.pts.map(p=>({from:p,to:{x:p.x+d.u.x*s,y:p.y+d.u.y*s}}))}
+  else{let mv;if(shift)mv={x:r10(dx),y:r10(dy)};else{const s=r10(dx*d.n.x+dy*d.n.y);mv={x:d.n.x*s,y:d.n.y*s}}moves=d.pts.map(p=>({from:p,to:{x:p.x+mv.x,y:p.y+mv.y}}))}
+  const nr=(x,y,p)=>Math.abs(x-p.x)<0.6&&Math.abs(y-p.y)<0.6;let ok=true;
+  for(const w of f.walls){const L0=Math.hypot(w.x2-w.x1,w.y2-w.y1);let m1=false,m2=false;
+    for(const m of moves){if(!m1&&nr(w.x1,w.y1,m.from)){w.x1=m.to.x;w.y1=m.to.y;m1=true}if(!m2&&nr(w.x2,w.y2,m.from)){w.x2=m.to.x;w.y2=m.to.y;m2=true}}
+    if(!m1&&!m2)continue;const L1=Math.hypot(w.x2-w.x1,w.y2-w.y1);if(L1<50){ok=false;break}
+    for(const o of f.items){if(o.wall!==w.id)continue;if(m1&&!m2){o.a+=L1-L0;o.b+=L1-L0}
+      const wd=o.b-o.a;if(o.a<0){o.a=0;o.b=Math.min(L1,wd)}if(o.b>L1){o.b=L1;o.a=Math.max(0,L1-wd)}}}
+  if(!ok)[f.walls,f.items]=JSON.parse(d.prev);else d.prev=JSON.stringify([f.walls,f.items]);LAY=null}
 function drawSelection(f,g){const px=1/view.s;worldT();ctx.strokeStyle=COL.ember;ctx.lineWidth=2*px;ctx.setLineDash([6*px,4*px]);
+  const G=selWallGroup();
+  if(G){for(const w of G.walls){const p=g.polys.get(w.id);if(!p)continue;const i=wInfo(w),o=4*px;poly(p.map((q,k)=>[q[0]+i.nx*o*(k<2?1:-1),q[1]+i.ny*o*(k<2?1:-1)]),false,true)}
+    ctx.setLineDash([]);if(!readOnly)for(const P of [G.A,G.B]){ctx.beginPath();ctx.arc(P.x,P.y,7*px,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=2.5*px;ctx.strokeStyle=COL.ember;ctx.stroke()}
+    return}
   for(const s of sel){
     if(s.k==='wall'){const w=wallById(s.id),p=w&&g.polys.get(w.id);if(!p)continue;const i=wInfo(w),o=4*px;
       poly(p.map((q,k)=>[q[0]+i.nx*o*(k<2?1:-1),q[1]+i.ny*o*(k<2?1:-1)]),false,true)}
@@ -1055,12 +1161,16 @@ function drawPreviews(){const px=1/view.s;
   if(!mouse.in||pan||pinch)return;
   if(tool==='wall'){let T=wallTarget();const tv=typed?parseLen(typed):NaN;
     if(chain){const L=chain.last;
-      if(typed&&tv>0){let ux=T.x-L.x,uy=T.y-L.y,l=Math.hypot(ux,uy);if(l<1){ux=lastDir.x;uy=lastDir.y;l=1}T={x:L.x+ux/l*tv,y:L.y+uy/l*tv,kind:'typed'}}
+      if(typed&&tv>0){let ux=T.x-L.x,uy=T.y-L.y,l=Math.hypot(ux,uy);if(l<1){ux=lastDir.x;uy=lastDir.y;l=1}const v=tv+lenAdj();T={x:L.x+ux/l*v,y:L.y+uy/l*v,kind:'typed'}}
       const dx=T.x-L.x,dy=T.y-L.y,l=Math.hypot(dx,dy);worldT();
-      if(l>=1){const t=loc.cur.thickness/2,nx=-dy/l*t,ny=dx/l*t;ctx.fillStyle='rgba(229,138,78,0.55)';poly([[L.x+nx,L.y+ny],[T.x+nx,T.y+ny],[T.x-nx,T.y-ny],[L.x-nx,L.y-ny]],true);
+      if(l>=1){const inner=chain.mode==='inner',th=inner?chain.t:loc.cur.thickness,t=th/2;let a0,a1,lside=1;
+        if(inner){const sd=chainSide([...chain.pts,{x:T.x,y:T.y}],false);lside=-sd;a0=0;a1=sd*th}else{a0=-t;a1=t}
+        const nx=-dy/l,ny=dx/l;ctx.fillStyle='rgba(229,138,78,0.55)';poly([[L.x+nx*a0,L.y+ny*a0],[T.x+nx*a0,T.y+ny*a0],[T.x+nx*a1,T.y+ny*a1],[L.x+nx*a1,L.y+ny*a1]],true);
+        if(inner){ctx.strokeStyle=COL.emberD;ctx.lineWidth=1.5*px;line(L,T)}
         if(T.kind==='angle'){ctx.strokeStyle='rgba(229,138,78,0.55)';ctx.lineWidth=px;ctx.setLineDash([5*px,5*px]);line([L.x-dx/l*3000,L.y-dy/l*3000],[T.x+dx/l*3000,T.y+dy/l*3000]);ctx.setLineDash([])}
         if(T.guide){ctx.strokeStyle=COL.ember;ctx.lineWidth=px;ctx.setLineDash([3*px,3*px]);line([T.guide.x,T.guide.y],[T.x,T.y]);ctx.setLineDash([])}
-        const k=t+18*px;label((L.x+T.x)/2-dy/l*k,(L.y+T.y)/2+dx/l*k,fmt(l),Math.atan2(dy,dx),'big')}
+        const shown=inner?l:Math.max(0,l-lenAdj()-((T.kind==='end'||T.kind==='wall')?nodeHalf(T):0)),k=(inner?14*px*K+10*px:t+18*px*K)*lside;
+        label((L.x+T.x)/2+nx*k,(L.y+T.y)/2+ny*k,fmt(shown),Math.atan2(dy,dx),'big')}
       worldT();ctx.strokeStyle=COL.ember;ctx.lineWidth=2*px;ctx.beginPath();ctx.arc(chain.start.x,chain.start.y,6*px,0,7);ctx.stroke()}
     worldT();ctx.strokeStyle=COL.ember;ctx.lineWidth=2*px;
     if(T.kind==='end'||T.kind==='wall'){ctx.fillStyle='#fff';const r=6*px;ctx.beginPath();ctx.rect(T.x-r,T.y-r,2*r,2*r);ctx.fill();ctx.stroke()}
@@ -1083,7 +1193,8 @@ const ic=n=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg'
 function addEl(parent,tag,props){const e=document.createElement(tag);Object.assign(e,props||{});parent.appendChild(e);return e}
 function btn(parent,text,icon,cls,onclick,title){const b=addEl(parent,'button',{className:cls||'btn',onclick});if(icon)b.appendChild(ic(icon));if(text)b.append(text);if(title)b.title=title;return b}
 const TOOLS=[['select','Select','V','select'],['wall','Wall','W','wall'],['window','Window','N','window'],['door','Door','D','door'],['opening','Passage','O','opening'],['stairs','Stairs','S','stairs']];
-const SHOW_LIST=[['inside','Inside'],['outside','Outside'],['full','Overall'],['short','Detailed'],['area','Area'],['grid','Grid']];
+const SIDE_LIST=[['inside','Inside'],['outside','Outside']],LEN_LIST=[['full','Overall'],['short','Detailed'],['area','Area']];
+$('gridSw').onchange=()=>{loc.show.grid=$('gridSw').checked;prefChanged();draw()};
 const HEIGHT_LIST=[['hWall','Walls'],['hDoor','Doors'],['hWindow','Windows'],['hOpening','Passages']];
 const MEAS_KEYS=Object.keys(SHOW_DEF).filter(k=>k!=='grid');
 function buildStatic(){document.documentElement.lang=LANG==='nb'?'nb':'en';
@@ -1092,7 +1203,7 @@ function buildStatic(){document.documentElement.lang=LANG==='nb'?'nb':'en';
   document.querySelectorAll('[data-ta]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.ta)));
   document.querySelectorAll('[data-tp]').forEach(e=>e.placeholder=t(e.dataset.tp));
   for(const host of [$('toolsSide'),$('dock')]){host.textContent='';for(const [k,n,key,icon] of TOOLS){const b=btn(host,t(n),icon,'tool',()=>setTool(k),t(n)+' ('+key+')');b.dataset.t2=k}}
-  for(const [host,list] of [[$('showChips'),SHOW_LIST],[$('heightChips'),HEIGHT_LIST]]){host.textContent='';for(const [k,n] of list){const b=addEl(host,'button',{className:'chip',textContent:t(n),onclick:()=>{loc.show[k]=!loc.show[k];prefChanged();updateUI();draw()}});b.dataset.k=k;b.setAttribute('aria-pressed','false')}}
+  for(const [host,list] of [[$('sideToggles'),SIDE_LIST],[$('lenToggles'),LEN_LIST],[$('heightToggles'),HEIGHT_LIST]]){host.textContent='';for(const [k,n] of list){const b=addEl(host,'button',{className:'tg',textContent:t(n),onclick:()=>{loc.show[k]=!loc.show[k];prefChanged();updateUI();draw()}});b.dataset.k=k;b.setAttribute('aria-pressed','false')}}
   document.querySelectorAll('#langSeg button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
   document.querySelectorAll('#textSeg button').forEach(b=>b.classList.toggle('on',b.dataset.s===textSize))}
 function setLang(l){LANG=l;try{localStorage.setItem('fp-lang',l)}catch(e){}entryKey='';buildStatic();renderFolderInfo();if(loc){renderAll();refreshLocList()}else draw()}
@@ -1113,7 +1224,9 @@ function updateSheet(){$('sheet').classList.toggle('hide',!loc||(tool==='select'
 
 function updateHint(){let h;const tap=lastPtr!=='mouse',ct=(a,b)=>t(tap?b:a);
   const THE={window:'the window',door:'the door',opening:'the passage',stairs:'the stairs'};
-  if(tool==='select')h=ct('Click to select · Shift+click adds · drag a box for several · drag to move · click an area to name the room','Tap to select · drag an item to move it · drag empty space to move the view · pinch to zoom · tap an area to name the room');
+  if(tool==='select'&&readOnly)h=t('Read only – unlock to edit');
+  else if(tool==='select'&&selWallGroup())h=t('Drag an end of the wall to change its length, or drag the wall to move it. Connected walls follow.');
+  else if(tool==='select')h=ct('Click to select · Shift+click adds · drag a box for several · drag to move · click an area to name the room','Tap to select · drag an item to move it · drag empty space to move the view · pinch to zoom · tap an area to name the room');
   else if(tool==='wall')h=chain?ct('Click the next corner, or enter a length. Click the start point to close the room. Shift = any angle.','Tap the next corner, or enter a length. Tap the start point to close the room.'):ct('Click to start drawing walls.','Tap to start drawing walls.');
   else if(stOp)h=ct('Point the way the stairs go, then click or press Place.','Point the way the stairs go, then tap or press Place.');
   else if(op)h=op.dragging?t('Drag along the wall to adjust the start, then let go.'):ct('Move along the wall and click, or enter a width.','Move along the wall and tap, or enter a width.')+(tool==='door'?t(' The door opens to the side you point at.'):tool==='stairs'?t(' The stairs go to the side you point at.'):'');
@@ -1136,11 +1249,13 @@ function updateTitle(){if(!loc)return;$('tLocName').textContent=loc.name;const L
   $('tFloor').textContent=F().name+(n?' · '+t(n===1?'{0} room':'{0} rooms',n)+' · '+fmtArea(A):'')}
 function updateUI(){if(!loc)return;document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('on',b.dataset.t2===tool));
   cv.style.cursor=tool==='select'?'default':'crosshair';$('bUndo').disabled=!undoS.length;$('bRedo').disabled=!redoS.length;
-  document.querySelectorAll('.chip[data-k]').forEach(b=>{const on=!!loc.show[b.dataset.k];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  document.querySelectorAll('.tg[data-k]').forEach(b=>{const on=!!loc.show[b.dataset.k];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});$('gridSw').checked=!!loc.show.grid;
+  document.querySelectorAll('.tool').forEach(b=>{const off=readOnly&&b.dataset.t2!=='select';b.disabled=off});
+  for(const id of ['bRename','bDefaults','bDelLoc'])$(id).disabled=readOnly;
   document.querySelectorAll('#unitSeg button').forEach(b=>b.classList.toggle('on',b.dataset.u===loc.unit));
   updateTitle();updateSaveUI();updateSheet()}
 function renderAll(){renderFloors();renderProps();updateUI();draw()}
-function setTool(t){tool=t;resetDraw();if(t!=='select'){sel=[];multi=false}renderProps();updateUI();draw()}
+function setTool(t){if(t!=='select'&&roBlock())t='select';tool=t;resetDraw();if(t!=='select'){sel=[];multi=false}renderProps();updateUI();draw()}
 
 function fieldNum(parent,text,val,onSet,min){const lab=addEl(parent,'label',{className:'field'});addEl(lab,'span',{textContent:text});
   const box=addEl(lab,'span',{className:'inp'});const inp=addEl(box,'input',{type:'text',value:val==null?'':fmtN(val),placeholder:val==null?t('mixed'):''});inp.setAttribute('inputmode','decimal');
@@ -1166,8 +1281,13 @@ function renderProps(){let el=$('props');if(!el){placeProps();el=$('props')}el.t
     const cnt={};xs.forEach(x=>{const t=x.type==='stairsF'?'stairsW':x.type;cnt[t]=(cnt[t]||0)+1});
     const TN=TNAMES[LANG],sum=xs.length===1?TN[xs[0].type][0]:Object.entries(cnt).map(([k,n])=>n+' '+TN[k][n>1?1:0]).join(', ');
     ptitle(el,xs.length===1?TICON[xs[0].type]:'select',sum.charAt(0).toUpperCase()+sum.slice(1));
-    if(xs.length===1&&xs[0].type==='wall')addEl(el,'div',{className:'pmuted',textContent:t('Length {0}',fmt(wInfo(xs[0].o).l))});
+    if(xs.length===1&&xs[0].type==='wall'){const L=lay(),es=edgesForWall(xs[0].o,L),inS=new Set(L.rooms.flatMap(r=>r.edges));
+      const li=es.filter(e=>inS.has(e)).map(e=>e.l),lo=es.filter(e=>!inS.has(e)).map(e=>e.l),mx=a=>a.length?Math.max(...a):null,a1=mx(li),a2=mx(lo);
+      addEl(el,'div',{className:'pmuted',textContent:a1!=null&&a2!=null?t('Length {0} inside, {1} outside',fmt(a1),fmt(a2)):t('Length {0}',fmt(a1??a2??wInfo(xs[0].o).l))})}
     let common=null;for(const x of xs){const s=new Set(PROPS[x.type]);common=common?new Set([...common].filter(p=>s.has(p))):s}
+    if(readOnly){for(const p of ['thickness','width','height'])if(common.has(p)){const vals=xs.map(x=>getP(x,p)),same=vals.every(v=>Math.abs(v-vals[0])<0.5);
+        const r=addEl(el,'div',{className:'field ro'});addEl(r,'span',{textContent:t(PLABEL[p])});addEl(r,'b',{textContent:same?fmt(vals[0]):t('mixed')})}
+      roNote(el);updateSheet();return}
     for(const p of ['thickness','width','height'])if(common.has(p)){const vals=xs.map(x=>getP(x,p)),same=vals.every(v=>Math.abs(v-vals[0])<0.5);
       fieldNum(el,t(PLABEL[p]),same?vals[0]:null,v=>{snap();xs.forEach(x=>setP(x,p,v));changed()})}
     const bb=addEl(el,'div',{className:'pbtns'});
@@ -1175,6 +1295,7 @@ function renderProps(){let el=$('props');if(!el){placeProps();el=$('props')}el.t
     if(common.has('flipHinge'))btn(bb,t('Hinge on other side'),'flip','btn',()=>{snap();xs.forEach(x=>x.o.hinge=x.o.hinge==='b'?'a':'b');changed()});
     if(common.has('flipDir'))btn(bb,t('Fade other end'),'stairs','btn',()=>{snap();xs.forEach(x=>x.o.up=-(x.o.up||1));changed()});
     btn(bb,t('Delete'),'trash','btn',delSel);updateSheet();return}
+  if(readOnly){ptitle(el,'lock',t('Read only'));roNote(el);updateSheet();return}
   const NM={wall:'Settings for new walls',window:'Settings for new windows',door:'Settings for new doors',opening:'Settings for new passages',stairs:'Settings for new stairs'};
   ptitle(el,tool,t(NM[tool]));
   if(tool==='wall'){const sg=addEl(el,'div',{className:'seg'});
@@ -1184,7 +1305,8 @@ function renderProps(){let el=$('props');if(!el){placeProps();el=$('props')}el.t
     fieldNum(el,t('Height'),c.wallH,v=>{c.wallH=v;pref()});updateSheet();return}
   const F2={window:[['Width','winW'],['Height','winH']],door:[['Width','doorW'],['Height','doorH']],opening:[['Width','openW'],['Height','openH']],stairs:[['Width','stW']]}[tool];
   for(const [n,k] of F2)fieldNum(el,t(n),c[k],v=>{c[k]=v;pref()});updateSheet()}
-function delSel(){if(!sel.length)return;snap();const f=F();
+function roNote(el){addEl(el,'div',{className:'pmuted',textContent:t('This property is read only. Unlock it to make changes.')});btn(addEl(el,'div',{className:'pbtns'}),t('Unlock'),'unlock','btn primary',unlockDialog)}
+function delSel(){if(!sel.length||roBlock())return;snap();const f=F();
   for(const s of sel){if(s.k==='wall'){f.walls=f.walls.filter(w=>w.id!==s.id);f.items=f.items.filter(o=>o.wall!==s.id)}
     else if(s.k==='item')f.items=f.items.filter(o=>o.id!==s.id);else f.stairs=f.stairs.filter(o=>o.id!==s.id)}
   sel=[];changed()}
@@ -1194,11 +1316,11 @@ function renderFloors(){const el=$('floorList');el.textContent='';if(!loc)return
   loc.floors.forEach((f,i)=>{const row=addEl(el,'div',{className:'floor'+(i===loc.current?' on':'')});
     const fb=addEl(row,'button',{className:'fn',onclick:()=>{if(loc.current!==i){loc.current=i;resetDraw();sel=[];LAY=null;prefChanged();renderAll();fit();draw()}if(isMobile())document.body.classList.remove('menu')}});
     addEl(fb,'span',{textContent:f.name});const A=computeLayout(f).rooms.reduce((s,r)=>s+r.area,0);if(A>0)addEl(fb,'small',{textContent:dec(A.toFixed(1))+' m²'});
-    fb.ondblclick=()=>renameFloor(i,row);
-    if(i===loc.current){btn(row,'','pencil','ib',()=>renameFloor(i,row),t('Rename floor'));
+    fb.ondblclick=()=>{if(!readOnly)renameFloor(i,row)};
+    if(i===loc.current&&!readOnly){btn(row,'','pencil','ib',()=>renameFloor(i,row),t('Rename floor'));
       const d=btn(row,'','trash','ib',()=>openModal(t('Delete "{0}"?',f.name),b=>{addEl(b,'p',{className:'pmuted',textContent:t('Everything drawn on this floor is removed. You can undo this until you save.')})},
         [{label:t('Cancel')},{label:t('Delete floor'),danger:true,onClick:()=>{snap();loc.floors.splice(loc.current,1);loc.current=Math.max(0,loc.current-1);resetDraw();sel=[];changed();fit();draw()}}]),t('Delete floor'));d.disabled=loc.floors.length<2}});
-  btn(el,t('Add floor'),'plus','btn ghost',()=>{snap();loc.floors.push(newFloor(t('Floor {0}',loc.floors.length+1)));loc.current=loc.floors.length-1;resetDraw();sel=[];changed();fit();draw()})}
+  if(!readOnly)btn(el,t('Add floor'),'plus','btn ghost',()=>{snap();loc.floors.push(newFloor(t('Floor {0}',loc.floors.length+1)));loc.current=loc.floors.length-1;resetDraw();sel=[];changed();fit();draw()})}
 function renameFloor(i,row){const f=loc.floors[i];row.textContent='';const inp=addEl(row,'input',{type:'text',value:f.name});inp.setAttribute('aria-label',t('Floor name'));inp.focus();inp.select();
   let done=false;const fin=ok=>{if(done)return;done=true;const v=inp.value.trim();if(ok&&v&&v!==f.name){snap();f.name=v;changed()}else renderFloors()};
   inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')fin(true);if(e.key==='Escape')fin(false)};inp.onblur=()=>fin(true)}
@@ -1334,7 +1456,7 @@ async function refreshLocList(){const list=await allLocations();
     by[k].sort((a,b)=>a.name.localeCompare(b.name)).forEach(x=>addEl(host,'option',{value:x.id,textContent:x.name}))}
   if(loc)s.value=loc.id}
 async function openLocation(l){savedJSON=JSON.stringify(l);applyPrefs(l,await store.loadPrefs(l.id));
-  loc=l;dirty=false;undoS=[];redoS=[];resetDraw();sel=[];LAY=null;store.setLast(loc.id);fit();renderAll();await refreshLocList();checkDraft()}
+  loc=l;dirty=false;undoS=[];redoS=[];resetDraw();sel=[];LAY=null;computeReadOnly();store.setLast(loc.id);fit();renderAll();await refreshLocList();checkDraft()}
 function checkDraft(){const d=lsGet(LS_DRAFT,null);if(!d||d.id!==loc.id)return;let l;try{l=migrate(JSON.parse(d.data))}catch(e){clearDraft();return}
   if(JSON.stringify(l.floors)===JSON.stringify(loc.floors)&&l.name===loc.name){clearDraft();return}
   openModal(t('Restore unsaved changes?'),b=>{addEl(b,'p',{className:'pmuted',textContent:t('"{0}" has changes from {1} that were never saved.',loc.name,new Date(d.at).toLocaleString(LANG==='nb'?'nb-NO':undefined))})},
@@ -1343,6 +1465,7 @@ $('locSel').onchange=()=>{const id=$('locSel').value;if(!loc||id===loc.id)return
   guardUnsaved(async()=>{let l=null;try{l=await loadAny(id)}catch(e){}if(!l){flash(t('Could not open that property'));$('locSel').value=loc.id;return}
     await openLocation(l);if(isMobile())document.body.classList.remove('menu');else cv.focus({preventScroll:true})},()=>{$('locSel').value=loc.id})};
 $('bSave').onclick=()=>saveNow();
+$('bUnlock').onclick=$('lockchip').onclick=()=>unlockDialog();
 $('bRevert').onclick=()=>openModal(t('Discard changes?'),b=>{addEl(b,'p',{className:'pmuted',textContent:t('Every change since the property was last saved is thrown away.')})},
   [{label:t('Cancel')},{label:t('Discard changes'),danger:true,onClick:()=>revertNow()}]);
 
@@ -1357,7 +1480,7 @@ function setMouse(e){const r=cv.getBoundingClientRect();mouse.sx=e.clientX-r.lef
 const ptrs=new Map();let pinch=null,touchPending=false;
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 function primaryAction(){
-  if(tool==='wall'){if(typed){commitTyped();return}commitWallPoint(wallTarget());return}
+  if(tool==='wall'){if(typed){commitTyped();return}const T=wallTarget();commitWallPoint(T,T.kind);return}
   if(op){if(typed)commitTyped();else commitItem(false);return}
   if(stOp){commitStairs();return}
   const hw=hitWall(mouse);
@@ -1368,6 +1491,7 @@ cv.addEventListener('pointerdown',e=>{if(!loc)return;e.preventDefault();try{cv.s
   if(lastPtr!==e.pointerType){lastPtr=e.pointerType;renderProps()}
   ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(ptrs.size===2){touchPending=false;band=null;pan=null;if(moveOp){if(moveOp.moved)changed();moveOp=null}
+    if(wallDrag){if(wallDrag.moved)changed();wallDrag=null}
     const [a,b]=[...ptrs.values()],r=cv.getBoundingClientRect();pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,cx:(a.x+b.x)/2-r.left,cy:(a.y+b.y)/2-r.top,s:view.s,ox:view.ox,oy:view.oy};draw();return}
   if(ptrs.size>2)return;
   setMouse(e);mouse.in=true;cv.focus({preventScroll:true});
@@ -1377,12 +1501,15 @@ cv.addEventListener('pointerdown',e=>{if(!loc)return;e.preventDefault();try{cv.s
   if(e.pointerType!=='mouse'&&(tool==='wall'||(op&&!op.dragging)||stOp)){touchPending=true;draw();return}
   primaryAction()});
 function selectDown(e){const touch=e.pointerType!=='mouse';
-  for(const h of labelHits)if(mouse.sx>=h.x&&mouse.sx<=h.x+h.w&&mouse.sy>=h.y&&mouse.sy<=h.y+h.h){setTimeout(()=>showNameEdit(h),0);return}
+  if(!readOnly)for(const h of labelHits)if(mouse.sx>=h.x&&mouse.sx<=h.x+h.w&&mouse.sy>=h.y&&mouse.sy<=h.y+h.h){setTimeout(()=>showNameEdit(h),0);return}
+  const G=readOnly?null:selWallGroup();
+  if(G)for(const k of ['A','B']){const [hx,hy]=toS(G[k].x,G[k].y);if(Math.hypot(mouse.sx-hx,mouse.sy-hy)<=(touch?18:11)){startWallDrag('end',G,k);draw();return}}
   const it=hitItem(mouse),st=it?null:hitStair(mouse),w=(it||st)?null:hitWall(mouse);
+  if(G&&w&&!e.shiftKey&&G.walls.some(x=>x.id===w.w.id)){startWallDrag('body',G,'A');draw();return}
   const hit=it?{k:'item',id:it.id}:st?{k:'stair',id:st.id}:w?{k:'wall',id:w.w.id}:null,add=e.shiftKey||(touch&&multi);
   if(hit){const i=sel.findIndex(s=>s.k===hit.k&&s.id===hit.id);
     if(add){if(i>=0)sel.splice(i,1);else sel.push(hit)}
-    else{if(i<0||sel.length>1)sel=[hit];if(hit.k!=='wall')moveOp={hit,start:{x:mouse.x,y:mouse.y},orig:JSON.parse(JSON.stringify(it||st)),moved:false}}
+    else{if(i<0||sel.length>1)sel=[hit];if(hit.k!=='wall'&&!readOnly)moveOp={hit,start:{x:mouse.x,y:mouse.y},orig:JSON.parse(JSON.stringify(it||st)),moved:false}}
     renderProps();draw();return}
   if(touch){if(!add&&sel.length){sel=[];renderProps()}pan={sx:mouse.sx,sy:mouse.sy,ox:view.ox,oy:view.oy,tap:true};draw();return}
   band={x0:mouse.x,y0:mouse.y,sx:mouse.sx,sy:mouse.sy,shift:e.shiftKey};draw()}
@@ -1407,6 +1534,7 @@ cv.addEventListener('pointermove',e=>{if(!loc)return;if(ptrs.has(e.pointerId))pt
   setMouse(e);mouse.in=true;
   if(pan){view.ox=pan.ox+mouse.sx-pan.sx;view.oy=pan.oy+mouse.sy-pan.sy;if(Math.hypot(mouse.sx-pan.sx,mouse.sy-pan.sy)>6)pan.tap=false;cv.style.cursor='grabbing'}
   else if(moveOp){doMove();if(moveOp.moved)cv.style.cursor='grabbing'}
+  else if(wallDrag){doWallDrag();if(wallDrag.moved)cv.style.cursor='grabbing'}
   else if(op&&op.dragging){const w=wallById(op.wall);if(w){const l=wInfo(w).l;op.t0=Math.max(0,Math.min(l,r10(proj(w,mouse).t)))}}
   draw()});
 function endPointer(e,cancel){ptrs.delete(e.pointerId);if(!loc)return;
@@ -1416,6 +1544,7 @@ function endPointer(e,cancel){ptrs.delete(e.pointerId);if(!loc)return;
   if(touchPending){touchPending=false;if(!cancel)primaryAction()}
   if(pan){pan=null;updateUI()}
   if(moveOp){const m=moveOp.moved;moveOp=null;updateUI();if(m)changed()}
+  if(wallDrag){const m=wallDrag.moved;wallDrag=null;updateUI();if(m)changed()}
   if(band){if(cancel)band=null;else finishBand()}
   if(op&&op.dragging)op.dragging=false;
   draw()}
@@ -1430,7 +1559,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();if(!loc)return;setMouse(e);
   const ns=Math.max(0.005,Math.min(5,view.s*k));view.ox=mouse.sx-mouse.x*ns;view.oy=mouse.sy-mouse.y*ns;view.s=ns;setMouse(e);draw()},{passive:false});
 function commitTyped(){const v=parseLen(typed);if(!(v>0)){typed='';draw();return}
   if(tool==='wall'&&chain){const L=chain.last,T=wallTarget();let ux=T.x-L.x,uy=T.y-L.y,l=Math.hypot(ux,uy);if(l<1){ux=lastDir.x;uy=lastDir.y;l=1}
-    let pt={x:L.x+ux/l*v,y:L.y+uy/l*v};if(Math.hypot(pt.x-chain.start.x,pt.y-chain.start.y)<1)pt={...chain.start};typed='';commitWallPoint(pt)}
+    const cv2=v+lenAdj();let pt={x:L.x+ux/l*cv2,y:L.y+uy/l*cv2};if(Math.hypot(pt.x-chain.start.x,pt.y-chain.start.y)<1)pt={...chain.start};typed='';commitWallPoint(pt)}
   else if(op)commitItem(false);typed='';draw()}
 window.addEventListener('keydown',e=>{
   if(!$('modal').hidden){if(e.key==='Escape')closeModal(false);return}
