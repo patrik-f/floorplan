@@ -343,7 +343,7 @@ Every `.floorplan.json` file in the same folder as the app shows up as a propert
 3. Click the first point again to close the room, or press **Esc** (or **Finish**) to stop.
 
 - **A room outline started in empty space is drawn along the inside of the walls.** The points you click are the inside corners, and the lengths you drag or type are the inside lengths of the room. The wall thickness is added on the outside.
-- **A wall started on an existing wall** (for example a wall between two rooms) is centred on its line, and its length is measured from the face of the wall it starts on.
+- **A wall started on an existing wall or corner** (for example a new room built onto an existing one, or a wall between two rooms) is centred on its line. Its lengths are still the inside lengths, measured between wall faces: typing 300 gives 300 cm between the faces of the walls at each end. While you point at an existing wall, the distances to its corners are shown, as for windows and doors. Typed lengths that end on an existing corner connect to it exactly.
 
 - Walls snap to horizontal, vertical and 45°. Hold **Shift** to draw at any angle.
 - Walls snap to existing corners and line up with them (dashed guide line). A wall ending on another wall makes a T-junction; walls that cross are joined.
@@ -370,8 +370,10 @@ Stairs show *where* the stairs are. They are drawn as a few steps that fade out 
 - The settings panel shows the measurements of what is selected. With several items selected, changing a field changes all of them, for example the height of all selected windows. A field marked *mixed* has different values.
 - Doors have **Swing other way** and **Hinge on other side**. Stairs have **Fade other end** (and **Other side of wall** in a wall).
 - **Delete** (or Backspace) removes everything selected.
-- **Move a wall:** select it, then drag it. It moves straight in or out, and the walls connected to it stretch to follow (hold **Shift** to move it freely). Windows and doors in it move with it.
+- **Move a wall:** select it, then drag it. Only the selected wall moves – straight in or out (hold **Shift** to move it freely). Walls meeting it at an angle stretch to follow. Where it meets a wall that continues in a straight line (for example a room built onto another), it lets go and slides along the wall it rests on, so the other room stays as it is. Windows and doors in it move with it.
+- **Move several walls together:** select them (Shift+click or drag a box) and drag one of them.
 - **Change a wall's length:** select it and drag one of the round handles at its ends. The walls meeting that end move along, so square rooms stay square. Windows and doors keep their place.
+- **Arrow keys:** with a wall, window, door, passage or stairs selected, each arrow key press moves it one unit (1 mm when the units are mm, otherwise 1 cm). **Shift**+arrow moves 10 units. Walls move across their length; items in a wall move along the wall.
 - Drag a window, door, passage or stairs to move it. Items in a wall move along the wall, and the distances to the corners and to other items are shown while moving.
 
 ## Measurements
@@ -417,6 +419,7 @@ New properties start with these values. Change them with **Default measurements*
 | Save | Ctrl/Cmd + S | Save in the menu |
 | Tools | V W N D O S | Bottom bar |
 | Delete selected | Delete / Backspace | Delete in the settings |
+| Nudge selected | Arrow keys (Shift = 10 steps) | Drag |
 </script>
 <script type="text/markdown" id="helpmd-nb" lang="nb">
 # Floorplan – Hjelp
@@ -456,7 +459,7 @@ Hver `.floorplan.json`-fil i samme mappe som appen vises som en eiendom i listen
 3. Klikk på startpunktet igjen for å lukke rommet, eller trykk **Esc** (eller **Ferdig**) for å stoppe.
 
 - **Et romomriss som startes på tom flate, tegnes langs innsiden av veggene.** Punktene du klikker er de innvendige hjørnene, og lengdene du drar eller skriver er rommets innvendige lengder. Veggtykkelsen legges til på utsiden.
-- **En vegg som startes på en eksisterende vegg** (for eksempel en vegg mellom to rom) står midt på linjen sin, og lengden måles fra flaten på veggen den starter på.
+- **En vegg som startes på en eksisterende vegg eller et hjørne** (for eksempel et nytt rom bygget inntil et eksisterende, eller en vegg mellom to rom) står midt på linjen sin. Lengdene er likevel innvendige lengder, målt mellom veggflatene: skriver du 300, blir det 300 cm mellom flatene på veggene i hver ende. Når du peker på en eksisterende vegg, vises avstandene til hjørnene, som for vinduer og dører. Skrevne lengder som ender i et eksisterende hjørne, kobles nøyaktig til det.
 
 - Vegger låses til vannrett, loddrett og 45°. Hold **Shift** for å tegne i fri vinkel.
 - Vegger låses til eksisterende hjørner og retter seg etter dem (stiplet hjelpelinje). En vegg som ender på en annen vegg, lager en T-forbindelse; vegger som krysser hverandre, kobles sammen.
@@ -483,8 +486,10 @@ Trapper viser *hvor* trappen er. De tegnes som noen trinn som toner ut (eller in
 - Innstillingspanelet viser målene til det som er valgt. Når flere elementer er valgt, endrer et felt alle sammen, for eksempel høyden på alle valgte vinduer. Et felt merket *ulike* har forskjellige verdier.
 - Dører har **Slå opp andre veien** og **Hengsler på andre siden**. Trapper har **Ton ut i andre enden** (og **Andre siden av veggen** i en vegg).
 - **Slett** (eller Backspace) fjerner alt som er valgt.
-- **Flytte en vegg:** velg den og dra den. Den flyttes rett inn eller ut, og veggene som er koblet til, strekkes etter (hold **Shift** for å flytte fritt). Vinduer og dører i veggen følger med.
+- **Flytte en vegg:** velg den og dra den. Bare den valgte veggen flyttes – rett inn eller ut (hold **Shift** for å flytte fritt). Vegger som møter den i en vinkel, strekkes etter. Der den møter en vegg som fortsetter rett fram (for eksempel et rom bygget inntil et annet), slipper den taket og glir langs veggen den står på, så det andre rommet blir som det er. Vinduer og dører i veggen følger med.
+- **Flytte flere vegger sammen:** velg dem (Shift+klikk eller dra en boks) og dra en av dem.
 - **Endre lengden på en vegg:** velg den og dra i et av de runde håndtakene i endene. Veggene som møtes i den enden, flyttes med, så firkantede rom forblir firkantede. Vinduer og dører blir stående.
+- **Piltaster:** når en vegg, et vindu, en dør, en åpning eller en trapp er valgt, flytter hvert trykk på en piltast den én enhet (1 mm når enheten er mm, ellers 1 cm). **Shift**+pil flytter 10 enheter. Vegger flyttes på tvers av lengden; elementer i en vegg flyttes langs veggen.
 - Dra et vindu, en dør, en åpning eller en trapp for å flytte det. Elementer i en vegg flyttes langs veggen, og avstandene til hjørner og andre elementer vises mens du flytter.
 
 ## Mål
@@ -530,6 +535,7 @@ Nye eiendommer starter med disse verdiene. Endre dem med **Standardmål**; det g
 | Lagre | Ctrl/Cmd + S | Lagre i menyen |
 | Verktøy | V W N D O S | Linjen nederst |
 | Slette valgte | Delete / Backspace | Slett i innstillingene |
+| Finjustere valgte | Piltaster (Shift = 10 steg) | Dra |
 </script>
 <script>
 {
@@ -562,7 +568,7 @@ const NB={
 '{0} room':'{0} rom','{0} rooms':'{0} rom','mixed':'ulike','Enter a measurement larger than 0':'Skriv inn et mål større enn 0',
 'Thickness':'Tykkelse','Height':'Høyde','Select several':'Velg flere','Nothing selected':'Ingenting valgt',
 'Click a wall, window, door, passage or stairs to see and change its measurements. Drag a box to select several.':'Klikk på en vegg, et vindu, en dør, en åpning eller en trapp for å se og endre målene. Dra en boks for å velge flere.',
-'Tap an item to see and change its measurements.':'Trykk på et element for å se og endre målene.','Length {0}':'Lengde {0}','Length {0} inside, {1} outside':'Lengde {0} innvendig, {1} utvendig',
+'Tap an item to see and change its measurements.':'Trykk på et element for å se og endre målene.','Length {0}':'Lengde {0}','Drag the wall or use the arrow keys to move it. Drag a round handle to change its length.':'Dra veggen eller bruk piltastene for å flytte den. Dra i et rundt håndtak for å endre lengden.','Drag one of the selected walls or use the arrow keys to move them together.':'Dra en av de valgte veggene eller bruk piltastene for å flytte dem sammen.','Drag or use the arrow keys to move what is selected. Shift+arrow moves 10 steps.':'Dra eller bruk piltastene for å flytte det som er valgt. Shift+pil flytter 10 steg.','The wall cannot be moved further':'Veggen kan ikke flyttes lenger','Use the arrow keys across the wall to move it':'Bruk piltastene på tvers av veggen for å flytte den','Length {0} inside, {1} outside':'Lengde {0} innvendig, {1} utvendig',
 'Swing other way':'Slå opp andre veien','Hinge on other side':'Hengsler på andre siden','Other side of wall':'Andre siden av veggen','Fade other end':'Ton ut i andre enden','Delete':'Slett',
 'Settings for new walls':'Innstillinger for nye vegger','Settings for new windows':'Innstillinger for nye vinduer','Settings for new doors':'Innstillinger for nye dører','Settings for new passages':'Innstillinger for nye åpninger','Settings for new stairs':'Innstillinger for nye trapper',
 'Exterior':'Yttervegg','Interior':'Innervegg',
@@ -833,7 +839,7 @@ function polyArea(p){let A=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%
 
 function wallTarget(){
   const m={x:mouse.x,y:mouse.y};
-  if(!chain){const e=snapEnd(m);if(e)return{...e,kind:'end'};const w=snapOnWall(m);if(w)return{x:w.x,y:w.y,kind:'wall'};return{x:r10(m.x),y:r10(m.y)}}
+  if(!chain){const e=snapEnd(m);if(e)return{...e,kind:'end'};const w=snapOnWall(m);if(w)return{x:w.x,y:w.y,kind:'wall',w:w.w};return{x:r10(m.x),y:r10(m.y)}}
   const L=chain.last,e=snapEnd(m,L);if(e)return{...e,kind:'end'};
   const dx=m.x-L.x,dy=m.y-L.y,len=Math.hypot(dx,dy);if(len<1)return{x:L.x,y:L.y};
   const ang=Math.atan2(dy,dx);
@@ -843,9 +849,9 @@ function wallTarget(){
       if(uy===0||ux===0){let bd=tol;for(const p of endpoints()){if(Math.hypot(p.x-L.x,p.y-L.y)<0.5)continue;
         if(uy===0&&Math.abs(p.x-res.x)<bd){bd=Math.abs(p.x-res.x);res.x=p.x;res.guide=p}
         if(ux===0&&Math.abs(p.y-res.y)<bd){bd=Math.abs(p.y-res.y);res.y=p.y;res.guide=p}}}
-      if(!res.guide){const w=snapOnWall(res);if(w){const h=rayHit(L,ux,uy,w.w);if(h){res.x=h.x;res.y=h.y;res.kind='wall'}}}
+      if(!res.guide){const w=snapOnWall(res);if(w){const h=rayHit(L,ux,uy,w.w);if(h){res.x=h.x;res.y=h.y;res.kind='wall';res.w=w.w}}}
       return res}}
-  const w=snapOnWall(m);if(w)return{x:w.x,y:w.y,kind:'wall'};
+  const w=snapOnWall(m);if(w)return{x:w.x,y:w.y,kind:'wall',w:w.w};
   const l=r10(len);return{x:L.x+dx/len*l,y:L.y+dy/len*l};
 }
 function angleSnapFree(L,m){const dx=m.x-L.x,dy=m.y-L.y,len=Math.hypot(dx,dy);if(len<1)return{x:L.x,y:L.y};const ang=Math.atan2(dy,dx);
@@ -862,7 +868,7 @@ function segX(p1,p2,w){const dx=p2.x-p1.x,dy=p2.y-p1.y,ex=w.x2-w.x1,ey=w.y2-w.y1
 function addWall(p1,p2){const f=F(),cuts=[];
   for(const w of [...f.walls]){const X=segX(p1,p2,w);if(X){splitWall(w,X);cuts.push(X)}}
   cuts.sort((a,b)=>a.s-b.s);const pts=[p1,...cuts,p2],c=loc.cur;
-  for(let i=0;i<pts.length-1;i++)f.walls.push({id:uid(),x1:pts[i].x,y1:pts[i].y,x2:pts[i+1].x,y2:pts[i+1].y,t:c.thickness,h:c.wallH})}
+  let last=null;for(let i=0;i<pts.length-1;i++){last={id:uid(),x1:pts[i].x,y1:pts[i].y,x2:pts[i+1].x,y2:pts[i+1].y,t:c.thickness,h:c.wallH};f.walls.push(last)}return last}
 /* Walls started in empty space are a room outline: the clicked points are the inside corners,
    so the lengths drawn or typed are the inside lengths, and the wall body sits on the outside.
    Walls started on an existing wall are centred, and their first length is measured from that wall's face. */
@@ -878,17 +884,25 @@ function offsetPts(pts,closed,off){const n=pts.length,m=closed?n:n-1,Ls=[];
 function rebuildChain(){const f=F();f.walls=f.walls.filter(w=>!chain.ids.includes(w.id));chain.ids=[];const P=chain.pts;if(P.length<2)return;
   const closed=!!chain.closed&&P.length>=3,V=offsetPts(P,closed,chainSide(P,closed)*chain.t/2),m=closed?V.length:V.length-1;
   for(let i=0;i<m;i++){const a=V[i],b=V[(i+1)%V.length],w={id:uid(),x1:a.x,y1:a.y,x2:b.x,y2:b.y,t:chain.t,h:chain.h};f.walls.push(w);chain.ids.push(w.id)}}
-const lenAdj=()=>chain&&chain.mode==='center'&&!chain.segs?chain.startH:0;
+/* For walls started on an existing wall, lengths are clear lengths between wall faces:
+   half the thickness of the wall at each end is added to the centre line. A free end assumes the next wall
+   will turn there; if drawing stops instead, finishChain() trims that half thickness off again. */
+const startAdj=()=>chain&&chain.mode==='center'?(chain.segs?chain.t/2:chain.startH):0;
+const endAdj=T=>chain&&chain.mode==='center'?((T&&(T.kind==='end'||T.kind==='wall'))?nodeHalf(T):chain.t/2):0;
+const lenAdj=()=>startAdj()+endAdj(null);
+function snapNear(p){for(const w of F().walls)for(const q of [{x:w.x1,y:w.y1},{x:w.x2,y:w.y2}])if(Math.hypot(q.x-p.x,q.y-p.y)<2)return{x:q.x,y:q.y};return p}
+function finishChain(){if(!chain||chain.mode!=='center'||!chain.segs||!chain.lastFree)return;const w=wallById(chain.lastWall);if(!w)return;
+  const i=wInfo(w),h=chain.t/2;if(i.l<=h+10)return;w.x2-=i.ux*h;w.y2-=i.uy*h;LAY=null;markDirty()}
 function commitWallPoint(pt,kind){
   if(!chain){snap();
-    if(kind==='end'||kind==='wall'){const h=nodeHalf(pt);ensureNode(pt);chain={mode:'center',start:{x:pt.x,y:pt.y},last:{x:pt.x,y:pt.y},segs:0,startH:h}}
+    if(kind==='end'||kind==='wall'){const h=nodeHalf(pt);ensureNode(pt);chain={mode:'center',start:{x:pt.x,y:pt.y},last:{x:pt.x,y:pt.y},segs:0,startH:h,t:loc.cur.thickness,startWall:kind==='wall'&&pt.w?pt.w.id:null}}
     else chain={mode:'inner',start:{x:pt.x,y:pt.y},last:{x:pt.x,y:pt.y},pts:[{x:pt.x,y:pt.y}],ids:[],t:loc.cur.thickness,h:loc.cur.wallH};
     changed();return}
   const L=chain.last;if(Math.hypot(pt.x-L.x,pt.y-L.y)<1)return;
   const closed=Math.hypot(pt.x-chain.start.x,pt.y-chain.start.y)<0.5;
   const d=Math.hypot(pt.x-L.x,pt.y-L.y);lastDir={x:(pt.x-L.x)/d,y:(pt.y-L.y)/d};
   if(chain.mode==='inner'){if(closed&&chain.pts.length<3)return;snap();if(!closed)chain.pts.push({x:pt.x,y:pt.y});chain.closed=closed;rebuildChain()}
-  else{snap();ensureNode(pt);addWall({x:L.x,y:L.y},{x:pt.x,y:pt.y});chain.segs++}
+  else{snap();const onExisting=kind==='end'||kind==='wall'||closed||nodeHalf(pt)>0;ensureNode(pt);const lw=addWall({x:L.x,y:L.y},{x:pt.x,y:pt.y});chain.segs++;chain.lastWall=lw&&lw.id;chain.lastFree=!onExisting}
   chain.last={x:pt.x,y:pt.y};if(closed){chain=null;flash(t('Room closed'))}changed()}
 
 /* items in walls */
@@ -1054,6 +1068,9 @@ function scaleBar(rx,by,maxPx){const nice=[100,200,250,500,1000,2000,2500,5000,1
 let raf=0;
 function draw(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;drawScene(false)})}
 function forcedInfo(){
+  if(tool==='wall'&&mouse.in&&!pan&&!pinch&&!(chain&&chain.mode==='inner')){const T=wallTarget();
+    if(T.kind==='wall'&&T.w&&F().walls.includes(T.w)){const r=proj(T.w,T);return{w:T.w,extra:{w:T.w,a:r.t,b:r.t}}}
+    if(chain&&chain.mode==='center'&&!chain.segs&&chain.startWall){const w=wallById(chain.startWall);if(w){const r=proj(w,chain.start);return{w,extra:{w,a:r.t,b:r.t}}}}}
   if(moveOp&&moveOp.moved&&moveOp.hit.k==='item'){const o=F().items.find(x=>x.id===moveOp.hit.id),w=o&&wallById(o.wall);if(w)return{w}}
   if(op){const T=opTarget(false);if(T)return{w:T.w,extra:op.dragging?{w:T.w,a:op.t0,b:op.t0}:{w:T.w,a:T.o.a,b:T.o.b}}}
   if(ITEM_TOOLS.includes(tool)&&mouse.in&&!pan&&!stOp&&!pinch){const hw=hitWall(mouse);if(hw){const l=wInfo(hw.w).l,t=Math.max(0,Math.min(l,r10(hw.t)));return{w:hw.w,extra:{w:hw.w,a:t,b:t}}}}
@@ -1108,14 +1125,27 @@ function drawHeights(f,sh){
   const KEY={window:'hWindow',door:'hDoor',opening:'hOpening'};
   for(const o of f.items){if(!KEY[o.type]||!sh[KEY[o.type]])continue;const w=wallById(o.wall);if(!w)continue;const i=wInfo(w),m=(o.a+o.b)/2;
     label(w.x1+i.ux*m,w.y1+i.uy*m,'H '+fmtP(o.h),Math.atan2(i.uy,i.ux),'tag')}}
-function wallGroup(w){const f=F(),i0=wInfo(w),out=[w],seen=new Set([w.id]),nr=(ax,ay,bx,by)=>Math.abs(ax-bx)<0.6&&Math.abs(ay-by)<0.6;let grew=true;
-  while(grew){grew=false;for(const x of f.walls){if(seen.has(x.id))continue;const i=wInfo(x);if(Math.abs(i.ux*i0.uy-i.uy*i0.ux)>1e-4)continue;
-    if(Math.abs((x.x1-w.x1)*i0.nx+(x.y1-w.y1)*i0.ny)>1||Math.abs((x.x2-w.x1)*i0.nx+(x.y2-w.y1)*i0.ny)>1)continue;
-    if(out.some(g=>nr(g.x1,g.y1,x.x1,x.y1)||nr(g.x1,g.y1,x.x2,x.y2)||nr(g.x2,g.y2,x.x1,x.y1)||nr(g.x2,g.y2,x.x2,x.y2))){out.push(x);seen.add(x.id);grew=true}}}
-  const pts=[];for(const g of out)for(const p of [{x:g.x1,y:g.y1},{x:g.x2,y:g.y2}])if(!pts.some(q=>nr(q.x,q.y,p.x,p.y)))pts.push(p);
-  const pr=p=>(p.x-w.x1)*i0.ux+(p.y-w.y1)*i0.uy;pts.sort((a,b)=>pr(a)-pr(b));
-  return{walls:out,pts,A:pts[0],B:pts[pts.length-1],u:{x:i0.ux,y:i0.uy},n:{x:i0.nx,y:i0.ny}}}
-function selWallGroup(){if(sel.length!==1||sel[0].k!=='wall')return null;const w=wallById(sel[0].id);return w?wallGroup(w):null}
+/* moving walls: only the selected walls move. Walls meeting them at an angle stretch to follow;
+   where a selected wall meets a wall that continues in a straight line, it lets go and slides along the wall it rests on. */
+const nrP=(x,y,p)=>Math.abs(x-p.x)<0.6&&Math.abs(y-p.y)<0.6;
+const par=(a,b)=>{const i=wInfo(a),j=wInfo(b);return Math.abs(i.ux*j.uy-i.uy*j.ux)<1e-4};
+function selWall(){if(sel.length!==1||sel[0].k!=='wall')return null;return wallById(sel[0].id)||null}
+function applyMoves(ops){const f=F(),moved=new Map(),detached=[];
+  for(const op of ops)for(const w of op.walls){let r=moved.get(w);if(!r){r={m1:false,m2:false,L0:Math.hypot(w.x2-w.x1,w.y2-w.y1)};moved.set(w,r)}
+    if(!r.m1&&nrP(w.x1,w.y1,op.P)){w.x1=op.to.x;w.y1=op.to.y;r.m1=true}else if(!r.m2&&nrP(w.x2,w.y2,op.P)){w.x2=op.to.x;w.y2=op.to.y;r.m2=true}
+    if(op.detach)detached.push(op.to)}
+  for(const [w,r] of moved){const L1=Math.hypot(w.x2-w.x1,w.y2-w.y1);if(L1<50)return false;
+    for(const o of f.items){if(o.wall!==w.id)continue;if(r.m1&&!r.m2){o.a+=L1-r.L0;o.b+=L1-r.L0}
+      const wd=o.b-o.a;if(o.a<0){o.a=0;o.b=Math.min(L1,wd)}if(o.b>L1){o.b=L1;o.a=Math.max(0,L1-wd)}}}
+  for(const p of detached)ensureNode(p);return true}
+function moveWalls(ids,v){const f=F(),S=f.walls.filter(w=>ids.has(w.id)),pts=[],ops=[];
+  for(const w of S)for(const p of [{x:w.x1,y:w.y1},{x:w.x2,y:w.y2}])if(!pts.some(q=>nrP(q.x,q.y,p)))pts.push(p);
+  for(const P of pts){const at=f.walls.filter(w=>nrP(w.x1,w.y1,P)||nrP(w.x2,w.y2,P)),inS=at.filter(w=>ids.has(w.id)),out=at.filter(w=>!ids.has(w.id));
+    const detach=out.some(o=>inS.some(x=>par(o,x)));ops.push({P,to:{x:P.x+v.x,y:P.y+v.y},walls:detach?inS:at,detach})}
+  return applyMoves(ops)}
+function moveWallEnd(w,P,v){const f=F(),at=f.walls.filter(x=>nrP(x.x1,x.y1,P)||nrP(x.x2,x.y2,P)),perp=at.filter(x=>x!==w&&!par(x,w));
+  if(perp.length)return moveWalls(new Set(perp.map(x=>x.id)),v);
+  return applyMoves([{P,to:{x:P.x+v.x,y:P.y+v.y},walls:at}])}
 let wallDrag=null,readOnly=false;const unlocked=new Set();
 function computeReadOnly(){let f=null;try{f=loc&&fileFor(loc.id)}catch(e){}readOnly=!!(f&&!unlocked.has(loc.id));document.body.classList.toggle('ro',readOnly);
   if(readOnly&&tool!=='select'){tool='select';resetDraw()}}
@@ -1123,30 +1153,33 @@ function roBlock(){if(readOnly){flash(t('This property is read only. Unlock it t
 function unlockDialog(){const f=fileFor(loc.id);if(!f)return;
   openModal(t('Unlock "{0}" for editing?',loc.name),b=>{addEl(b,'p',{className:'pmuted',textContent:f.entry?t('"{0}" is stored as the file "{1}" in the folder. When you save, your changes are written to that file.',loc.name,f.name):t('"{0}" comes from the file "{1}" in the website folder. Your changes are saved in this browser; the file on the website stays as it is.',loc.name,f.name)})},
     [{label:t('Cancel')},{label:t('Unlock'),primary:true,onClick:()=>{unlocked.add(loc.id);computeReadOnly();renderAll();flash(t('Unlocked – you can edit now'))}}])}
-function startWallDrag(mode,G,end){const f=F(),P=end==='A'?G.A:G.B,O=end==='A'?G.B:G.A,l=Math.hypot(P.x-O.x,P.y-O.y)||1;
-  let pts=G.pts;
-  if(mode==='end'){/* walls meeting this end move along with it, so corners stay square */
-    const nr=(ax,ay,b)=>Math.abs(ax-b.x)<0.6&&Math.abs(ay-b.y)<0.6,ids=new Set(G.walls.map(w=>w.id));pts=[P];
-    for(const w of f.walls){if(ids.has(w.id)||!(nr(w.x1,w.y1,P)||nr(w.x2,w.y2,P)))continue;const G2=wallGroup(w);G2.walls.forEach(x=>ids.add(x.id));
-      for(const q of G2.pts)if(!pts.some(r=>nr(r.x,r.y,q)))pts.push(q)}}
-  wallDrag={mode,P,u:{x:(P.x-O.x)/l,y:(P.y-O.y)/l},n:G.n,pts,start:{x:mouse.x,y:mouse.y},prev:JSON.stringify([f.walls,f.items]),orig:JSON.stringify([f.walls,f.items]),moved:false}}
+function startWallDrag(mode,w,end){const f=F(),i=wInfo(w);let P=null,u=null;
+  if(mode==='end'){P=end==='A'?{x:w.x1,y:w.y1}:{x:w.x2,y:w.y2};u=end==='A'?{x:-i.ux,y:-i.uy}:{x:i.ux,y:i.uy}}
+  const ids=mode==='body'?sel.filter(x=>x.k==='wall').map(x=>x.id):[w.id],allPar=ids.every(id=>{const x=wallById(id);return x&&par(x,w)});
+  wallDrag={mode,wid:w.id,P,u,n:{x:i.nx,y:i.ny},ids,allPar,start:{x:mouse.x,y:mouse.y},prev:JSON.stringify([f.walls,f.items]),orig:JSON.stringify([f.walls,f.items]),moved:false}}
 function doWallDrag(){const d=wallDrag,f=F(),dx=mouse.x-d.start.x,dy=mouse.y-d.start.y;
   if(!d.moved){if(Math.hypot(dx,dy)*view.s<4)return;snap();d.moved=true}
-  [f.walls,f.items]=JSON.parse(d.orig);let moves;
-  if(d.mode==='end'){const s=r10(dx*d.u.x+dy*d.u.y);moves=d.pts.map(p=>({from:p,to:{x:p.x+d.u.x*s,y:p.y+d.u.y*s}}))}
-  else{let mv;if(shift)mv={x:r10(dx),y:r10(dy)};else{const s=r10(dx*d.n.x+dy*d.n.y);mv={x:d.n.x*s,y:d.n.y*s}}moves=d.pts.map(p=>({from:p,to:{x:p.x+mv.x,y:p.y+mv.y}}))}
-  const nr=(x,y,p)=>Math.abs(x-p.x)<0.6&&Math.abs(y-p.y)<0.6;let ok=true;
-  for(const w of f.walls){const L0=Math.hypot(w.x2-w.x1,w.y2-w.y1);let m1=false,m2=false;
-    for(const m of moves){if(!m1&&nr(w.x1,w.y1,m.from)){w.x1=m.to.x;w.y1=m.to.y;m1=true}if(!m2&&nr(w.x2,w.y2,m.from)){w.x2=m.to.x;w.y2=m.to.y;m2=true}}
-    if(!m1&&!m2)continue;const L1=Math.hypot(w.x2-w.x1,w.y2-w.y1);if(L1<50){ok=false;break}
-    for(const o of f.items){if(o.wall!==w.id)continue;if(m1&&!m2){o.a+=L1-L0;o.b+=L1-L0}
-      const wd=o.b-o.a;if(o.a<0){o.a=0;o.b=Math.min(L1,wd)}if(o.b>L1){o.b=L1;o.a=Math.max(0,L1-wd)}}}
+  [f.walls,f.items]=JSON.parse(d.orig);let ok;
+  if(d.mode==='end'){const s=r10(dx*d.u.x+dy*d.u.y);ok=moveWallEnd(wallById(d.wid),d.P,{x:d.u.x*s,y:d.u.y*s})}
+  else{let v;if(shift||!d.allPar)v={x:r10(dx),y:r10(dy)};else{const s=r10(dx*d.n.x+dy*d.n.y);v={x:d.n.x*s,y:d.n.y*s}}ok=moveWalls(new Set(d.ids),v)}
   if(!ok)[f.walls,f.items]=JSON.parse(d.prev);else d.prev=JSON.stringify([f.walls,f.items]);LAY=null}
+let nudgeT=0;
+function nudge(k,big){const d={ArrowLeft:{x:-1,y:0},ArrowRight:{x:1,y:0},ArrowUp:{x:0,y:-1},ArrowDown:{x:0,y:1}}[k];if(!d)return;
+  const step=(loc.unit==='mm'?1:10)*(big?10:1),f=F(),bak=JSON.stringify([f.walls,f.items,f.stairs]),now=Date.now(),first=now-nudgeT>1200;nudgeT=now;
+  let ok=true,did=false;const wallIds=new Set(sel.filter(x=>x.k==='wall').map(x=>x.id)),bakUndo=undoS.length;if(first)snap();
+  if(wallIds.size){const ws=[...wallIds].map(wallById).filter(Boolean),w0=ws[0],i0=wInfo(w0);let v={x:d.x*step,y:d.y*step};
+    if(ws.every(w=>par(w,w0))){const sc=v.x*i0.nx+v.y*i0.ny;if(Math.abs(sc)>1e-9)v={x:i0.nx*sc,y:i0.ny*sc};else v=null}
+    if(v){ok=moveWalls(wallIds,v);did=true}}
+  for(const x of sel){if(x.k==='item'){const o=f.items.find(q=>q.id===x.id),w=o&&wallById(o.wall);if(!w)continue;const i=wInfo(w),dd=d.x*i.ux+d.y*i.uy;if(Math.abs(dd)<1e-6)continue;
+      const wd=o.b-o.a,a=Math.max(0,Math.min(i.l-wd,o.a+Math.sign(dd)*step));o.a=a;o.b=a+wd;did=true}
+    else if(x.k==='stair'){const st=f.stairs.find(q=>q.id===x.id);if(st){st.x1+=d.x*step;st.y1+=d.y*step;st.x2+=d.x*step;st.y2+=d.y*step;did=true}}}
+  if(!ok){[f.walls,f.items,f.stairs]=JSON.parse(bak);flash(t('The wall cannot be moved further'))}
+  if(!did){if(first&&undoS.length>bakUndo)undoS.pop();if(wallIds.size)flash(t('Use the arrow keys across the wall to move it'));return}
+  changed()}
 function drawSelection(f,g){const px=1/view.s;worldT();ctx.strokeStyle=COL.ember;ctx.lineWidth=2*px;ctx.setLineDash([6*px,4*px]);
-  const G=selWallGroup();
-  if(G){for(const w of G.walls){const p=g.polys.get(w.id);if(!p)continue;const i=wInfo(w),o=4*px;poly(p.map((q,k)=>[q[0]+i.nx*o*(k<2?1:-1),q[1]+i.ny*o*(k<2?1:-1)]),false,true)}
-    ctx.setLineDash([]);if(!readOnly)for(const P of [G.A,G.B]){ctx.beginPath();ctx.arc(P.x,P.y,7*px,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=2.5*px;ctx.strokeStyle=COL.ember;ctx.stroke()}
-    return}
+  const SW=selWall();
+  if(SW&&!readOnly){ctx.setLineDash([]);for(const P of [{x:SW.x1,y:SW.y1},{x:SW.x2,y:SW.y2}]){ctx.beginPath();ctx.arc(P.x,P.y,7*px,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=2.5*px;ctx.strokeStyle=COL.ember;ctx.stroke()}
+    ctx.strokeStyle=COL.ember;ctx.lineWidth=2*px;ctx.setLineDash([6*px,4*px])}
   for(const s of sel){
     if(s.k==='wall'){const w=wallById(s.id),p=w&&g.polys.get(w.id);if(!p)continue;const i=wInfo(w),o=4*px;
       poly(p.map((q,k)=>[q[0]+i.nx*o*(k<2?1:-1),q[1]+i.ny*o*(k<2?1:-1)]),false,true)}
@@ -1171,7 +1204,7 @@ function drawPreviews(){const px=1/view.s;
         if(inner){ctx.strokeStyle=COL.emberD;ctx.lineWidth=1.5*px;line(L,T)}
         if(T.kind==='angle'){ctx.strokeStyle='rgba(229,138,78,0.55)';ctx.lineWidth=px;ctx.setLineDash([5*px,5*px]);line([L.x-dx/l*3000,L.y-dy/l*3000],[T.x+dx/l*3000,T.y+dy/l*3000]);ctx.setLineDash([])}
         if(T.guide){ctx.strokeStyle=COL.ember;ctx.lineWidth=px;ctx.setLineDash([3*px,3*px]);line([T.guide.x,T.guide.y],[T.x,T.y]);ctx.setLineDash([])}
-        const shown=inner?l:Math.max(0,l-lenAdj()-((T.kind==='end'||T.kind==='wall')?nodeHalf(T):0)),k=(inner?14*px*K+10*px:t+18*px*K)*lside;
+        const shown=inner?l:Math.max(0,l-startAdj()-endAdj(T)),k=(inner?14*px*K+10*px:t+18*px*K)*lside;
         label((L.x+T.x)/2+nx*k,(L.y+T.y)/2+ny*k,fmt(shown),Math.atan2(dy,dx),'big')}
       worldT();ctx.strokeStyle=COL.ember;ctx.lineWidth=2*px;ctx.beginPath();ctx.arc(chain.start.x,chain.start.y,6*px,0,7);ctx.stroke()}
     worldT();ctx.strokeStyle=COL.ember;ctx.lineWidth=2*px;
@@ -1228,7 +1261,8 @@ function updateSheet(){$('sheet').classList.toggle('hide',!loc||(tool==='select'
 function updateHint(){let h;const tap=lastPtr!=='mouse',ct=(a,b)=>t(tap?b:a);
   const THE={window:'the window',door:'the door',opening:'the passage',stairs:'the stairs'};
   if(tool==='select'&&readOnly)h=t('Read only – unlock to edit');
-  else if(tool==='select'&&selWallGroup())h=t('Drag an end of the wall to change its length, or drag the wall to move it. Connected walls follow.');
+  else if(tool==='select'&&sel.some(x=>x.k==='wall'))h=t(selWall()?'Drag the wall or use the arrow keys to move it. Drag a round handle to change its length.':'Drag one of the selected walls or use the arrow keys to move them together.');
+  else if(tool==='select'&&sel.length)h=t('Drag or use the arrow keys to move what is selected. Shift+arrow moves 10 steps.');
   else if(tool==='select')h=ct('Click to select · Shift+click adds · drag a box for several · drag to move · click an area to name the room','Tap to select · drag an item to move it · drag empty space to move the view · pinch to zoom · tap an area to name the room');
   else if(tool==='wall')h=chain?ct('Click the next corner, or enter a length. Click the start point to close the room. Shift = any angle.','Tap the next corner, or enter a length. Tap the start point to close the room.'):ct('Click to start drawing walls.','Tap to start drawing walls.');
   else if(stOp)h=ct('Point the way the stairs go, then click or press Place.','Point the way the stairs go, then tap or press Place.');
@@ -1245,7 +1279,7 @@ function updateEntry(){const el=$('entry');const mode=(tool==='wall'&&chain)?'wa
     inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();applyEntry()}if(e.key==='Escape'){inp.blur();cv.focus()}};
     btn(el,t('Apply'),'','btn primary',applyEntry);
     if(mode==='item')btn(el,t('Use default {0}',fmt(defW(tool))),'','btn',()=>{typed='';commitItem(true)});
-    btn(el,t(mode==='wall'?'Finish':'Cancel'),'','btn',()=>{resetDraw();draw()})}
+    btn(el,t(mode==='wall'?'Finish':'Cancel'),'','btn',()=>{finishChain();resetDraw();draw()})}
   const inp=$('entryIn');if(inp&&document.activeElement!==inp&&inp.value!==dec(typed))inp.value=dec(typed)}
 function applyEntry(){if(typed&&parseLen(typed)>0)commitTyped();else flash(t(tool==='wall'?'Enter a length first':'Enter a width first'))}
 function updateTitle(){if(!loc)return;$('tLocName').textContent=loc.name;const L=lay(),A=L.rooms.reduce((s,r)=>s+r.area,0),n=L.rooms.length;
@@ -1258,7 +1292,7 @@ function updateUI(){if(!loc)return;document.querySelectorAll('.tool').forEach(b=
   document.querySelectorAll('#unitSeg button').forEach(b=>b.classList.toggle('on',b.dataset.u===loc.unit));
   updateTitle();updateSaveUI();updateSheet()}
 function renderAll(){renderFloors();renderProps();updateUI();draw()}
-function setTool(t){if(t!=='select'&&roBlock())t='select';tool=t;resetDraw();if(t!=='select'){sel=[];multi=false}renderProps();updateUI();draw()}
+function setTool(t){if(t!=='select'&&roBlock())t='select';finishChain();tool=t;resetDraw();if(t!=='select'){sel=[];multi=false}renderProps();updateUI();draw()}
 
 function fieldNum(parent,text,val,onSet,min){const lab=addEl(parent,'label',{className:'field'});addEl(lab,'span',{textContent:text});
   const box=addEl(lab,'span',{className:'inp'});const inp=addEl(box,'input',{type:'text',value:val==null?'':fmtN(val),placeholder:val==null?t('mixed'):''});inp.setAttribute('inputmode','decimal');
@@ -1505,10 +1539,10 @@ cv.addEventListener('pointerdown',e=>{if(!loc)return;e.preventDefault();try{cv.s
   primaryAction()});
 function selectDown(e){const touch=e.pointerType!=='mouse';
   if(!readOnly)for(const h of labelHits)if(mouse.sx>=h.x&&mouse.sx<=h.x+h.w&&mouse.sy>=h.y&&mouse.sy<=h.y+h.h){setTimeout(()=>showNameEdit(h),0);return}
-  const G=readOnly?null:selWallGroup();
-  if(G)for(const k of ['A','B']){const [hx,hy]=toS(G[k].x,G[k].y);if(Math.hypot(mouse.sx-hx,mouse.sy-hy)<=(touch?18:11)){startWallDrag('end',G,k);draw();return}}
+  const SW=readOnly?null:selWall();
+  if(SW)for(const [k,P] of [['A',{x:SW.x1,y:SW.y1}],['B',{x:SW.x2,y:SW.y2}]]){const [hx,hy]=toS(P.x,P.y);if(Math.hypot(mouse.sx-hx,mouse.sy-hy)<=(touch?18:11)){startWallDrag('end',SW,k);draw();return}}
   const it=hitItem(mouse),st=it?null:hitStair(mouse),w=(it||st)?null:hitWall(mouse);
-  if(G&&w&&!e.shiftKey&&G.walls.some(x=>x.id===w.w.id)){startWallDrag('body',G,'A');draw();return}
+  if(!readOnly&&w&&!e.shiftKey&&sel.some(x=>x.k==='wall'&&x.id===w.w.id)){startWallDrag('body',w.w);draw();return}
   const hit=it?{k:'item',id:it.id}:st?{k:'stair',id:st.id}:w?{k:'wall',id:w.w.id}:null,add=e.shiftKey||(touch&&multi);
   if(hit){const i=sel.findIndex(s=>s.k===hit.k&&s.id===hit.id);
     if(add){if(i>=0)sel.splice(i,1);else sel.push(hit)}
@@ -1554,7 +1588,7 @@ function endPointer(e,cancel){ptrs.delete(e.pointerId);if(!loc)return;
 cv.addEventListener('pointerup',e=>endPointer(e,false));
 cv.addEventListener('pointercancel',e=>endPointer(e,true));
 cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!pan&&!moveOp&&!band){mouse.in=false;draw()}});
-cv.addEventListener('dblclick',()=>{if(tool==='wall'&&chain){chain=null;typed='';draw()}});
+cv.addEventListener('dblclick',()=>{if(tool==='wall'&&chain){finishChain();chain=null;typed='';draw()}});
 cv.addEventListener('wheel',e=>{e.preventDefault();if(!loc)return;setMouse(e);
   const zoom=e.ctrlKey||e.metaKey||e.deltaMode!==0||(e.deltaX===0&&Number.isInteger(e.deltaY)&&Math.abs(e.deltaY)>=50);
   if(!zoom){view.ox-=e.deltaX;view.oy-=e.deltaY;draw();return}
@@ -1562,7 +1596,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();if(!loc)return;setMouse(e);
   const ns=Math.max(0.005,Math.min(5,view.s*k));view.ox=mouse.sx-mouse.x*ns;view.oy=mouse.sy-mouse.y*ns;view.s=ns;setMouse(e);draw()},{passive:false});
 function commitTyped(){const v=parseLen(typed);if(!(v>0)){typed='';draw();return}
   if(tool==='wall'&&chain){const L=chain.last,T=wallTarget();let ux=T.x-L.x,uy=T.y-L.y,l=Math.hypot(ux,uy);if(l<1){ux=lastDir.x;uy=lastDir.y;l=1}
-    const cv2=v+lenAdj();let pt={x:L.x+ux/l*cv2,y:L.y+uy/l*cv2};if(Math.hypot(pt.x-chain.start.x,pt.y-chain.start.y)<1)pt={...chain.start};typed='';commitWallPoint(pt)}
+    const cv2=v+lenAdj();let pt=snapNear({x:L.x+ux/l*cv2,y:L.y+uy/l*cv2});if(Math.hypot(pt.x-chain.start.x,pt.y-chain.start.y)<2)pt={...chain.start};typed='';commitWallPoint(pt)}
   else if(op)commitItem(false);typed='';draw()}
 window.addEventListener('keydown',e=>{
   if(!$('modal').hidden){if(e.key==='Escape')closeModal(false);return}
@@ -1579,7 +1613,8 @@ window.addEventListener('keydown',e=>{
   if(((tool==='wall'&&chain)||(op&&!op.dragging))&&(/^[0-9]$/.test(k)||k==='.'||k===',')){if(!((k==='.'||k===',')&&typed.includes('.')))typed+=(k===','?'.':k);e.preventDefault();draw();return}
   if(k==='Backspace'&&typed){typed=typed.slice(0,-1);e.preventDefault();draw();return}
   if(k==='Enter'){e.preventDefault();if(typed)commitTyped();else if(op&&!op.dragging)commitItem(true);else if(stOp)commitStairs();return}
-  if(k==='Escape'){if(typed)typed='';else if(chain||op||stOp)resetDraw();else{sel=[];renderProps()}updateUI();draw();return}
+  if(k.startsWith('Arrow')&&tool==='select'&&sel.length&&!readOnly&&!drawing){e.preventDefault();nudge(k,e.shiftKey);return}
+  if(k==='Escape'){if(typed)typed='';else if(chain||op||stOp){finishChain();resetDraw()}else{sel=[];renderProps()}updateUI();draw();return}
   if((k==='Delete'||k==='Backspace')&&sel.length){e.preventDefault();delSel();return}
   if(k==='+'||k==='='){zoomBy(1.25);return}if(k==='-'){zoomBy(0.8);return}
   const map={v:'select',w:'wall',n:'window',d:'door',o:'opening',s:'stairs'};if(map[kl]&&!drawing)setTool(map[kl])});
