@@ -6,7 +6,7 @@ It runs in any modern browser on computers, tablets and phones, with mouse and k
 
 ## Features
 
-- **Properties and floors:** keep several properties (home, cabin, office, …), each with any number of floors.
+- **Properties and floors:** keep several properties (home, cabin, office, …), each with any number of floors, in the order you choose.
 - **Walls:** room outlines with exact inside lengths, plus walls between rooms and rooms built onto other rooms. Walls snap to 90° and 45°, to corners and to T-junctions.
 - **Windows, doors, passages and stairs** placed in walls, with live distances to corners while placing. Positions, and walls started on other walls, snap to whole centimetres (or millimetres) from the inside corner.
 - **Measurements:** inside and outside, overall and detailed (corner to item, item widths, gaps), room areas and heights, each with its own on/off switch.

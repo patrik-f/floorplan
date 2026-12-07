@@ -72,7 +72,7 @@ select,input[type=text]{height:38px;border:1px solid var(--line);border-radius:9
 .floor .fn small{color:var(--muted);font-family:"Barlow Semi Condensed",sans-serif;font-size:13px}
 .floor:hover{background:#f4f7fa}
 .floor.on{background:var(--blue2)}.floor.on .fn{color:var(--blueD);font-weight:600}
-.floor .ib{width:32px;height:32px}
+.floor .ib{width:32px;height:32px}.floor .ib.mv{width:24px}.floor .ib.mv:disabled{opacity:.3}
 .floor input{flex:1;height:32px;margin:2px}
 
 .tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -222,7 +222,7 @@ body.collapsed #bMenu{display:inline-grid}
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></symbol>
   <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 5 5 3-3 5 5"/><circle cx="16" cy="9" r="1.5"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></symbol>
-  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V5M7 10l5-5 5 5M4 20h16"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V5M7 10l5-5 5 5M4 20h16"/></symbol><symbol id="i-chup" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol><symbol id="i-chdown" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
   <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .8-1 1.5v.6M12 17.2v.1"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
@@ -341,7 +341,7 @@ floorplans/
 ## Properties and floors
 - Pick a property in the list. The icons next to it make a **new** property, **rename** it or **delete** it.
 - **New property** asks for a name, units and the default measurements for new items.
-- In **Floors**, click a floor to show it. The pencil renames the floor shown, the bin deletes it, **Add floor** adds one. The number beside each floor is its total area.
+- In **Floors**, click a floor to show it. The up and down arrows move the floor shown in the list, the pencil renames it, the bin deletes it, **Add floor** adds one. The number beside each floor is its total area.
 
 ## Walls
 1. Click to set the start of the wall.
@@ -467,7 +467,7 @@ floorplans/
 ## Eiendommer og etasjer
 - Velg en eiendom i listen. Ikonene ved siden av lager en **ny** eiendom, **gir den nytt navn** eller **sletter** den.
 - **Ny eiendom** spør om navn, enheter og standardmål for nye elementer.
-- Under **Etasjer** klikker du på en etasje for å vise den. Blyanten gir etasjen nytt navn, søppelbøtten sletter den, og **Legg til etasje** lager en ny. Tallet ved hver etasje er samlet areal.
+- Under **Etasjer** klikker du på en etasje for å vise den. Pilene opp og ned flytter etasjen i listen, blyanten gir etasjen nytt navn, søppelbøtten sletter den, og **Legg til etasje** lager en ny. Tallet ved hver etasje er samlet areal.
 
 ## Vegger
 1. Klikk for å sette starten på veggen.
@@ -586,7 +586,7 @@ const NB={
 'Point the way the stairs go':'Pek i retningen trappen går','Place':'Plasser','Cancel':'Avbryt','Length':'Lengde','Width':'Bredde','Wall length':'Veggens lengde','Apply':'Bruk',
 'Use default {0}':'Bruk standard {0}','Finish':'Ferdig','Enter a length first':'Skriv inn en lengde først','Enter a width first':'Skriv inn en bredde først',
 '{0} room':'{0} rom','{0} rooms':'{0} rom','mixed':'ulike','Enter a measurement larger than 0':'Skriv inn et mål større enn 0',
-'Thickness':'Tykkelse','Height':'Høyde','Select several':'Velg flere','Nothing selected':'Ingenting valgt','From corner':'Fra hjørnet','Point at a wall first':'Pek på en vegg først','Distance from the nearest corner':'Avstand fra nærmeste hjørne',' Or point at a wall and type the distance from the corner + Enter.':' Eller pek på en vegg og skriv avstanden fra hjørnet + Enter.','The selection has no {0}':'Utvalget har ingen {0}','Shift+click: edit the selected {0}':'Shift+klikk: endre valgte {0}','Shift+click a tool button to edit only that kind, for example all selected walls.':'Shift+klikk på en verktøyknapp for å endre bare den typen, for eksempel alle valgte vegger.',
+'Thickness':'Tykkelse','Height':'Høyde','Select several':'Velg flere','Nothing selected':'Ingenting valgt','Move floor up':'Flytt etasjen opp','Move floor down':'Flytt etasjen ned','From corner':'Fra hjørnet','Point at a wall first':'Pek på en vegg først','Distance from the nearest corner':'Avstand fra nærmeste hjørne',' Or point at a wall and type the distance from the corner + Enter.':' Eller pek på en vegg og skriv avstanden fra hjørnet + Enter.','The selection has no {0}':'Utvalget har ingen {0}','Shift+click: edit the selected {0}':'Shift+klikk: endre valgte {0}','Shift+click a tool button to edit only that kind, for example all selected walls.':'Shift+klikk på en verktøyknapp for å endre bare den typen, for eksempel alle valgte vegger.',
 'Click a wall, window, door, passage or stairs to see and change its measurements. Drag a box to select several.':'Klikk på en vegg, et vindu, en dør, en åpning eller en trapp for å se og endre målene. Dra en boks for å velge flere.',
 'Tap an item to see and change its measurements.':'Trykk på et element for å se og endre målene.','Length {0}':'Lengde {0}','Drag the wall or use the arrow keys to move it. Drag a round handle to change its length.':'Dra veggen eller bruk piltastene for å flytte den. Dra i et rundt håndtak for å endre lengden.','Drag one of the selected walls or use the arrow keys to move them together.':'Dra en av de valgte veggene eller bruk piltastene for å flytte dem sammen.','Drag or use the arrow keys to move what is selected. Shift+arrow moves 10 steps.':'Dra eller bruk piltastene for å flytte det som er valgt. Shift+pil flytter 10 steg.','The wall cannot be moved further':'Veggen kan ikke flyttes lenger','Use the arrow keys across the wall to move it':'Bruk piltastene på tvers av veggen for å flytte den','Length {0} inside, {1} outside':'Lengde {0} innvendig, {1} utvendig',
 'Swing other way':'Slå opp andre veien','Hinge on other side':'Hengsler på andre siden','Other side of wall':'Andre siden av veggen','Fade other end':'Ton ut i andre enden','Delete':'Slett',
@@ -1447,12 +1447,18 @@ function delSel(){if(!sel.length||roBlock())return;snap();const f=F();
   sel=[];changed()}
 
 /* floors */
+/* change the order of the floors in the list; the floor stays the current one */
+function moveFloor(i,d){const j=i+d;if(readOnly||j<0||j>=loc.floors.length)return;snap();
+  const fl=loc.floors;[fl[i],fl[j]]=[fl[j],fl[i]];loc.current=j;LAY=null;changed();draw()}
 function renderFloors(){const el=$('floorList');el.textContent='';if(!loc)return;
   loc.floors.forEach((f,i)=>{const row=addEl(el,'div',{className:'floor'+(i===loc.current?' on':'')});
     const fb=addEl(row,'button',{className:'fn',onclick:()=>{if(loc.current!==i){loc.current=i;resetDraw();sel=[];LAY=null;prefChanged();renderAll();fit();draw()}if(isMobile())document.body.classList.remove('menu')}});
     addEl(fb,'span',{textContent:f.name});const A=computeLayout(f).rooms.reduce((s,r)=>s+r.area,0);if(A>0)addEl(fb,'small',{textContent:dec(A.toFixed(1))+' m²'});
     fb.ondblclick=()=>{if(!readOnly)renameFloor(i,row)};
-    if(i===loc.current&&!readOnly){btn(row,'','pencil','ib',()=>renameFloor(i,row),t('Rename floor'));
+    if(i===loc.current&&!readOnly){
+      if(loc.floors.length>1){const u=btn(row,'','chup','ib mv',()=>moveFloor(i,-1),t('Move floor up'));u.disabled=i===0;
+        const dn=btn(row,'','chdown','ib mv',()=>moveFloor(i,1),t('Move floor down'));dn.disabled=i===loc.floors.length-1}
+      btn(row,'','pencil','ib',()=>renameFloor(i,row),t('Rename floor'));
       const d=btn(row,'','trash','ib',()=>openModal(t('Delete "{0}"?',f.name),b=>{addEl(b,'p',{className:'pmuted',textContent:t('Everything drawn on this floor is removed. You can undo this until you save.')})},
         [{label:t('Cancel')},{label:t('Delete floor'),danger:true,onClick:()=>{snap();loc.floors.splice(loc.current,1);loc.current=Math.max(0,loc.current-1);resetDraw();sel=[];changed();fit();draw()}}]),t('Delete floor'));d.disabled=loc.floors.length<2}});
   if(!readOnly)btn(el,t('Add floor'),'plus','btn ghost',()=>{snap();loc.floors.push(newFloor(t('Floor {0}',loc.floors.length+1)));loc.current=loc.floors.length-1;resetDraw();sel=[];changed();fit();draw()})}
