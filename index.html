@@ -372,7 +372,7 @@ Stairs show *where* the stairs are. They are drawn as a few steps that fade out 
 - **Fade other end** switches which end fades. **Other side of wall** moves stairs in a wall to the other side of the wall.
 
 ## Selecting, changing and moving
-- Use **Select**, then click an item. **Shift**+click adds or removes items. Drag a box over empty space to select everything fully inside it. On a phone, turn on **Select several** and tap the items.
+- Use **Select**, then click an item. **Shift**+click adds or removes items. Drag a box over empty space to select everything fully inside it. **Press and hold** on empty space (also inside a room) until the pointer turns into a hand, then drag to move the view. On a phone, turn on **Select several** and tap the items.
 - The settings panel shows the measurements of what is selected. With several items selected, changing a field changes all of them, for example the height of all selected windows. A field marked *mixed* has different values.
 - Doors have **Swing other way** and **Hinge on other side**. Stairs have **Fade other end** (and **Other side of wall** in a wall).
 - **Delete** (or Backspace) removes everything selected.
@@ -416,7 +416,7 @@ New properties start with these values. Change them with **Default measurements*
 ## Mouse, touch and keyboard
 | Action | Mouse / keyboard | Touch |
 |---|---|---|
-| Move the view | Space + drag, right-drag, two-finger scroll | Drag with one finger on empty space (Select), or two fingers |
+| Move the view | Press and hold + drag (Select), Space + drag, right-drag, two-finger scroll | Drag with one finger on empty space (Select), or two fingers |
 | Zoom | Ctrl + scroll, trackpad pinch, + and − | Pinch |
 | Place a point | Click | Tap (or drag and let go) |
 | Exact length or width | Type the number + Enter | Type in the box at the bottom, then tap the direction |
@@ -494,7 +494,7 @@ Trapper viser *hvor* trappen er. De tegnes som noen trinn som toner ut (eller in
 - **Ton ut i andre enden** bytter hvilken ende som toner ut. **Andre siden av veggen** flytter en trapp i en vegg til den andre siden.
 
 ## Velge, endre og flytte
-- Bruk **Velg** og klikk på et element. **Shift**+klikk legger til eller fjerner elementer. Dra en boks over tom flate for å velge alt som ligger helt innenfor. På mobil slår du på **Velg flere** og trykker på elementene.
+- Bruk **Velg** og klikk på et element. **Shift**+klikk legger til eller fjerner elementer. Dra en boks over tom flate for å velge alt som ligger helt innenfor. **Hold inne** på tom flate (også inne i et rom) til pekeren blir en hånd, og dra for å flytte visningen. På mobil slår du på **Velg flere** og trykker på elementene.
 - Innstillingspanelet viser målene til det som er valgt. Når flere elementer er valgt, endrer et felt alle sammen, for eksempel høyden på alle valgte vinduer. Et felt merket *ulike* har forskjellige verdier.
 - Dører har **Slå opp andre veien** og **Hengsler på andre siden**. Trapper har **Ton ut i andre enden** (og **Andre siden av veggen** i en vegg).
 - **Slett** (eller Backspace) fjerner alt som er valgt.
@@ -538,7 +538,7 @@ Nye eiendommer starter med disse verdiene. Endre dem med **Standardmål**; det g
 ## Mus, berøring og tastatur
 | Handling | Mus / tastatur | Berøring |
 |---|---|---|
-| Flytte visningen | Mellomrom + dra, høyreklikk og dra, rulle med to fingre | Dra med én finger på tom flate (Velg), eller to fingre |
+| Flytte visningen | Hold inne + dra (Velg), mellomrom + dra, høyreklikk og dra, rulle med to fingre | Dra med én finger på tom flate (Velg), eller to fingre |
 | Zoome | Ctrl + rulle, knipe på styreflaten, + og − | Knip |
 | Sette et punkt | Klikk | Trykk (eller dra og slipp) |
 | Nøyaktig lengde eller bredde | Skriv tallet + Enter | Skriv i feltet nederst, og trykk i retningen |
@@ -562,7 +562,7 @@ const NB={
 'Room name':'Romnavn','Floor plan':'Plantegning','Unsaved changes':'Ulagrede endringer',
 'Select':'Velg','Wall':'Vegg','Window':'Vindu','Door':'Dør','Passage':'Åpning','Stairs':'Trapp',
 'Inside':'Innvendig','Outside':'Utvendig','Overall':'Totalmål','Detailed':'Delmål','Area':'Areal','Grid':'Rutenett','Walls':'Vegger','Doors':'Dører','Windows':'Vinduer','Passages':'Åpninger',
-'Click to select · Shift+click adds · drag a box for several · drag to move · click an area to name the room':'Klikk for å velge · Shift+klikk legger til · dra en boks for å velge flere · dra for å flytte · klikk på et areal for å gi rommet navn',
+'Click to select · Shift+click adds · drag a box for several · drag to move · hold and drag to move the view · click an area to name the room':'Klikk for å velge · Shift+klikk legger til · dra en boks for å velge flere · dra for å flytte · hold inne og dra for å flytte visningen · klikk på et areal for å gi rommet navn',
 'Tap to select · drag an item to move it · drag empty space to move the view · pinch to zoom · tap an area to name the room':'Trykk for å velge · dra et element for å flytte det · dra på tom flate for å flytte visningen · knip for å zoome · trykk på et areal for å gi rommet navn',
 'Click the next corner, or enter a length. Click the start point to close the room. Shift = any angle.':'Klikk på neste hjørne, eller skriv inn en lengde. Klikk på startpunktet for å lukke rommet. Shift = fri vinkel.',
 'Tap the next corner, or enter a length. Tap the start point to close the room.':'Trykk på neste hjørne, eller skriv inn en lengde. Trykk på startpunktet for å lukke rommet.',
@@ -1320,7 +1320,7 @@ function updateHint(){let h;const tap=lastPtr!=='mouse',ct=(a,b)=>t(tap?b:a);
   if(tool==='select'&&readOnly)h=t('Read only – unlock to edit');
   else if(tool==='select'&&sel.some(x=>x.k==='wall'))h=t(selWall()?'Drag the wall or use the arrow keys to move it. Drag a round handle to change its length.':'Drag one of the selected walls or use the arrow keys to move them together.');
   else if(tool==='select'&&sel.length)h=t('Drag or use the arrow keys to move what is selected. Shift+arrow moves 10 steps.');
-  else if(tool==='select')h=ct('Click to select · Shift+click adds · drag a box for several · drag to move · click an area to name the room','Tap to select · drag an item to move it · drag empty space to move the view · pinch to zoom · tap an area to name the room');
+  else if(tool==='select')h=ct('Click to select · Shift+click adds · drag a box for several · drag to move · hold and drag to move the view · click an area to name the room','Tap to select · drag an item to move it · drag empty space to move the view · pinch to zoom · tap an area to name the room');
   else if(tool==='wall')h=chain?ct('Click the next corner, or enter a length. Click the start point to close the room. Shift = any angle.','Tap the next corner, or enter a length. Tap the start point to close the room.'):ct('Click to start drawing walls.','Tap to start drawing walls.');
   else if(stOp)h=ct('Point the way the stairs go, then click or press Place.','Point the way the stairs go, then tap or press Place.');
   else if(op)h=op.dragging?t('Drag along the wall to adjust the start, then let go.'):ct('Move along the wall and click, or enter a width.','Move along the wall and tap, or enter a width.')+(tool==='door'?t(' The door opens to the side you point at.'):tool==='stairs'?t(' The stairs go to the side you point at.'):'');
@@ -1609,7 +1609,11 @@ function selectDown(e){const touch=e.pointerType!=='mouse';
     else{if(i<0||sel.length>1)sel=[hit];if(hit.k!=='wall'&&!readOnly)moveOp={hit,start:{x:mouse.x,y:mouse.y},orig:JSON.parse(JSON.stringify(it||st)),moved:false}}
     renderProps();draw();return}
   if(touch){if(!add&&sel.length){sel=[];renderProps()}pan={sx:mouse.sx,sy:mouse.sy,ox:view.ox,oy:view.oy,tap:true};draw();return}
-  band={x0:mouse.x,y0:mouse.y,sx:mouse.sx,sy:mouse.sy,shift:e.shiftKey};draw()}
+  /* press and drag draws a selection box; press and hold first, and the hand moves the view instead */
+  band={x0:mouse.x,y0:mouse.y,sx:mouse.sx,sy:mouse.sy,shift:e.shiftKey};const b0=band;clearTimeout(holdT);
+  holdT=setTimeout(()=>{if(band!==b0||Math.hypot(mouse.sx-b0.sx,mouse.sy-b0.sy)>=4)return;band=null;
+    pan={sx:mouse.sx,sy:mouse.sy,ox:view.ox,oy:view.oy};cv.style.cursor='grabbing';draw()},HOLD_MS);draw()}
+let holdT=0;const HOLD_MS=300;
 function doMove(){const dx=mouse.x-moveOp.start.x,dy=mouse.y-moveOp.start.y;
   if(!moveOp.moved){if(Math.hypot(dx,dy)*view.s<4)return;snap();moveOp.moved=true}
   const O=moveOp.orig;
@@ -1634,7 +1638,7 @@ cv.addEventListener('pointermove',e=>{if(!loc)return;if(ptrs.has(e.pointerId))pt
   else if(wallDrag){doWallDrag();if(wallDrag.moved)cv.style.cursor='grabbing'}
   else if(op&&op.dragging){const w=wallById(op.wall);if(w){const l=wInfo(w).l;op.t0=Math.max(0,Math.min(l,r10(proj(w,mouse).t)))}}
   draw()});
-function endPointer(e,cancel){ptrs.delete(e.pointerId);if(!loc)return;
+function endPointer(e,cancel){ptrs.delete(e.pointerId);clearTimeout(holdT);if(!loc)return;
   if(pinch){if(ptrs.size<2)pinch=null;touchPending=false;if(!ptrs.size)updateUI();draw();return}
   if(ptrs.size)return;
   if(!cancel&&e.pointerType!=='mouse')setMouse(e);

@@ -88,6 +88,7 @@ Click on a wall where the item should start. Keep the button down and drag to ad
 ### Moving and changing
 
 - **Select:** click an item. Shift+click adds to the selection, and dragging a box selects everything inside it.
+- **Move the view:** with Select, press and hold on empty space (also inside a room) until the pointer becomes a hand, then drag.
 - **Move a wall:** drag it, or use the arrow keys. Only the selected wall moves. Where it rests on a shared wall, it slides along that wall, so the neighbouring room stays as it is.
 - **Change a wall's length:** drag the round handles at its ends.
 - **Arrow keys** move the selection 1 unit at a time (1 mm in mm, otherwise 1 cm). Shift+arrow moves 10 units.
@@ -100,7 +101,7 @@ Under **Measurements**, choose **Inside** and/or **Outside**, then **Overall**, 
 
 | Action | Mouse / keyboard | Touch |
 |---|---|---|
-| Move the view | Space + drag, right-drag, two-finger scroll | One or two fingers |
+| Move the view | Press and hold + drag (Select), Space + drag, right-drag, two-finger scroll | One or two fingers |
 | Zoom | Ctrl + scroll, pinch, + and − | Pinch |
 | Exact length or width | Type the number + Enter | Box at the bottom of the plan |
 | Stop drawing / cancel | Esc | Finish / Cancel |
