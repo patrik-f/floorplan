@@ -329,10 +329,10 @@ Every `.floorplan.json` file in a folder called **`floorplans`**, next to the ap
 ```
 index.html            the app
 floorplans/
-  My house.floorplan.json
-  Hytta.floorplan.json
+  My Home.floorplan.json
+  Cabin.floorplan.json
 ```
-- **On a website (for example GitHub Pages):** put the `.floorplan.json` files in the `floorplans` folder. On GitHub Pages the app finds them by itself (public repositories). On other web hosts it finds them when the server shows a listing of the `floorplans` folder, or you can add a file `floorplans/locations.json` that lists them: `["My house.floorplan.json", "Hytta.floorplan.json"]`. The app cannot change files on a website: **Save** keeps your changes in the browser, and the text under Save says when the folder file is older.
+- **On a website (for example GitHub Pages):** put the `.floorplan.json` files in the `floorplans` folder. On GitHub Pages the app finds them by itself (public repositories). On other web hosts it finds them when the server shows a listing of the `floorplans` folder, or you can add a file `floorplans/locations.json` that lists them: `["My Home.floorplan.json", "Cabin.floorplan.json"]`. The app cannot change files on a website: **Save** keeps your changes in the browser, and the text under Save says when the folder file is older.
 - **On your computer:** browsers do not let a page read its own folder when the HTML file is opened directly. In Chrome or Edge, use **Connect a folder** (under Save) and choose either the app's folder or the `floorplans` folder itself – if the folder you choose contains a `floorplans` folder, that one is used. The files are listed, and **Save** writes straight to the `.floorplan.json` file. New properties and opened property files become new files in the folder. The browser remembers the folder; after a restart it may ask you to **Reconnect folder**. Safari and Firefox cannot connect folders – there you can run a small local web server in the app's folder instead (in Terminal: `python3 -m http.server`, then open `http://localhost:8000/`), and the files in `floorplans` are found automatically.
 - **Properties from the folder open read only**, so they cannot be changed by mistake. The plan shows a **Read only** badge, and only Select works. Click **Unlock** (on the plan or in the menu) and confirm to edit it. A property stays unlocked until the app is reloaded.
 - Renaming a property does not rename its file. Deleting a property in a connected folder also deletes its file.
@@ -451,10 +451,10 @@ Hver `.floorplan.json`-fil i en mappe som heter **`floorplans`**, ved siden av a
 ```
 index.html            appen
 floorplans/
-  Huset.floorplan.json
-  Hytta.floorplan.json
+  My Home.floorplan.json
+  Cabin.floorplan.json
 ```
-- **På et nettsted (for eksempel GitHub Pages):** legg `.floorplan.json`-filene i mappen `floorplans`. På GitHub Pages finner appen dem selv (offentlige repositorier). På andre nettsteder finner den dem når serveren viser en mappeliste for `floorplans`, eller du kan legge til en fil `floorplans/locations.json` som lister dem opp: `["Huset.floorplan.json", "Hytta.floorplan.json"]`. Appen kan ikke endre filer på et nettsted: **Lagre** beholder endringene i nettleseren, og teksten under Lagre sier fra når filen i mappen er eldre.
+- **På et nettsted (for eksempel GitHub Pages):** legg `.floorplan.json`-filene i mappen `floorplans`. På GitHub Pages finner appen dem selv (offentlige repositorier). På andre nettsteder finner den dem når serveren viser en mappeliste for `floorplans`, eller du kan legge til en fil `floorplans/locations.json` som lister dem opp: `["My Home.floorplan.json", "Cabin.floorplan.json"]`. Appen kan ikke endre filer på et nettsted: **Lagre** beholder endringene i nettleseren, og teksten under Lagre sier fra når filen i mappen er eldre.
 - **På datamaskinen:** nettlesere lar ikke en side lese sin egen mappe når HTML-filen åpnes direkte. I Chrome eller Edge bruker du **Koble til en mappe** (under Lagre) og velger enten appens mappe eller selve `floorplans`-mappen – inneholder mappen du velger en `floorplans`-mappe, brukes den. Filene vises i listen, og **Lagre** skriver rett til `.floorplan.json`-filen. Nye eiendommer og åpnede eiendomsfiler blir nye filer i mappen. Nettleseren husker mappen; etter en omstart kan den be deg om å **Koble til mappen igjen**. Safari og Firefox kan ikke koble til mapper – der kan du i stedet kjøre en liten lokal webserver i appens mappe (i Terminal: `python3 -m http.server`, og åpne `http://localhost:8000/`), så finnes filene i `floorplans` automatisk.
 - **Eiendommer fra mappen åpnes skrivebeskyttet**, så de ikke endres ved et uhell. Tegningen viser merket **Skrivebeskyttet**, og bare Velg virker. Klikk **Lås opp** (på tegningen eller i menyen) og bekreft for å redigere. Eiendommen er låst opp til appen lastes på nytt.
 - Å gi en eiendom nytt navn endrer ikke filnavnet. Sletter du en eiendom i en tilkoblet mappe, slettes også filen.

@@ -29,7 +29,7 @@ The whole app is one HTML file with no build step, no server code and no depende
 In public repositories, the app finds the `.floorplan.json` files by itself through the GitHub API. You can also list them in a `floorplans/locations.json` file:
 
 ```json
-["My house.floorplan.json", "Hytta.floorplan.json"]
+["My Home.floorplan.json", "Cabin.floorplan.json"]
 ```
 
 A website can't be written to, so changes to these properties are saved in your browser. The app tells you when the file in the folder is older than your saved copy. To update the file, use **Download property file** and commit it to the `floorplans` folder.
@@ -56,8 +56,8 @@ To work with plan files in a folder:
 index.html                     the app
 README.md
 floorplans/
-  My house.floorplan.json      your plans (optional)
-  Hytta.floorplan.json
+  My Home.floorplan.json       your plans (optional)
+  Cabin.floorplan.json
   locations.json               optional list of the plan files
 ```
 
