@@ -15,24 +15,24 @@ The whole app is one HTML file with no build step, no server code and no depende
 - **Units:** mm, cm or m, with a switch to hide the unit labels. The text size scales with zoom.
 - **Download image:** PNG plans with a title block, for the whole property, one floor or one room.
 - **Explicit Save / Discard changes:** nothing is saved behind your back, and unsaved work can be restored after a crash.
-- **Plan files:** each property is a `.floorplan.json` file. Files placed next to the app are loaded automatically and open read-only.
+- **Plan files:** each property is a `.floorplan.json` file. Files in the `floorplans` folder next to the app are loaded automatically and open read-only.
 
 ## Getting started
 
 ### On GitHub Pages
 
 1. Put `index.html` (and this README) in a repository.
-2. Optionally add your plans as `.floorplan.json` files in the same folder.
+2. Optionally add your plans as `.floorplan.json` files in a folder called `floorplans`.
 3. In the repository, open **Settings → Pages**, choose **Deploy from a branch**, pick your branch and the `/ (root)` folder, and save.
 4. Open `https://<your-user>.github.io/<repository>/`.
 
-In public repositories, the app finds the `.floorplan.json` files by itself through the GitHub API. You can also list them in a `locations.json` file:
+In public repositories, the app finds the `.floorplan.json` files by itself through the GitHub API. You can also list them in a `floorplans/locations.json` file:
 
 ```json
 ["My house.floorplan.json", "Hytta.floorplan.json"]
 ```
 
-A website can't be written to, so changes to these properties are saved in your browser. The app tells you when the file in the folder is older than your saved copy. To update the file, use **Download property file** and commit it to the repository.
+A website can't be written to, so changes to these properties are saved in your browser. The app tells you when the file in the folder is older than your saved copy. To update the file, use **Download property file** and commit it to the `floorplans` folder.
 
 > Note: a GitHub Pages site is public, even when the repository is private (unless you have GitHub Enterprise Cloud). Don't publish plans you want to keep private.
 
@@ -42,24 +42,23 @@ Open the HTML file directly in a browser. Properties you create are stored in th
 
 To work with plan files in a folder:
 
-- **Chrome or Edge:** click **Connect a folder** (under Save) and choose the folder once. **Save** then writes straight to the `.floorplan.json` files.
-- **Safari or Firefox:** run a small web server in the folder and open the app through it:
+- **Chrome or Edge:** click **Connect a folder** (under Save) and choose the app's folder or the `floorplans` folder itself, once. **Save** then writes straight to the `.floorplan.json` files in `floorplans`.
+- **Safari or Firefox:** run a small web server in the app's folder and open the app through it. The plan files in `floorplans` are found automatically.
 
   ```sh
   python3 -m http.server
-  # then open http://localhost:8000/Floorplan.html
+  # then open http://localhost:8000/
   ```
-
-  Name the app file something other than `index.html` (for example `Floorplan.html`) so the server shows a folder listing, or add a `locations.json` list. Either way, the plan files are found automatically.
 
 ### Repository layout
 
 ```
-index.html                   the app
+index.html                     the app
 README.md
-locations.json               optional list of plan files
-My house.floorplan.json      optional plans
-Hytta.floorplan.json
+floorplans/
+  My house.floorplan.json      your plans (optional)
+  Hytta.floorplan.json
+  locations.json               optional list of the plan files
 ```
 
 ## Quick guide

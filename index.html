@@ -166,7 +166,7 @@ body.collapsed #bMenu{display:inline-grid}
 .note{color:var(--muted);font-size:13px;margin:14px 0 0;line-height:1.5}
 .help{max-height:62vh;overflow:auto;line-height:1.55;font-size:14.5px;padding-right:8px}
 .help h2{font-size:16.5px;margin:20px 0 6px}.help h3{font-size:15px;margin:14px 0 4px}
-.help code{background:var(--blue2);padding:1px 5px;border-radius:4px}
+.help code{background:var(--blue2);padding:1px 5px;border-radius:4px}.help pre{background:var(--blue2);padding:10px 12px;border-radius:8px;font-size:12.5px;line-height:1.5;overflow-x:auto;margin:8px 0 10px}
 .help ul,.help ol{padding-left:22px;margin:6px 0}
 .help table{border-collapse:collapse;margin:8px 0;font-size:13.5px}.help td,.help th{border-bottom:1px solid var(--line);padding:5px 10px 5px 0;text-align:left;vertical-align:top}
 .opts{display:flex;flex-direction:column;gap:8px}
@@ -325,9 +325,15 @@ Floorplan draws simple 2D floor plans seen from above, with real measurements. D
 - When the app is opened from claude.ai, saved properties follow your Claude account. When the file is opened on its own (on your Mac or from a website), properties are stored in that browser only – use **Download property file** to move a property to another device and **Open property file** there.
 
 ## Properties in a folder
-Every `.floorplan.json` file in the same folder as the app shows up as a property in the list. The list then has two groups: the files in the folder, and the properties saved in the browser (or your Claude account).
-- **On a website (for example GitHub Pages):** put the `.floorplan.json` files next to `index.html`. On GitHub Pages the app finds them by itself (public repositories). On other web hosts it finds them when the server shows a folder listing (this only happens when the app file is not called `index.html`), or you can add a file called `locations.json` that lists them: `["My house.floorplan.json", "Hytta.floorplan.json"]`. The app cannot change files on a website: **Save** keeps your changes in the browser, and the text under Save says when the folder file is older.
-- **On your computer:** browsers do not let a page read its own folder when the HTML file is opened directly. In Chrome or Edge, use **Connect a folder** (under Save) and choose the folder once. The files are listed, and **Save** writes straight to the `.floorplan.json` file. New properties and opened property files become new files in the folder. The browser remembers the folder; after a restart it may ask you to **Reconnect folder**. Safari and Firefox cannot connect folders – there you can run a small local web server in the folder instead (in Terminal: `python3 -m http.server`, then open `http://localhost:8000/Floorplan.html`). Name the app file something other than `index.html` (for example `Floorplan.html`), or add a `locations.json` list, and the files are found automatically.
+Every `.floorplan.json` file in a folder called **`floorplans`**, next to the app, shows up as a property in the list. The list then has two groups: the files in the folder, and the properties saved in the browser (or your Claude account).
+```
+index.html            the app
+floorplans/
+  My house.floorplan.json
+  Hytta.floorplan.json
+```
+- **On a website (for example GitHub Pages):** put the `.floorplan.json` files in the `floorplans` folder. On GitHub Pages the app finds them by itself (public repositories). On other web hosts it finds them when the server shows a listing of the `floorplans` folder, or you can add a file `floorplans/locations.json` that lists them: `["My house.floorplan.json", "Hytta.floorplan.json"]`. The app cannot change files on a website: **Save** keeps your changes in the browser, and the text under Save says when the folder file is older.
+- **On your computer:** browsers do not let a page read its own folder when the HTML file is opened directly. In Chrome or Edge, use **Connect a folder** (under Save) and choose either the app's folder or the `floorplans` folder itself – if the folder you choose contains a `floorplans` folder, that one is used. The files are listed, and **Save** writes straight to the `.floorplan.json` file. New properties and opened property files become new files in the folder. The browser remembers the folder; after a restart it may ask you to **Reconnect folder**. Safari and Firefox cannot connect folders – there you can run a small local web server in the app's folder instead (in Terminal: `python3 -m http.server`, then open `http://localhost:8000/`), and the files in `floorplans` are found automatically.
 - **Properties from the folder open read only**, so they cannot be changed by mistake. The plan shows a **Read only** badge, and only Select works. Click **Unlock** (on the plan or in the menu) and confirm to edit it. A property stays unlocked until the app is reloaded.
 - Renaming a property does not rename its file. Deleting a property in a connected folder also deletes its file.
 - When the same property exists both as a file and in the browser, the newest version is opened.
@@ -441,9 +447,15 @@ Floorplan tegner enkle 2D-plantegninger sett ovenfra, med ekte mål. Tegn byggen
 - Når appen åpnes fra claude.ai, følger lagrede eiendommer Claude-kontoen din. Når filen åpnes for seg selv (på Mac-en eller fra et nettsted), lagres eiendommene bare i den nettleseren – bruk **Last ned eiendomsfil** for å flytte en eiendom til en annen enhet og **Åpne eiendomsfil** der.
 
 ## Eiendommer i en mappe
-Hver `.floorplan.json`-fil i samme mappe som appen vises som en eiendom i listen. Listen får da to grupper: filene i mappen, og eiendommene som er lagret i nettleseren (eller Claude-kontoen).
-- **På et nettsted (for eksempel GitHub Pages):** legg `.floorplan.json`-filene ved siden av `index.html`. På GitHub Pages finner appen dem selv (offentlige repositorier). På andre nettsteder finner den dem når serveren viser en mappeliste (det skjer bare når appfilen ikke heter `index.html`), eller du kan legge til en fil som heter `locations.json` og lister dem opp: `["Huset.floorplan.json", "Hytta.floorplan.json"]`. Appen kan ikke endre filer på et nettsted: **Lagre** beholder endringene i nettleseren, og teksten under Lagre sier fra når filen i mappen er eldre.
-- **På datamaskinen:** nettlesere lar ikke en side lese sin egen mappe når HTML-filen åpnes direkte. I Chrome eller Edge bruker du **Koble til en mappe** (under Lagre) og velger mappen én gang. Filene vises i listen, og **Lagre** skriver rett til `.floorplan.json`-filen. Nye eiendommer og åpnede eiendomsfiler blir nye filer i mappen. Nettleseren husker mappen; etter en omstart kan den be deg om å **Koble til mappen igjen**. Safari og Firefox kan ikke koble til mapper – der kan du i stedet kjøre en liten lokal webserver i mappen (i Terminal: `python3 -m http.server`, og åpne `http://localhost:8000/Floorplan.html`). Gi appfilen et annet navn enn `index.html` (for eksempel `Floorplan.html`), eller legg til en `locations.json`-liste, så finnes filene automatisk.
+Hver `.floorplan.json`-fil i en mappe som heter **`floorplans`**, ved siden av appen, vises som en eiendom i listen. Listen får da to grupper: filene i mappen, og eiendommene som er lagret i nettleseren (eller Claude-kontoen).
+```
+index.html            appen
+floorplans/
+  Huset.floorplan.json
+  Hytta.floorplan.json
+```
+- **På et nettsted (for eksempel GitHub Pages):** legg `.floorplan.json`-filene i mappen `floorplans`. På GitHub Pages finner appen dem selv (offentlige repositorier). På andre nettsteder finner den dem når serveren viser en mappeliste for `floorplans`, eller du kan legge til en fil `floorplans/locations.json` som lister dem opp: `["Huset.floorplan.json", "Hytta.floorplan.json"]`. Appen kan ikke endre filer på et nettsted: **Lagre** beholder endringene i nettleseren, og teksten under Lagre sier fra når filen i mappen er eldre.
+- **På datamaskinen:** nettlesere lar ikke en side lese sin egen mappe når HTML-filen åpnes direkte. I Chrome eller Edge bruker du **Koble til en mappe** (under Lagre) og velger enten appens mappe eller selve `floorplans`-mappen – inneholder mappen du velger en `floorplans`-mappe, brukes den. Filene vises i listen, og **Lagre** skriver rett til `.floorplan.json`-filen. Nye eiendommer og åpnede eiendomsfiler blir nye filer i mappen. Nettleseren husker mappen; etter en omstart kan den be deg om å **Koble til mappen igjen**. Safari og Firefox kan ikke koble til mapper – der kan du i stedet kjøre en liten lokal webserver i appens mappe (i Terminal: `python3 -m http.server`, og åpne `http://localhost:8000/`), så finnes filene i `floorplans` automatisk.
 - **Eiendommer fra mappen åpnes skrivebeskyttet**, så de ikke endres ved et uhell. Tegningen viser merket **Skrivebeskyttet**, og bare Velg virker. Klikk **Lås opp** (på tegningen eller i menyen) og bekreft for å redigere. Eiendommen er låst opp til appen lastes på nytt.
 - Å gi en eiendom nytt navn endrer ikke filnavnet. Sletter du en eiendom i en tilkoblet mappe, slettes også filen.
 - Finnes samme eiendom både som fil og i nettleseren, åpnes den nyeste versjonen.
@@ -738,8 +750,8 @@ function guardUnsaved(next,onStay){if(!dirty){next();return}
      {label:t('Save'),primary:true,onClick:async()=>{if(await saveNow())next();else if(onStay)onStay()}}],onStay)}
 
 /* ---------- locations stored as .floorplan.json files in the app's folder ---------- */
-const FILE_RE=/\.floorplan\.json$/i;
-const folder={files:[],handle:null,writable:false,needsPermission:false,source:''};   /* files: {name,loc,time,entry?} */
+const FILE_RE=/\.floorplan\.json$/i,SUB='floorplans';   /* plan files live in a 'floorplans' folder next to the app */
+const folder={files:[],handle:null,pick:null,writable:false,needsPermission:false,source:''};   /* files: {name,loc,time,entry?} */
 const canPick='showDirectoryPicker' in window&&window.self===window.top;
 function fileLoc(name,raw,time){if(!raw||typeof raw!=='object')return null;if(!raw.id)raw.id='file-'+name.replace(FILE_RE,'').replace(/[^\p{L}\p{N}]+/gu,'-').toLowerCase();
   if(!raw.name)raw.name=name.replace(FILE_RE,'');try{const l=migrate(raw);return{name,loc:l,time:Math.max(+raw.updated||0,time||0)}}catch(e){return null}}
@@ -748,23 +760,25 @@ async function githubNames(){const h=location.hostname.toLowerCase();if(!h.endsW
   const owner=h.split('.')[0],parts=location.pathname.split('/').filter(Boolean);if(parts.length&&parts[parts.length-1].includes('.'))parts.pop();
   let repo=h,dir=parts;if(parts.length){const r=await fetch('https://api.github.com/repos/'+owner+'/'+parts[0]).catch(()=>null);if(r&&r.ok){repo=parts[0];dir=parts.slice(1)}}
   const base='https://api.github.com/repos/'+owner+'/'+repo+'/contents/';
-  for(const [p,q] of [[dir.join('/'),''],[dir.join('/'),'?ref=gh-pages'],[['docs',...dir].join('/'),'']]){
+  for(const [p,q] of [[[...dir,SUB].join('/'),''],[[...dir,SUB].join('/'),'?ref=gh-pages'],[['docs',...dir,SUB].join('/'),'']]){
     try{const r=await fetch(base+p+q,{headers:{Accept:'application/vnd.github+json'}});if(!r.ok)continue;const j=await r.json();
       if(Array.isArray(j)){const n=j.filter(x=>x.type==='file'&&FILE_RE.test(x.name)).map(x=>x.name);if(n.length)return n}}catch(e){}}
   return null}
 async function discoverWeb(){if(!/^https?:$/.test(location.protocol))return[];let names=null;
-  try{const r=await fetch('locations.json',{cache:'no-store'});if(r.ok){const j=await r.json();names=(Array.isArray(j)?j:(j.files||[])).filter(n=>typeof n==='string'&&FILE_RE.test(n))}}catch(e){}
+  try{const r=await fetch(SUB+'/locations.json',{cache:'no-store'});if(r.ok){const j=await r.json();names=(Array.isArray(j)?j:(j.files||[])).filter(n=>typeof n==='string'&&FILE_RE.test(n))}}catch(e){}
   if(!names||!names.length)try{names=await githubNames()}catch(e){}
-  if(!names||!names.length)try{const r=await fetch('./',{cache:'no-store'});if(r.ok&&/html/i.test(r.headers.get('content-type')||'')){const t=await r.text();
+  if(!names||!names.length)try{const r=await fetch(SUB+'/',{cache:'no-store'});if(r.ok&&/html/i.test(r.headers.get('content-type')||'')){const t=await r.text();
     names=[...t.matchAll(/href\s*=\s*["']([^"'?#]+?\.floorplan\.json)["']/gi)].map(m=>{try{return decodeURIComponent(m[1].split('/').pop())}catch(e){return m[1].split('/').pop()}})}}catch(e){}
-  const out=[];for(const n of [...new Set(names||[])]){try{const r=await fetch(encodeURIComponent(n),{cache:'no-store'});if(!r.ok)continue;
+  const out=[];for(const n of [...new Set(names||[])]){try{const r=await fetch(SUB+'/'+encodeURIComponent(n),{cache:'no-store'});if(!r.ok)continue;
     const lm=Date.parse(r.headers.get('last-modified')||'')||0,f=fileLoc(n,await r.json(),lm);if(f)out.push(f)}catch(e){}}
   return out}
 async function readHandle(){const out=[];for await(const [name,entry] of folder.handle.entries()){if(entry.kind!=='file'||!FILE_RE.test(name))continue;
   try{const file=await entry.getFile(),f=fileLoc(name,JSON.parse(await file.text()),file.lastModified);if(f){f.entry=entry;out.push(f)}}catch(e){}}return out}
 async function scanFolder(){let files=[];folder.source='';
-  if(folder.handle){let p='denied';try{p=await folder.handle.queryPermission({mode:'readwrite'})}catch(e){}
-    folder.needsPermission=p!=='granted';folder.writable=p==='granted';if(folder.writable){files=await readHandle();folder.source='handle'}}
+  if(folder.pick){let p='denied';try{p=await folder.pick.queryPermission({mode:'readwrite'})}catch(e){}folder.handle=folder.pick;
+    folder.needsPermission=p!=='granted';folder.writable=p==='granted';
+    /* the chosen folder may be the app's folder: then its 'floorplans' folder is used */
+    if(folder.writable){try{folder.handle=await folder.pick.getDirectoryHandle(SUB)}catch(e){}files=await readHandle();folder.source='handle'}}
   if(!folder.source){files=await discoverWeb();if(files.length)folder.source='web'}
   folder.files=dedupe(files);renderFolderInfo()}
 const fileFor=id=>folder.files.find(f=>f.loc.id===id)||null;
@@ -788,9 +802,9 @@ async function removeFromFolder(id){const f=fileFor(id);if(f&&f.entry&&folder.wr
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('floorplan',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function idbGet(k){try{const d=await idb();return await new Promise(res=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})}catch(e){return null}}
 async function idbSet(k,v){try{const d=await idb();await new Promise(res=>{const t=d.transaction('kv','readwrite');v==null?t.objectStore('kv').delete(k):t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=res})}catch(e){}}
-async function connectFolder(){try{folder.handle=await window.showDirectoryPicker({id:'floorplan',mode:'readwrite'})}catch(e){return}
-  await idbSet('folder',folder.handle);await scanFolder();await afterFolderChange(true)}
-async function reconnectFolder(){try{const p=await folder.handle.requestPermission({mode:'readwrite'});if(p!=='granted'){flash(t('The folder was not allowed'));return}}catch(e){return}
+async function connectFolder(){try{folder.pick=folder.handle=await window.showDirectoryPicker({id:'floorplan',mode:'readwrite'})}catch(e){return}
+  await idbSet('folder',folder.pick);await scanFolder();await afterFolderChange(true)}
+async function reconnectFolder(){try{const p=await folder.pick.requestPermission({mode:'readwrite'});if(p!=='granted'){flash(t('The folder was not allowed'));return}}catch(e){return}
   await scanFolder();await afterFolderChange(false)}
 async function afterFolderChange(offerCopy){await refreshLocList();computeReadOnly();renderAll();
   flash(folder.files.length?(folder.files.length===1?t('1 property found in "{0}"',folder.handle.name):t('{0} properties found in "{1}"',folder.files.length,folder.handle.name)):t('No .floorplan.json files in "{0}" yet',folder.handle.name));
@@ -798,7 +812,7 @@ async function afterFolderChange(offerCopy){await refreshLocList();computeReadOn
     [{label:t('Not now')},{label:t('Save it in the folder'),primary:true,onClick:async()=>{try{await writeToFolder(loc);flash(t('Saved in the folder'));refreshLocList();updateSaveUI()}catch(e){flash(t('Could not write to the folder'))}}}]);
   else if(loc&&fileFor(loc.id)&&!dirty){const l=await loadAny(loc.id);if(l&&JSON.stringify(l.floors)!==JSON.stringify(loc.floors))await openLocation(l)}
   updateSaveUI()}
-async function disconnectFolder(){folder.handle=null;folder.writable=false;folder.needsPermission=false;await idbSet('folder',null);await scanFolder();await refreshLocList();computeReadOnly();renderAll();updateSaveUI();flash(t('Folder disconnected'))}
+async function disconnectFolder(){folder.handle=folder.pick=null;folder.writable=false;folder.needsPermission=false;await idbSet('folder',null);await scanFolder();await refreshLocList();computeReadOnly();renderAll();updateSaveUI();flash(t('Folder disconnected'))}
 function renderFolderInfo(){const el=$('folderInfo');if(!el)return;el.textContent='';
   if(folder.handle){const row=addEl(el,'div',{className:'frow'});row.appendChild(ic('folder'));
     if(folder.needsPermission){addEl(row,'span',{textContent:t('Folder "{0}" needs your permission',folder.handle.name)});btn(el,t('Reconnect folder'),'folder','btn ghost',reconnectFolder);btn(el,t('Disconnect'),'','btn ghost',disconnectFolder);return}
@@ -1458,9 +1472,12 @@ $('bDelLoc').onclick=()=>{const f=fileFor(loc.id),webFile=f&&!f.entry;
 /* help */
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inl=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>');
-function renderMD(md){const out=[];let list=null,table=false,para=[];
+function renderMD(md){const out=[];let list=null,table=false,para=[],code=null;
+  const escH=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   const flush=()=>{if(para.length){out.push('<p>'+inl(para.join(' '))+'</p>');para=[]}if(list){out.push('</'+list+'>');list=null}if(table){out.push('</table>');table=false}};
   for(const raw of md.split('\n')){const l=raw.trimEnd();let m;
+    if(/^\s*```/.test(l)){if(code){out.push('<pre>'+code.map(escH).join('\n')+'</pre>');code=null}else{flush();code=[]}continue}
+    if(code){code.push(raw.replace(/\s+$/,''));continue}
     if(!l.trim()){flush();continue}
     if((m=l.match(/^(#{1,3})\s+(.*)/))){flush();out.push(`<h${m[1].length}>${inl(m[2])}</h${m[1].length}>`);continue}
     if((m=l.match(/^\s*[-*]\s+(.*)/))||(m=l.match(/^\s*\d+\.\s+(.*)/))){const t=/^\s*\d/.test(l)?'ol':'ul';if(list!==t){flush();out.push('<'+t+'>');list=t}out.push('<li>'+inl(m[1])+'</li>');continue}
@@ -1674,7 +1691,7 @@ async function start(){
   if(window.claude&&window.claude.use){try{[db,user,dl]=await Promise.all([window.claude.use('db'),window.claude.use('user'),window.claude.use('downloads')])}catch(e){}}
   if(db&&user){try{const id=await user.id();if(id){store.db=db;store.uid=id;store.mode='db'}}catch(e){}}
   try{await store.list()}catch(e){store.mode='local'}
-  if(canPick){const h=await idbGet('folder');if(h)folder.handle=h}
+  if(canPick){const h=await idbGet('folder');if(h)folder.pick=folder.handle=h}
   await scanFolder();
   let list=await allLocations();
   if(!list.length){const cand=Object.values(store.lsRead()).map(s=>{try{return migrate(JSON.parse(s))}catch(e){return null}}).filter(Boolean);
