@@ -1,17 +1,17 @@
 # Floorplan
 
-A simple browser app for drawing 2D floor plans with real measurements. Draw your house or cabin once, then use the plan as an overview of rooms, areas and measurements, on screen or as downloaded images.
+A browser app for drawing 2D floor plans with real measurements. Draw your home, cabin or any other building once, then use the plan as an overview of rooms, areas and measurements, on screen or as downloaded images.
 
-The whole app is one HTML file with no build step, no server code and no dependencies. It works on a Mac, from GitHub Pages and on an Android phone, in English or Norwegian (bokmål).
+It runs in any modern browser on computers, tablets and phones, with mouse and keyboard or touch. The whole app is one HTML file with no build step, no server code and no dependencies, so it can be hosted anywhere (for example GitHub Pages) or opened straight from a folder. It's available in English and Norwegian (bokmål).
 
 ## Features
 
-- **Properties and floors:** keep several properties (house, cabin, …), each with any number of floors.
+- **Properties and floors:** keep several properties (home, cabin, office, …), each with any number of floors.
 - **Walls:** room outlines with exact inside lengths, plus walls between rooms and rooms built onto other rooms. Walls snap to 90° and 45°, to corners and to T-junctions.
 - **Windows, doors, passages and stairs** placed in walls, with live distances to corners while placing.
 - **Measurements:** inside and outside, overall and detailed (corner to item, item widths, gaps), room areas and heights, each with its own on/off switch.
 - **Room names** and areas in m².
-- **Editing:** move walls and items by dragging or with the arrow keys, change wall lengths with handles, multi-select, undo and redo.
+- **Editing:** move walls and items by dragging or with the arrow keys, change wall lengths with handles, multi-select with editing of many items at once, undo and redo.
 - **Units:** mm, cm or m, with a switch to hide the unit labels. The text size scales with zoom.
 - **Download image:** PNG plans with a title block, for the whole property, one floor or one room.
 - **Explicit Save / Discard changes:** nothing is saved behind your back, and unsaved work can be restored after a crash.
@@ -88,6 +88,7 @@ Click on a wall where the item should start. Keep the button down and drag to ad
 ### Moving and changing
 
 - **Select:** click an item. Shift+click adds to the selection, and dragging a box selects everything inside it.
+- **Edit many at once:** with several items selected, changing a field changes all of them. Shift+click a tool button (or press Shift + its letter) to keep only that kind, for example Shift+click **Wall** to change the thickness of all selected walls.
 - **Move the view:** with Select, press and hold on empty space (also inside a room) until the pointer becomes a hand, then drag.
 - **Move a wall:** drag it, or use the arrow keys. Only the selected wall moves. Where it rests on a shared wall, it slides along that wall, so the neighbouring room stays as it is.
 - **Change a wall's length:** drag the round handles at its ends.
@@ -107,7 +108,8 @@ Under **Measurements**, choose **Inside** and/or **Outside**, then **Overall**, 
 | Stop drawing / cancel | Esc | Finish / Cancel |
 | Undo / redo | Ctrl/Cmd + Z, Ctrl/Cmd + Shift + Z | Buttons in the top-right |
 | Save | Ctrl/Cmd + S | Save in the menu |
-| Tools | S W N D P T (Select, Wall, Window, Door, Passage, Stairs) | Bottom bar |
+| Tools | S W V D P T (Select, Wall, Window, Door, Passage, Stairs) | Bottom bar |
+| Keep one kind in the selection | Shift+click a tool button, or Shift + its letter | – |
 | Delete selected | Delete / Backspace | Delete in the settings |
 | Nudge selected | Arrow keys (Shift = 10 units) | Drag |
 

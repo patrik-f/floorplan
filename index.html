@@ -313,7 +313,7 @@ Floorplan draws simple 2D floor plans seen from above, with real measurements. D
 ## The screen
 - **Menu (left):** property, Save / Discard changes, floors, tools, the settings of the selected item, which measurements to show, units, language and files. **Hide menu** (the panel icon at the top) gives the plan the whole window; the menu button on the plan brings it back.
 - **Plan:** the title in the top-left shows the property, the floor, the number of rooms and the total area. Undo, redo, zoom and **Fit the floor in view** are in the top-right. A scale bar is in the bottom-right.
-- **On a phone:** the menu opens from the menu button, the tools sit in a bar at the bottom, and the settings of the selected item appear just above them.
+- **On a phone or small tablet:** the menu opens from the menu button, the tools sit in a bar at the bottom, and the settings of the selected item appear just above them.
 - **Display** (in the menu): grid on or off, **Show units** (turn it off to show `1200` instead of `1200 mm` on the plan), units, text size and language (**English** or **Norsk**).
 
 ## Saving your work
@@ -322,7 +322,7 @@ Floorplan draws simple 2D floor plans seen from above, with real measurements. D
 - If you switch property with unsaved changes, you are asked whether to save them first.
 - If the app is closed with unsaved changes, it offers to restore them the next time the property is opened (on the same device and browser).
 - Which measurements are shown, the units, the language, the floor shown and the tool settings are remembered by themselves; they are not "changes".
-- When the app is opened from claude.ai, saved properties follow your Claude account. When the file is opened on its own (on your Mac or from a website), properties are stored in that browser only – use **Download property file** to move a property to another device and **Open property file** there.
+- When the app is opened from claude.ai, saved properties follow your Claude account. When the file is opened on its own (from your computer or a website), properties are stored in that browser only – use **Download property file** to move a property to another device and **Open property file** there.
 
 ## Properties in a folder
 Every `.floorplan.json` file in a folder called **`floorplans`**, next to the app, shows up as a property in the list. The list then has two groups: the files in the folder, and the properties saved in the browser (or your Claude account).
@@ -374,6 +374,7 @@ Stairs show *where* the stairs are. They are drawn as a few steps that fade out 
 ## Selecting, changing and moving
 - Use **Select**, then click an item. **Shift**+click adds or removes items. Drag a box over empty space to select everything fully inside it. **Press and hold** on empty space (also inside a room) until the pointer turns into a hand, then drag to move the view. On a phone, turn on **Select several** and tap the items.
 - The settings panel shows the measurements of what is selected. With several items selected, changing a field changes all of them, for example the height of all selected windows. A field marked *mixed* has different values.
+- **Edit one kind at a time:** select a mix of items (for example with a box), then **Shift**+click a tool button – or press **Shift** + its letter, such as Shift+W – to keep only that kind in the selection. For example, Shift+click **Wall** to change the thickness or height of all the selected walls at once.
 - Doors have **Swing other way** and **Hinge on other side**. Stairs have **Fade other end** (and **Other side of wall** in a wall).
 - **Delete** (or Backspace) removes everything selected.
 - **Move a wall:** select it, then drag it. Only the selected wall moves – straight in or out (hold **Shift** to move it freely). Walls meeting it at an angle stretch to follow. Where it meets a wall that continues in a straight line (for example a room built onto another), it lets go and slides along the wall it rests on, so the other room stays as it is. Move it back and it joins the corner again; move it past the corner and the wall it rests on is extended to meet it. Windows and doors in it move with it.
@@ -423,7 +424,8 @@ New properties start with these values. Change them with **Default measurements*
 | Stop drawing / cancel | Esc | Finish / Cancel |
 | Undo / redo | Ctrl/Cmd + Z, Ctrl/Cmd + Shift + Z | Undo and redo buttons |
 | Save | Ctrl/Cmd + S | Save in the menu |
-| Tools | S W N D P T (Select, Wall, Window, Door, Passage, Stairs) | Bottom bar |
+| Tools | S W V D P T (Select, Wall, Window, Door, Passage, Stairs) | Bottom bar |
+| Keep one kind in the selection | Shift+click a tool button, or Shift + its letter | – |
 | Delete selected | Delete / Backspace | Delete in the settings |
 | Nudge selected | Arrow keys (Shift = 10 steps) | Drag |
 </script>
@@ -435,7 +437,7 @@ Floorplan tegner enkle 2D-plantegninger sett ovenfra, med ekte mål. Tegn byggen
 ## Skjermen
 - **Menyen (til venstre):** eiendom, Lagre / Forkast endringer, etasjer, verktøy, innstillingene for det valgte elementet, hvilke mål som vises, enheter, språk og filer. **Skjul menyen** (panelikonet øverst) gir tegningen hele vinduet; menyknappen på tegningen henter den fram igjen.
 - **Tegningen:** tittelen øverst til venstre viser eiendommen, etasjen, antall rom og samlet areal. Angre, gjør om, zoom og **Vis hele etasjen** ligger øverst til høyre. En målestokk står nederst til høyre.
-- **På mobil:** menyen åpnes med menyknappen, verktøyene ligger i en linje nederst, og innstillingene for det valgte elementet vises rett over dem.
+- **På mobil eller lite nettbrett:** menyen åpnes med menyknappen, verktøyene ligger i en linje nederst, og innstillingene for det valgte elementet vises rett over dem.
 - **Visning** (i menyen): rutenett av eller på, **Vis enheter** (slå av for å vise `1200` i stedet for `1200 mm` på tegningen), enheter, tekststørrelse og språk (**English** eller **Norsk**).
 
 ## Lagre arbeidet
@@ -444,7 +446,7 @@ Floorplan tegner enkle 2D-plantegninger sett ovenfra, med ekte mål. Tegn byggen
 - Bytter du eiendom med ulagrede endringer, blir du spurt om du vil lagre dem først.
 - Lukkes appen med ulagrede endringer, tilbyr den å gjenopprette dem neste gang eiendommen åpnes (på samme enhet og nettleser).
 - Hvilke mål som vises, enheter, språk, etasjen som vises og verktøyinnstillingene huskes av seg selv; de regnes ikke som «endringer».
-- Når appen åpnes fra claude.ai, følger lagrede eiendommer Claude-kontoen din. Når filen åpnes for seg selv (på Mac-en eller fra et nettsted), lagres eiendommene bare i den nettleseren – bruk **Last ned eiendomsfil** for å flytte en eiendom til en annen enhet og **Åpne eiendomsfil** der.
+- Når appen åpnes fra claude.ai, følger lagrede eiendommer Claude-kontoen din. Når filen åpnes for seg selv (fra datamaskinen eller et nettsted), lagres eiendommene bare i den nettleseren – bruk **Last ned eiendomsfil** for å flytte en eiendom til en annen enhet og **Åpne eiendomsfil** der.
 
 ## Eiendommer i en mappe
 Hver `.floorplan.json`-fil i en mappe som heter **`floorplans`**, ved siden av appen, vises som en eiendom i listen. Listen får da to grupper: filene i mappen, og eiendommene som er lagret i nettleseren (eller Claude-kontoen).
@@ -496,6 +498,7 @@ Trapper viser *hvor* trappen er. De tegnes som noen trinn som toner ut (eller in
 ## Velge, endre og flytte
 - Bruk **Velg** og klikk på et element. **Shift**+klikk legger til eller fjerner elementer. Dra en boks over tom flate for å velge alt som ligger helt innenfor. **Hold inne** på tom flate (også inne i et rom) til pekeren blir en hånd, og dra for å flytte visningen. På mobil slår du på **Velg flere** og trykker på elementene.
 - Innstillingspanelet viser målene til det som er valgt. Når flere elementer er valgt, endrer et felt alle sammen, for eksempel høyden på alle valgte vinduer. Et felt merket *ulike* har forskjellige verdier.
+- **Endre én type om gangen:** velg en blanding av elementer (for eksempel med en boks), og **Shift**+klikk på en verktøyknapp – eller trykk **Shift** + bokstaven, som Shift+W – for å beholde bare den typen i utvalget. Shift+klikk for eksempel på **Vegg** for å endre tykkelse eller høyde på alle valgte vegger samtidig.
 - Dører har **Slå opp andre veien** og **Hengsler på andre siden**. Trapper har **Ton ut i andre enden** (og **Andre siden av veggen** i en vegg).
 - **Slett** (eller Backspace) fjerner alt som er valgt.
 - **Flytte en vegg:** velg den og dra den. Bare den valgte veggen flyttes – rett inn eller ut (hold **Shift** for å flytte fritt). Vegger som møter den i en vinkel, strekkes etter. Der den møter en vegg som fortsetter rett fram (for eksempel et rom bygget inntil et annet), slipper den taket og glir langs veggen den står på, så det andre rommet blir som det er. Flytter du den tilbake, kobles den til hjørnet igjen; flytter du den forbi hjørnet, forlenges veggen den står på, så de møtes. Vinduer og dører i veggen følger med.
@@ -545,7 +548,8 @@ Nye eiendommer starter med disse verdiene. Endre dem med **Standardmål**; det g
 | Stoppe tegning / avbryte | Esc | Ferdig / Avbryt |
 | Angre / gjøre om | Ctrl/Cmd + Z, Ctrl/Cmd + Shift + Z | Angre- og gjør om-knappene |
 | Lagre | Ctrl/Cmd + S | Lagre i menyen |
-| Verktøy | S W N D P T (Velg, Vegg, Vindu, Dør, Åpning, Trapp) | Linjen nederst |
+| Verktøy | S W V D P T (Velg, Vegg, Vindu, Dør, Åpning, Trapp) | Linjen nederst |
+| Beholde én type i utvalget | Shift+klikk på en verktøyknapp, eller Shift + bokstaven | – |
 | Slette valgte | Delete / Backspace | Slett i innstillingene |
 | Finjustere valgte | Piltaster (Shift = 10 steg) | Dra |
 </script>
@@ -578,7 +582,7 @@ const NB={
 'Point the way the stairs go':'Pek i retningen trappen går','Place':'Plasser','Cancel':'Avbryt','Length':'Lengde','Width':'Bredde','Wall length':'Veggens lengde','Apply':'Bruk',
 'Use default {0}':'Bruk standard {0}','Finish':'Ferdig','Enter a length first':'Skriv inn en lengde først','Enter a width first':'Skriv inn en bredde først',
 '{0} room':'{0} rom','{0} rooms':'{0} rom','mixed':'ulike','Enter a measurement larger than 0':'Skriv inn et mål større enn 0',
-'Thickness':'Tykkelse','Height':'Høyde','Select several':'Velg flere','Nothing selected':'Ingenting valgt',
+'Thickness':'Tykkelse','Height':'Høyde','Select several':'Velg flere','Nothing selected':'Ingenting valgt','The selection has no {0}':'Utvalget har ingen {0}','Shift+click: edit the selected {0}':'Shift+klikk: endre valgte {0}','Shift+click a tool button to edit only that kind, for example all selected walls.':'Shift+klikk på en verktøyknapp for å endre bare den typen, for eksempel alle valgte vegger.',
 'Click a wall, window, door, passage or stairs to see and change its measurements. Drag a box to select several.':'Klikk på en vegg, et vindu, en dør, en åpning eller en trapp for å se og endre målene. Dra en boks for å velge flere.',
 'Tap an item to see and change its measurements.':'Trykk på et element for å se og endre målene.','Length {0}':'Lengde {0}','Drag the wall or use the arrow keys to move it. Drag a round handle to change its length.':'Dra veggen eller bruk piltastene for å flytte den. Dra i et rundt håndtak for å endre lengden.','Drag one of the selected walls or use the arrow keys to move them together.':'Dra en av de valgte veggene eller bruk piltastene for å flytte dem sammen.','Drag or use the arrow keys to move what is selected. Shift+arrow moves 10 steps.':'Dra eller bruk piltastene for å flytte det som er valgt. Shift+pil flytter 10 steg.','The wall cannot be moved further':'Veggen kan ikke flyttes lenger','Use the arrow keys across the wall to move it':'Bruk piltastene på tvers av veggen for å flytte den','Length {0} inside, {1} outside':'Lengde {0} innvendig, {1} utvendig',
 'Swing other way':'Slå opp andre veien','Hinge on other side':'Hengsler på andre siden','Other side of wall':'Andre siden av veggen','Fade other end':'Ton ut i andre enden','Delete':'Slett',
@@ -1284,7 +1288,7 @@ let lastPtr='mouse',multi=false;
 const ic=n=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','ic');const u=document.createElementNS('http://www.w3.org/2000/svg','use');u.setAttribute('href','#i-'+n);s.appendChild(u);return s};
 function addEl(parent,tag,props){const e=document.createElement(tag);Object.assign(e,props||{});parent.appendChild(e);return e}
 function btn(parent,text,icon,cls,onclick,title){const b=addEl(parent,'button',{className:cls||'btn',onclick});if(icon)b.appendChild(ic(icon));if(text)b.append(text);if(title)b.title=title;return b}
-const TOOLS=[['select','Select','S','select'],['wall','Wall','W','wall'],['window','Window','N','window'],['door','Door','D','door'],['opening','Passage','P','opening'],['stairs','Stairs','T','stairs']];
+const TOOLS=[['select','Select','S','select'],['wall','Wall','W','wall'],['window','Window','V','window'],['door','Door','D','door'],['opening','Passage','P','opening'],['stairs','Stairs','T','stairs']];
 const SIDE_LIST=[['inside','Inside'],['outside','Outside']],LEN_LIST=[['full','Overall'],['short','Detailed'],['area','Area']];
 $('gridSw').onchange=()=>{loc.show.grid=$('gridSw').checked;prefChanged();draw()};
 $('unitsSw').onchange=()=>{loc.show.units=$('unitsSw').checked;prefChanged();draw()};
@@ -1295,7 +1299,7 @@ function buildStatic(){document.documentElement.lang=LANG==='nb'?'nb':'en';
   document.querySelectorAll('[data-tt]').forEach(e=>e.title=t(e.dataset.tt));
   document.querySelectorAll('[data-ta]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.ta)));
   document.querySelectorAll('[data-tp]').forEach(e=>e.placeholder=t(e.dataset.tp));
-  for(const host of [$('toolsSide'),$('dock')]){host.textContent='';for(const [k,n,key,icon] of TOOLS){const b=btn(host,t(n),icon,'tool',()=>setTool(k),t(n)+' ('+key+')');b.dataset.t2=k}}
+  for(const host of [$('toolsSide'),$('dock')]){host.textContent='';for(const [k,n,key,icon] of TOOLS){const b=btn(host,t(n),icon,'tool',e=>toolClick(k,e),t(n)+' ('+key+')'+(k==='select'?'':' · '+t('Shift+click: edit the selected {0}',TNAMES[LANG][KINDS[k][0]][1])));b.dataset.t2=k}}
   for(const [host,list] of [[$('sideToggles'),SIDE_LIST],[$('lenToggles'),LEN_LIST],[$('heightToggles'),HEIGHT_LIST]]){host.textContent='';for(const [k,n] of list){const b=addEl(host,'button',{className:'tg',textContent:t(n),onclick:()=>{loc.show[k]=!loc.show[k];prefChanged();updateUI();draw()}});b.dataset.k=k;b.setAttribute('aria-pressed','false')}}
   document.querySelectorAll('#langSeg button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
   document.querySelectorAll('#textSeg button').forEach(b=>b.classList.toggle('on',b.dataset.s===textSize))}
@@ -1349,6 +1353,13 @@ function updateUI(){if(!loc)return;document.querySelectorAll('.tool').forEach(b=
   document.querySelectorAll('#unitSeg button').forEach(b=>b.classList.toggle('on',b.dataset.u===loc.unit));
   updateTitle();updateSaveUI();updateSheet()}
 function renderAll(){renderFloors();renderProps();updateUI();draw()}
+/* Shift+click on a tool button (or Shift + its key) narrows the selection to that kind of item, to edit them together */
+const KINDS={wall:['wall'],window:['window'],door:['door'],opening:['opening'],stairs:['stairsW','stairsF']};
+function narrowSel(k){if(tool!=='select'||!sel.length||!KINDS[k])return false;
+  const keep=sel.filter(s=>{const x=resolveOne(s);return x&&KINDS[k].includes(x.type)});
+  if(!keep.length){flash(t('The selection has no {0}',TNAMES[LANG][KINDS[k][0]][1]));return true}
+  sel=keep;renderProps();draw();return true}
+function toolClick(k,e){if(e&&e.shiftKey&&narrowSel(k))return;setTool(k)}
 function setTool(t){if(t!=='select'&&roBlock())t='select';finishChain();tool=t;resetDraw();if(t!=='select'){sel=[];multi=false}renderProps();updateUI();draw()}
 
 function fieldNum(parent,text,val,onSet,min){const lab=addEl(parent,'label',{className:'field'});addEl(lab,'span',{textContent:text});
@@ -1360,9 +1371,10 @@ const PROPS={wall:['thickness','height'],window:['width','height'],door:['width'
 const PLABEL={thickness:'Thickness',height:'Height',width:'Width'};
 
 const TICON={wall:'wall',window:'window',door:'door',opening:'opening',stairsW:'stairs',stairsF:'stairs'};
-function resolveSel(){return sel.map(s=>{if(s.k==='wall'){const o=wallById(s.id);return o&&{o,type:'wall'}}
+function resolveOne(s){if(s.k==='wall'){const o=wallById(s.id);return o&&{o,type:'wall'}}
   if(s.k==='item'){const o=F().items.find(x=>x.id===s.id);return o&&{o,type:o.type==='stairs'?'stairsW':o.type}}
-  const o=F().stairs.find(x=>x.id===s.id);return o&&{o,type:'stairsF'}}).filter(Boolean)}
+  const o=F().stairs.find(x=>x.id===s.id);return o&&{o,type:'stairsF'}}
+function resolveSel(){return sel.map(resolveOne).filter(Boolean)}
 function getP(x,p){const o=x.o;switch(p){case'thickness':return o.t;case'height':return o.h;case'width':return x.type==='stairsF'?o.w:o.b-o.a}}
 function setP(x,p,v){const o=x.o;switch(p){case'thickness':o.t=v;break;case'height':o.h=v;break;
   case'width':if(x.type==='stairsF'){o.w=v;break}{const w=wallById(o.wall),L=w?wInfo(w).l:o.b;v=Math.min(v,L);
@@ -1373,11 +1385,12 @@ function renderProps(){let el=$('props');if(!el){placeProps();el=$('props')}el.t
     if(lastPtr!=='mouse'){const m=addEl(el,'button',{className:'chip'+(multi?' on':''),textContent:t('Select several'),onclick:()=>{multi=!multi;renderProps()}});m.setAttribute('aria-pressed',multi)}
     if(!xs.length){ptitle(el,'select',t('Nothing selected'));addEl(el,'div',{className:'pmuted',textContent:t(lastPtr==='mouse'?'Click a wall, window, door, passage or stairs to see and change its measurements. Drag a box to select several.':'Tap an item to see and change its measurements.')});updateSheet();return}
     const cnt={};xs.forEach(x=>{const t=x.type==='stairsF'?'stairsW':x.type;cnt[t]=(cnt[t]||0)+1});
-    const TN=TNAMES[LANG],sum=xs.length===1?TN[xs[0].type][0]:Object.entries(cnt).map(([k,n])=>n+' '+TN[k][n>1?1:0]).join(', ');
+    const kinds=new Set(Object.keys(cnt)),TN=TNAMES[LANG],sum=xs.length===1?TN[xs[0].type][0]:Object.entries(cnt).map(([k,n])=>n+' '+TN[k][n>1?1:0]).join(', ');
     ptitle(el,xs.length===1?TICON[xs[0].type]:'select',sum.charAt(0).toUpperCase()+sum.slice(1));
     if(xs.length===1&&xs[0].type==='wall'){const L=lay(),es=edgesForWall(xs[0].o,L),inS=new Set(L.rooms.flatMap(r=>r.edges));
       const li=es.filter(e=>inS.has(e)).map(e=>e.l),lo=es.filter(e=>!inS.has(e)).map(e=>e.l),mx=a=>a.length?Math.max(...a):null,a1=mx(li),a2=mx(lo);
       addEl(el,'div',{className:'pmuted',textContent:a1!=null&&a2!=null?t('Length {0} inside, {1} outside',fmt(a1),fmt(a2)):t('Length {0}',fmt(a1??a2??wInfo(xs[0].o).l))})}
+    if(kinds.size>1&&lastPtr==='mouse')addEl(el,'div',{className:'pmuted',textContent:t('Shift+click a tool button to edit only that kind, for example all selected walls.')});
     let common=null;for(const x of xs){const s=new Set(PROPS[x.type]);common=common?new Set([...common].filter(p=>s.has(p))):s}
     if(readOnly){for(const p of ['thickness','width','height'])if(common.has(p)){const vals=xs.map(x=>getP(x,p)),same=vals.every(v=>Math.abs(v-vals[0])<0.5);
         const r=addEl(el,'div',{className:'field ro'});addEl(r,'span',{textContent:t(PLABEL[p])});addEl(r,'b',{textContent:same?fmt(vals[0]):t('mixed')})}
@@ -1681,7 +1694,7 @@ window.addEventListener('keydown',e=>{
   if(k==='Escape'){if(typed)typed='';else if(chain||op||stOp){finishChain();resetDraw()}else{sel=[];renderProps()}updateUI();draw();return}
   if((k==='Delete'||k==='Backspace')&&sel.length){e.preventDefault();delSel();return}
   if(k==='+'||k==='='){zoomBy(1.25);return}if(k==='-'){zoomBy(0.8);return}
-  const map={s:'select',w:'wall',n:'window',d:'door',p:'opening',t:'stairs'};if(map[kl]&&!drawing)setTool(map[kl])});
+  const map={s:'select',w:'wall',v:'window',d:'door',p:'opening',t:'stairs'};if(map[kl]&&!drawing){if(e.shiftKey&&narrowSel(map[kl]))return;setTool(map[kl])}});
 window.addEventListener('keyup',e=>{if(e.key==='Shift'){shift=false;draw()}if(e.key===' ')space=false});
 window.addEventListener('beforeunload',e=>{if(dirty&&loc){writeDraft();e.preventDefault();e.returnValue=''}});
 window.addEventListener('pagehide',()=>{if(dirty)writeDraft()});
