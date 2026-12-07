@@ -423,7 +423,7 @@ New properties start with these values. Change them with **Default measurements*
 | Stop drawing / cancel | Esc | Finish / Cancel |
 | Undo / redo | Ctrl/Cmd + Z, Ctrl/Cmd + Shift + Z | Undo and redo buttons |
 | Save | Ctrl/Cmd + S | Save in the menu |
-| Tools | V W N D O S | Bottom bar |
+| Tools | S W N D P T (Select, Wall, Window, Door, Passage, Stairs) | Bottom bar |
 | Delete selected | Delete / Backspace | Delete in the settings |
 | Nudge selected | Arrow keys (Shift = 10 steps) | Drag |
 </script>
@@ -545,7 +545,7 @@ Nye eiendommer starter med disse verdiene. Endre dem med **Standardmål**; det g
 | Stoppe tegning / avbryte | Esc | Ferdig / Avbryt |
 | Angre / gjøre om | Ctrl/Cmd + Z, Ctrl/Cmd + Shift + Z | Angre- og gjør om-knappene |
 | Lagre | Ctrl/Cmd + S | Lagre i menyen |
-| Verktøy | V W N D O S | Linjen nederst |
+| Verktøy | S W N D P T (Velg, Vegg, Vindu, Dør, Åpning, Trapp) | Linjen nederst |
 | Slette valgte | Delete / Backspace | Slett i innstillingene |
 | Finjustere valgte | Piltaster (Shift = 10 steg) | Dra |
 </script>
@@ -1284,7 +1284,7 @@ let lastPtr='mouse',multi=false;
 const ic=n=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','ic');const u=document.createElementNS('http://www.w3.org/2000/svg','use');u.setAttribute('href','#i-'+n);s.appendChild(u);return s};
 function addEl(parent,tag,props){const e=document.createElement(tag);Object.assign(e,props||{});parent.appendChild(e);return e}
 function btn(parent,text,icon,cls,onclick,title){const b=addEl(parent,'button',{className:cls||'btn',onclick});if(icon)b.appendChild(ic(icon));if(text)b.append(text);if(title)b.title=title;return b}
-const TOOLS=[['select','Select','V','select'],['wall','Wall','W','wall'],['window','Window','N','window'],['door','Door','D','door'],['opening','Passage','O','opening'],['stairs','Stairs','S','stairs']];
+const TOOLS=[['select','Select','S','select'],['wall','Wall','W','wall'],['window','Window','N','window'],['door','Door','D','door'],['opening','Passage','P','opening'],['stairs','Stairs','T','stairs']];
 const SIDE_LIST=[['inside','Inside'],['outside','Outside']],LEN_LIST=[['full','Overall'],['short','Detailed'],['area','Area']];
 $('gridSw').onchange=()=>{loc.show.grid=$('gridSw').checked;prefChanged();draw()};
 $('unitsSw').onchange=()=>{loc.show.units=$('unitsSw').checked;prefChanged();draw()};
@@ -1681,7 +1681,7 @@ window.addEventListener('keydown',e=>{
   if(k==='Escape'){if(typed)typed='';else if(chain||op||stOp){finishChain();resetDraw()}else{sel=[];renderProps()}updateUI();draw();return}
   if((k==='Delete'||k==='Backspace')&&sel.length){e.preventDefault();delSel();return}
   if(k==='+'||k==='='){zoomBy(1.25);return}if(k==='-'){zoomBy(0.8);return}
-  const map={v:'select',w:'wall',n:'window',d:'door',o:'opening',s:'stairs'};if(map[kl]&&!drawing)setTool(map[kl])});
+  const map={s:'select',w:'wall',n:'window',d:'door',p:'opening',t:'stairs'};if(map[kl]&&!drawing)setTool(map[kl])});
 window.addEventListener('keyup',e=>{if(e.key==='Shift'){shift=false;draw()}if(e.key===' ')space=false});
 window.addEventListener('beforeunload',e=>{if(dirty&&loc){writeDraft();e.preventDefault();e.returnValue=''}});
 window.addEventListener('pagehide',()=>{if(dirty)writeDraft()});

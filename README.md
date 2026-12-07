@@ -107,7 +107,7 @@ Under **Measurements**, choose **Inside** and/or **Outside**, then **Overall**, 
 | Stop drawing / cancel | Esc | Finish / Cancel |
 | Undo / redo | Ctrl/Cmd + Z, Ctrl/Cmd + Shift + Z | Buttons in the top-right |
 | Save | Ctrl/Cmd + S | Save in the menu |
-| Tools | V W N D O S | Bottom bar |
+| Tools | S W N D P T (Select, Wall, Window, Door, Passage, Stairs) | Bottom bar |
 | Delete selected | Delete / Backspace | Delete in the settings |
 | Nudge selected | Arrow keys (Shift = 10 units) | Drag |
 
