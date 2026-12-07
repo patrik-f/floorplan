@@ -96,7 +96,7 @@ Click on a wall where the item should start, or point at the wall and type the d
 
 ### Measurements
 
-Under **Measurements**, choose **Inside** and/or **Outside**, then **Overall**, **Detailed**, **Area** and **Heights**. Each detailed measurement is shown only once: inside rather than outside, and in the larger of two neighbouring rooms.
+Under **Measurements**, choose **Inside** and/or **Outside**, then **Overall**, **Detailed**, **Area** and **Heights**. Detailed measurements are shown inside rather than outside. Along a wall between two rooms they're shown in the larger room, and in the smaller room too when its numbers differ.
 
 ### Keyboard and touch
 

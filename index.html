@@ -389,7 +389,7 @@ Stairs show *where* the stairs are. They are drawn as a few steps that fade out 
 Choose what to show under **Measurements**. First choose **Inside** and/or **Outside**, then which measurements. **Show all** turns every measurement on.
 - **Inside** – measurements inside the rooms. **Outside** – measurements around the outside of the walls.
 - **Overall** – the length of each wall face, from wall to wall, ignoring windows and doors. Rooms with inside corners get one measurement per wall face.
-- **Detailed** – distances from the corner to each item, the width of each item and the distance between items. Each item is measured only once: on the inside rather than the outside, and for a wall between two rooms, in the larger room.
+- **Detailed** – distances from the corner to each item, the width of each item and the distance between items. Detailed measurements are shown on the inside rather than the outside. For a wall between two rooms they are shown in the larger room, and also in the smaller room when its numbers are different (for example when its corners are in other places along the wall).
 - **Area** – the area of each room.
 - **Heights** – the height of walls, doors, windows and passages.
 - **Text size** (Small, Medium, Large) sets how big the numbers and room names on the plan are. The text also grows when you zoom in. The choice is remembered on each device, so your phone and laptop can have different sizes.
@@ -515,7 +515,7 @@ Trapper viser *hvor* trappen er. De tegnes som noen trinn som toner ut (eller in
 Velg hva som skal vises under **Mål**. Velg først **Innvendig** og/eller **Utvendig**, deretter hvilke mål. **Vis alle** slår på alle mål.
 - **Innvendig** – mål inne i rommene. **Utvendig** – mål rundt utsiden av veggene.
 - **Totalmål** – lengden på hver veggflate, fra vegg til vegg, uten hensyn til vinduer og dører. Rom med innvendige hjørner får ett mål per veggflate.
-- **Delmål** – avstander fra hjørnet til hvert element, bredden på hvert element og avstanden mellom elementer. Hvert element måles bare én gang: innvendig heller enn utvendig, og for en vegg mellom to rom, i det største rommet.
+- **Delmål** – avstander fra hjørnet til hvert element, bredden på hvert element og avstanden mellom elementer. Delmål vises innvendig heller enn utvendig. For en vegg mellom to rom vises de i det største rommet, og også i det minste rommet når tallene der er annerledes (for eksempel når hjørnene ligger andre steder langs veggen).
 - **Areal** – arealet av hvert rom.
 - **Høyder** – høyden på vegger, dører, vinduer og åpninger.
 - **Tekststørrelse** (Liten, Middels, Stor) bestemmer hvor store tallene og romnavnene på tegningen er. Teksten blir også større når du zoomer inn. Valget huskes på hver enhet, så mobilen og den bærbare kan ha ulik størrelse.
@@ -1116,12 +1116,18 @@ function drawScene(exp){
   for(const o of f.items){const w=wallById(o.wall);if(w){worldT();drawItem(o,w)}}
   for(const s of f.stairs){worldT();drawStair(stairGeomF(s))}
   const forced=exp?null:forcedInfo(),fEdges=new Set(forced?edgesForWall(forced.w,L):[]);
-  /* detailed measurements are shown once per item: in the largest room that has it, inside before outside */
+  /* detailed measurements: inside, a room's chain is left out only when a larger room already shows the same numbers
+     (two rooms sharing a door but with corners in different places both get their chain); outside chains are only
+     shown for items no room shows */
   const chainIv=new Map();
-  if(sh.short){const cand=[],covered=new Set();
-    if(sh.inside)for(const r of [...L.rooms].sort((a,b)=>b.area-a.area))cand.push(...r.edges);
-    if(sh.outside)for(const o of L.outers)cand.push(...o.edges);
-    for(const e of cand){if(e.cap||e.l*view.s<16||fEdges.has(e))continue;const iv=edgeIntervals(e);if(!iv.length||iv.every(x=>covered.has(x.id)))continue;
+  if(sh.short){const cand=[],covered=new Set(),seen=new Set();
+    if(sh.inside)for(const r of [...L.rooms].sort((a,b)=>b.area-a.area))for(const e of r.edges)cand.push([e,true]);
+    if(sh.outside)for(const o of L.outers)for(const e of o.edges)cand.push([e,false]);
+    for(const [e,ins] of cand){if(e.cap||e.l*view.s<16||fEdges.has(e))continue;const iv=edgeIntervals(e);if(!iv.length)continue;
+      const all=iv.every(x=>covered.has(x.id));
+      if(ins){const tk=ticksOf(e,iv),seg=tk.slice(1).map((v,i)=>Math.round(v-tk[i])),f=seg.join(','),r=[...seg].reverse().join(',');
+        if(all&&(seen.has(f)||seen.has(r)))continue;seen.add(f)}
+      else if(all)continue;
       iv.forEach(x=>covered.add(x.id));chainIv.set(e,iv)}}
   const pass=(edges,on)=>{if(!on)return;for(const e of edges){if(e.cap||e.l*view.s<16)continue;const fo=fEdges.has(e);
     const iv=chainIv.get(e)||[],hasChain=iv.length>0;
