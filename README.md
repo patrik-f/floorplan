@@ -8,7 +8,7 @@ It runs in any modern browser on computers, tablets and phones, with mouse and k
 
 - **Properties and floors:** keep several properties (home, cabin, office, …), each with any number of floors.
 - **Walls:** room outlines with exact inside lengths, plus walls between rooms and rooms built onto other rooms. Walls snap to 90° and 45°, to corners and to T-junctions.
-- **Windows, doors, passages and stairs** placed in walls, with live distances to corners while placing.
+- **Windows, doors, passages and stairs** placed in walls, with live distances to corners while placing. Positions, and walls started on other walls, snap to whole centimetres (or millimetres) from the inside corner.
 - **Measurements:** inside and outside, overall and detailed (corner to item, item widths, gaps), room areas and heights, each with its own on/off switch.
 - **Room names** and areas in m².
 - **Editing:** move walls and items by dragging or with the arrow keys, change wall lengths with handles, multi-select with editing of many items at once, undo and redo.
@@ -83,12 +83,12 @@ Properties loaded from a folder open **read only**, so they can't be changed by 
 
 ### Windows, doors, passages and stairs
 
-Click on a wall where the item should start. Keep the button down and drag to adjust the start point; the distances to the corners are shown. Then click the end, type a width and press **Enter**, or press **Use default**. Stairs can also be placed free-standing.
+Click on a wall where the item should start, or point at the wall and type the distance from the nearest corner, then press **Enter**. Keep the button down and drag to adjust the start point; the distances to the corners are shown. Then click the end, type a width and press **Enter**, or press **Use default**. Stairs can also be placed free-standing.
 
 ### Moving and changing
 
 - **Select:** click an item. Shift+click adds to the selection, and dragging a box selects everything inside it.
-- **Edit many at once:** with several items selected, changing a field changes all of them. Shift+click a tool button (or press Shift + its letter) to keep only that kind, for example Shift+click **Wall** to change the thickness of all selected walls.
+- **Edit many at once:** with several items selected, changing a field changes all of them. Shift+click a tool button (or press Shift + its letter) to keep only that kind, for example Shift+click **Wall** to change the thickness of all selected walls. Changing wall thickness keeps the rooms' inside measurements: walls grow or shrink on the outside.
 - **Move the view:** with Select, press and hold on empty space (also inside a room) until the pointer becomes a hand, then drag.
 - **Move a wall:** drag it, or use the arrow keys. Only the selected wall moves. Where it rests on a shared wall, it slides along that wall, so the neighbouring room stays as it is.
 - **Change a wall's length:** drag the round handles at its ends.
