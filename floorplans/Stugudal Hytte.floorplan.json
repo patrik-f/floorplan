@@ -28,6 +28,19 @@
   "openH": 2100,
   "stW": 900
  },
+ "show": {
+  "grid": false,
+  "units": false,
+  "inside": true,
+  "outside": false,
+  "full": true,
+  "short": true,
+  "area": false,
+  "hWall": false,
+  "hDoor": false,
+  "hWindow": false,
+  "hOpening": false
+ },
  "floors": [
   {
    "id": "eybnb4uh",
@@ -109,34 +122,25 @@
      "id": "yigt0z5a",
      "x1": 1210,
      "y1": -5010,
-     "x2": -1490,
+     "x2": 1205,
      "y2": -5010,
      "t": 100,
      "h": 2200
     },
     {
      "id": "tdrtxokf",
-     "x1": 1210,
+     "x1": 1205,
      "y1": -5010,
-     "x2": 1210,
+     "x2": 1205,
      "y2": -7670,
-     "t": 100,
+     "t": 110,
      "h": 2200
     },
     {
      "id": "gy0qlveh",
-     "x1": 1210,
+     "x1": 3070,
      "y1": -7670,
-     "x2": -1490,
-     "y2": -7670,
-     "t": 100,
-     "h": 2200
-    },
-    {
-     "id": "y3kuebkq",
-     "x1": 1210,
-     "y1": -7670,
-     "x2": 3070,
+     "x2": 1205,
      "y2": -7670,
      "t": 100,
      "h": 2200
@@ -275,6 +279,24 @@
      "y2": -3815,
      "t": 130,
      "h": 2200
+    },
+    {
+     "id": "m22zmeyw",
+     "x1": 1205,
+     "y1": -5010,
+     "x2": -1490,
+     "y2": -5010,
+     "t": 100,
+     "h": 2200
+    },
+    {
+     "id": "8f80d5cj",
+     "x1": 1205,
+     "y1": -7670,
+     "x2": -1490,
+     "y2": -7670,
+     "t": 100,
+     "h": 2200
     }
    ],
    "items": [
@@ -341,25 +363,25 @@
     {
      "id": "dtom2ne6",
      "type": "opening",
-     "wall": "yigt0z5a",
-     "a": 770,
-     "b": 1940,
+     "wall": "m22zmeyw",
+     "a": 765,
+     "b": 1935,
      "h": 2100
     },
     {
      "id": "680uiqt1",
      "type": "window",
-     "wall": "gy0qlveh",
-     "a": 800,
-     "b": 1910,
+     "wall": "8f80d5cj",
+     "a": 795,
+     "b": 1905,
      "h": 1200
     },
     {
      "id": "tfqfg2lp",
      "type": "window",
-     "wall": "y3kuebkq",
-     "a": 930,
-     "b": 1710,
+     "wall": "gy0qlveh",
+     "a": 145,
+     "b": 925,
      "h": 1200
     },
     {
@@ -440,18 +462,5 @@
   }
  ],
  "current": 0,
- "show": {
-  "grid": false,
-  "units": false,
-  "inside": true,
-  "outside": false,
-  "full": true,
-  "short": true,
-  "area": false,
-  "hWall": false,
-  "hDoor": false,
-  "hWindow": false,
-  "hOpening": false
- },
- "updated": 1796758326643
+ "updated": 1796760961582
 }
