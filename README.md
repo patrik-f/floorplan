@@ -96,7 +96,7 @@ Click on a wall where the item should start, or point at the wall and type the d
 
 ### Measurements
 
-Under **Measurements**, choose **Inside** and/or **Outside**, then **Overall**, **Detailed**, **Area** and **Heights**. Detailed measurements are shown inside rather than outside. Along a wall between two rooms they're shown in the larger room, and in the smaller room too when its numbers differ.
+Under **Measurements**, choose **Inside** and/or **Outside**, then **Overall**, **Detailed**, **Area** and **Heights**. Opposite sides with the same overall length are measured once, on the left or bottom. Detailed measurements are shown inside rather than outside. Along a wall between two rooms they're shown in the larger room, and in the smaller room too when its numbers differ.
 
 ### Keyboard and touch
 

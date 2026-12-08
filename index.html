@@ -388,7 +388,7 @@ Stairs show *where* the stairs are. They are drawn as a few steps that fade out 
 ## Measurements
 Choose what to show under **Measurements**. First choose **Inside** and/or **Outside**, then which measurements. **Show all** turns every measurement on.
 - **Inside** – measurements inside the rooms. **Outside** – measurements around the outside of the walls.
-- **Overall** – the length of each wall face, from wall to wall, ignoring windows and doors. Rooms with inside corners get one measurement per wall face.
+- **Overall** – the length of each wall face, from wall to wall, ignoring windows and doors. Rooms with inside corners get one measurement per wall face. When two opposite sides are the same length and line up, only the left or bottom one is shown. Where a side also has detailed measurements, the overall measurement is placed outside them.
 - **Detailed** – distances from the corner to each item, the width of each item and the distance between items. Detailed measurements are shown on the inside rather than the outside. For a wall between two rooms they are shown in the larger room, and also in the smaller room when its numbers are different (for example when its corners are in other places along the wall).
 - **Area** – the area of each room.
 - **Heights** – the height of walls, doors, windows and passages.
@@ -514,7 +514,7 @@ Trapper viser *hvor* trappen er. De tegnes som noen trinn som toner ut (eller in
 ## Mål
 Velg hva som skal vises under **Mål**. Velg først **Innvendig** og/eller **Utvendig**, deretter hvilke mål. **Vis alle** slår på alle mål.
 - **Innvendig** – mål inne i rommene. **Utvendig** – mål rundt utsiden av veggene.
-- **Totalmål** – lengden på hver veggflate, fra vegg til vegg, uten hensyn til vinduer og dører. Rom med innvendige hjørner får ett mål per veggflate.
+- **Totalmål** – lengden på hver veggflate, fra vegg til vegg, uten hensyn til vinduer og dører. Rom med innvendige hjørner får ett mål per veggflate. Når to motsatte sider er like lange og ligger rett overfor hverandre, vises bare den venstre eller nederste. Der en side også har delmål, plasseres totalmålet utenfor dem.
 - **Delmål** – avstander fra hjørnet til hvert element, bredden på hvert element og avstanden mellom elementer. Delmål vises innvendig heller enn utvendig. For en vegg mellom to rom vises de i det største rommet, og også i det minste rommet når tallene der er annerledes (for eksempel når hjørnene ligger andre steder langs veggen).
 - **Areal** – arealet av hvert rom.
 - **Høyder** – høyden på vegger, dører, vinduer og åpninger.
@@ -1053,14 +1053,15 @@ function drawDim(e,ticks,off,dark){screenT();const sc=view.s,A=toS(e.a.x,e.a.y),
   ctx.strokeStyle=lc;ctx.lineWidth=1;line(P(ticks[0],off),P(ticks[ticks.length-1],off));
   const tx=(ux-nx)*3.2,ty=(uy-ny)*3.2;
   for(const s of ticks){line(P(s,3),P(s,off+4));const p=P(s,off);ctx.lineWidth=1.4;line([p[0]-tx,p[1]-ty],[p[0]+tx,p[1]+ty]);ctx.lineWidth=1}
-  const st=dark?'dark':'dim',ang=Math.atan2(uy,ux),n=ticks.length-1;let alt=0;
+  const st=dark?'dark':'dim',ang=Math.atan2(uy,ux),n=ticks.length-1;let alt=0,reach=off;
   for(let k=0;k<n;k++){const len=ticks[k+1]-ticks[k];if(len<1)continue;const t=fmtP(len);ctx.font=ST(st).font;const tw=ctx.measureText(t).width+8*K;
     if(len*sc>=tw){alt=0;const p=P((ticks[k]+ticks[k+1])/2,off);txt(p[0],p[1],t,ang,st);continue}
     /* too small: put the number past the line end, or beside the line with a short pointer */
     ctx.strokeStyle=lc;ctx.lineWidth=1;
     if(k===0||k===n-1){const end=k===0?ticks[0]:ticks[n],dir=k===0?-1:1;line(P(end,off),P(end+dir*(tw+6)/sc,off));
       const m=P(end+dir*(tw/2+6)/sc,off);txt(m[0],m[1],t,ang,st)}
-    else{const side=alt++%2?-1:1,mid=(ticks[k]+ticks[k+1])/2;line(P(mid,off),P(mid,off+side*7*K));const m=P(mid,off+side*15*K);txt(m[0],m[1],t,ang,st)}}}
+    else{const side=alt++%2?-1:1,mid=(ticks[k]+ticks[k+1])/2;line(P(mid,off),P(mid,off+side*7*K));const m=P(mid,off+side*15*K);txt(m[0],m[1],t,ang,st);if(side>0)reach=Math.max(reach,off+22*K)}}
+  return reach}
 function drawStair(g,preview){const px=1/view.s,{p0,u,len,wd}=g,n={x:-u.y,y:u.x},hw=wd/2;
   const c=(a,b)=>[p0.x+u.x*a+n.x*b,p0.y+u.y*a+n.y*b];
   const col=preview?'229,138,78':'47,59,72',N=5,al=f=>(g.up||1)>0?1-f*0.88:0.12+f*0.88;ctx.lineWidth=1.2*px;
@@ -1129,9 +1130,18 @@ function drawScene(exp){
         if(all&&(seen.has(f)||seen.has(r)))continue;seen.add(f)}
       else if(all)continue;
       iv.forEach(x=>covered.add(x.id));chainIv.set(e,iv)}}
-  const pass=(edges,on)=>{if(!on)return;for(const e of edges){if(e.cap||e.l*view.s<16)continue;const fo=fEdges.has(e);
+  /* overall lengths: where two opposite sides of the same room (or outline) have the same length and line up,
+     only the left or bottom one is shown. The overall line goes outside the detailed chain, further out when the
+     chain had to put small numbers beside it. */
+  const sameSide=(e,o)=>{if(Math.abs(e.ux*o.uy-e.uy*o.ux)>1e-3||Math.abs(e.l-o.l)>1)return false;
+    const pr=q=>(q.x-e.a.x)*e.ux+(q.y-e.a.y)*e.uy,a=[pr(o.a),pr(o.b)].sort((x,y)=>x-y);return Math.abs(a[0])<1&&Math.abs(a[1]-e.l)<1};
+  const keepFirst=(e,o)=>{const me={x:(e.a.x+e.b.x)/2,y:(e.a.y+e.b.y)/2},mo={x:(o.a.x+o.b.x)/2,y:(o.a.y+o.b.y)/2};
+    return Math.abs(e.ux)>=Math.abs(e.uy)?me.y>mo.y:me.x<mo.x};
+  const pass=(edges,on)=>{if(!on)return;const vis=edges.filter(e=>!e.cap&&e.l*view.s>=16);
+    for(const e of vis){const fo=fEdges.has(e);
     const iv=chainIv.get(e)||[],hasChain=iv.length>0;
-    if(hasChain)drawDim(e,ticksOf(e,iv),20*K);if(sh.full)drawDim(e,[0,e.l],(hasChain||fo)?46*K:20*K)}};
+    const ext=hasChain?drawDim(e,ticksOf(e,iv),20*K):20*K;
+    if(sh.full&&!vis.some(o=>o!==e&&sameSide(e,o)&&!keepFirst(e,o)))drawDim(e,[0,e.l],(hasChain||fo)?ext+26*K:20*K)}};
   for(const r of L.rooms)pass(r.edges,sh.inside);
   for(const o of L.outers)pass(o.edges,sh.outside);
   for(const e of fEdges)drawDim(e,ticksOf(e,edgeIntervals(e,forced.extra)),20*K,true);
