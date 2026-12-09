@@ -268,7 +268,7 @@ body.collapsed #bMenu{display:inline-grid}
     <label class="swrow"><span data-t="Grid">Grid</span><input type="checkbox" id="gridSw" role="switch"></label>
     <label class="swrow"><span data-t="Show units">Show units</span><input type="checkbox" id="unitsSw" role="switch"></label>
     <div class="drow"><span data-t="Units">Units</span><div class="seg" id="unitSeg"><button data-u="m">m</button><button data-u="cm">cm</button><button data-u="mm">mm</button></div></div>
-    <div class="drow"><span data-t="Text size">Text size</span><div class="seg" id="textSeg"><button data-s="s" data-t="Small">Small</button><button data-s="m" data-t="Medium">Medium</button><button data-s="l" data-t="Large">Large</button></div></div>
+    <div class="drow"><span data-t="Text size">Text size</span><div class="seg" id="textSeg"><button data-s="s" data-t="Small">Small</button><button data-s="m" data-t="Medium">Medium</button><button data-s="l" data-t="Large">Large</button><button data-s="a" data-t="Auto">Auto</button></div></div>
     <div class="drow"><span data-t="Language">Language</span><div class="seg" id="langSeg"><button data-l="en" lang="en">English</button><button data-l="nb" lang="nb">Norsk</button></div></div>
   </div>
   <div class="sec flist">
@@ -392,7 +392,7 @@ Choose what to show under **Measurements**. First choose **Inside** and/or **Out
 - **Detailed** – distances from the corner to each item, the width of each item and the distance between items. Detailed measurements are shown on the inside rather than the outside. For a wall between two rooms they are shown in the larger room, and also in the smaller room when its numbers are different (for example when its corners are in other places along the wall).
 - **Area** – the area of each room.
 - **Heights** – the height of walls, doors, windows and passages.
-- **Text size** (Small, Medium, Large) sets how big the numbers and room names on the plan are. The text also grows when you zoom in. The choice is remembered on each device, so your phone and laptop can have different sizes.
+- **Text size** (Small, Medium, Large, Auto) sets how big the numbers and room names on the plan are. The text also grows when you zoom in. **Auto** picks the size for you: it adjusts to the screen size, keeps growing as you zoom in, and gets smaller when the measurements are close together, so they overlap less. The choice is remembered on each device, so your phone and laptop can have different sizes.
 - When a number does not fit between its marks, it is placed just past the end of the measurement line, or beside it with a short pointer line.
 
 ## Rooms and areas
@@ -518,7 +518,7 @@ Velg hva som skal vises under **Mål**. Velg først **Innvendig** og/eller **Utv
 - **Delmål** – avstander fra hjørnet til hvert element, bredden på hvert element og avstanden mellom elementer. Delmål vises innvendig heller enn utvendig. For en vegg mellom to rom vises de i det største rommet, og også i det minste rommet når tallene der er annerledes (for eksempel når hjørnene ligger andre steder langs veggen).
 - **Areal** – arealet av hvert rom.
 - **Høyder** – høyden på vegger, dører, vinduer og åpninger.
-- **Tekststørrelse** (Liten, Middels, Stor) bestemmer hvor store tallene og romnavnene på tegningen er. Teksten blir også større når du zoomer inn. Valget huskes på hver enhet, så mobilen og den bærbare kan ha ulik størrelse.
+- **Tekststørrelse** (Liten, Middels, Stor, Auto) bestemmer hvor store tallene og romnavnene på tegningen er. Teksten blir også større når du zoomer inn. **Auto** velger størrelsen for deg: den tilpasser seg skjermstørrelsen, fortsetter å vokse når du zoomer inn, og blir mindre når målene ligger tett, så de overlapper mindre. Valget huskes på hver enhet, så mobilen og den bærbare kan ha ulik størrelse.
 - Når et tall ikke får plass mellom merkene, settes det like utenfor enden av mållinjen, eller ved siden av med en kort pekerlinje.
 
 ## Rom og arealer
@@ -564,7 +564,7 @@ let LANG=(()=>{try{const s=localStorage.getItem('fp-lang');if(s==='en'||s==='nb'
 const NB={
 'Hide menu':'Skjul menyen','Close menu':'Lukk menyen','Menu':'Meny','Property':'Eiendom','New property':'Ny eiendom','Rename property':'Gi eiendommen nytt navn','Delete property':'Slett eiendommen',
 'Save':'Lagre','Save changes (Ctrl/Cmd+S)':'Lagre endringer (Ctrl/Cmd+S)','Discard changes':'Forkast endringer','Go back to the last saved version':'Gå tilbake til sist lagrede versjon',
-'Floors':'Etasjer','Tools':'Verktøy','Measurements':'Mål','Heights':'Høyder','Show all':'Vis alle','Hide all':'Skjul alle','Units':'Enheter','Language':'Språk','Display':'Visning','Show units':'Vis enheter','Lengths and area':'Lengder og areal','Read only':'Skrivebeskyttet','Unlock':'Lås opp','Unlock to edit':'Lås opp for å redigere','Read only · {0}':'Skrivebeskyttet · {0}','Read only – unlock to edit':'Skrivebeskyttet – lås opp for å redigere','This property is read only. Unlock it to make changes.':'Denne eiendommen er skrivebeskyttet. Lås den opp for å gjøre endringer.','Unlock "{0}" for editing?':'Låse opp «{0}» for redigering?','"{0}" is stored as the file "{1}" in the folder. When you save, your changes are written to that file.':'«{0}» er lagret som filen «{1}» i mappen. Når du lagrer, skrives endringene til den filen.','"{0}" comes from the file "{1}" in the website folder. Your changes are saved in this browser; the file on the website stays as it is.':'«{0}» kommer fra filen «{1}» i nettstedets mappe. Endringene lagres i denne nettleseren; filen på nettstedet forblir som den er.','Unlocked – you can edit now':'Låst opp – du kan redigere nå','Drag an end of the wall to change its length, or drag the wall to move it. Connected walls follow.':'Dra i en ende av veggen for å endre lengden, eller dra veggen for å flytte den. Tilkoblede vegger følger med.','Text size':'Tekststørrelse','Small':'Liten','Medium':'Middels','Large':'Stor',
+'Floors':'Etasjer','Tools':'Verktøy','Measurements':'Mål','Heights':'Høyder','Show all':'Vis alle','Hide all':'Skjul alle','Units':'Enheter','Language':'Språk','Display':'Visning','Show units':'Vis enheter','Lengths and area':'Lengder og areal','Read only':'Skrivebeskyttet','Unlock':'Lås opp','Unlock to edit':'Lås opp for å redigere','Read only · {0}':'Skrivebeskyttet · {0}','Read only – unlock to edit':'Skrivebeskyttet – lås opp for å redigere','This property is read only. Unlock it to make changes.':'Denne eiendommen er skrivebeskyttet. Lås den opp for å gjøre endringer.','Unlock "{0}" for editing?':'Låse opp «{0}» for redigering?','"{0}" is stored as the file "{1}" in the folder. When you save, your changes are written to that file.':'«{0}» er lagret som filen «{1}» i mappen. Når du lagrer, skrives endringene til den filen.','"{0}" comes from the file "{1}" in the website folder. Your changes are saved in this browser; the file on the website stays as it is.':'«{0}» kommer fra filen «{1}» i nettstedets mappe. Endringene lagres i denne nettleseren; filen på nettstedet forblir som den er.','Unlocked – you can edit now':'Låst opp – du kan redigere nå','Drag an end of the wall to change its length, or drag the wall to move it. Connected walls follow.':'Dra i en ende av veggen for å endre lengden, eller dra veggen for å flytte den. Tilkoblede vegger følger med.','Text size':'Tekststørrelse','Small':'Liten','Medium':'Middels','Large':'Stor','Auto':'Auto',
 'Download image':'Last ned bilde','Download property file':'Last ned eiendomsfil','Open property file':'Åpne eiendomsfil','Default measurements':'Standardmål','Help':'Hjelp',
 'Undo (Ctrl/Cmd+Z)':'Angre (Ctrl/Cmd+Z)','Redo (Ctrl/Cmd+Shift+Z)':'Gjør om (Ctrl/Cmd+Shift+Z)','Zoom out (−)':'Zoom ut (−)','Zoom in (+)':'Zoom inn (+)','Fit the floor in view':'Vis hele etasjen',
 'Room name':'Romnavn','Floor plan':'Plantegning','Unsaved changes':'Ulagrede endringer',
@@ -1035,8 +1035,19 @@ function line(a,b){ctx.beginPath();ctx.moveTo(X(a),Y(a));ctx.lineTo(X(b),Y(b));c
 function rrect(x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h)}
 /* text on the plan grows when zooming in, never shrinks below a readable size, and follows the Text size choice */
 const TEXT_SIZES={s:0.95,m:1.15,l:1.4};
-let textSize=(()=>{try{const v=localStorage.getItem('fp-text');if(TEXT_SIZES[v])return v}catch(e){}return 'm'})(),K=1;
-const zoomText=()=>TEXT_SIZES[textSize]*Math.max(0.9,Math.min(2.2,Math.sqrt(view.s/0.1)));
+let textSize=(()=>{try{const v=localStorage.getItem('fp-text');if(TEXT_SIZES[v]||v==='a')return v}catch(e){}return 'm'})(),K=1;
+const zoomText=()=>textSize==='a'?autoText():TEXT_SIZES[textSize]*Math.max(0.9,Math.min(2.2,Math.sqrt(view.s/0.1)));
+/* Auto text size: starts from Medium following the zoom, adjusted for the screen size (smaller on phones, larger on big
+   screens) and allowed to grow further when zoomed in; then it shrinks when the typical measurement on screen is too
+   short for its number, but never below a readable minimum. All labels share one size, which changes smoothly. */
+function segLens(L){if(L._seg)return L._seg;const out=[];
+  for(const e of [...L.rooms.flatMap(r=>r.edges),...L.outers.flatMap(o=>o.edges)]){if(e.cap)continue;out.push(e.l);
+    const tk=ticksOf(e,edgeIntervals(e));for(let i=1;i<tk.length;i++)out.push(tk[i]-tk[i-1])}
+  return L._seg=out.filter(v=>v>=150).sort((a,b)=>a-b)}
+function autoText(){const cw=cv.clientWidth||800,ch=cv.clientHeight||600,sf=Math.max(0.85,Math.min(1.2,Math.sqrt(Math.min(cw,ch)/800)));
+  const kz=1.15*sf*Math.max(0.9,Math.min(2.8,Math.sqrt(view.s/0.1)));let k=kz;
+  try{const sg=loc&&segLens(lay());if(sg&&sg.length){const p=sg[Math.floor(sg.length*0.25)],w1=fmtP(p).length*7+8;k=Math.min(kz,p*view.s/(w1*1.15))}}catch(e){}
+  return Math.max(0.85,k)}
 const STYB={dim:{w:500,sz:12.5,f:FN,pad:3,h:16,bg:'#fff',color:COL.dimText},
   dark:{w:600,sz:13,f:FN,pad:4,h:17,bg:'#fff',color:COL.emberD},
   tag:{w:500,sz:11.5,f:FN,pad:6,h:18,bg:'#e6eef7',color:'#2c5582',r:9},

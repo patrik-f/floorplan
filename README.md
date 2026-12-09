@@ -12,7 +12,7 @@ It runs in any modern browser on computers, tablets and phones, with mouse and k
 - **Measurements:** inside and outside, overall and detailed (corner to item, item widths, gaps), room areas and heights, each with its own on/off switch.
 - **Room names** and areas in m².
 - **Editing:** move walls and items by dragging or with the arrow keys, change wall lengths with handles, multi-select with editing of many items at once, undo and redo.
-- **Units:** mm, cm or m, with a switch to hide the unit labels. The text size scales with zoom.
+- **Units:** mm, cm or m, with a switch to hide the unit labels. The text size scales with zoom, and an **Auto** size adjusts to the screen and to how crowded the measurements are.
 - **Download image:** PNG plans with a title block, for the whole property, one floor or one room.
 - **Explicit Save / Discard changes:** nothing is saved behind your back, and unsaved work can be restored after a crash.
 - **Plan files:** each property is a `.floorplan.json` file. Files in the `floorplans` folder next to the app are loaded automatically and open read-only.
